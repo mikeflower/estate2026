@@ -57,6 +57,7 @@ const FOL = { spruce: 'spruce', far: 'farTree', tuft: 'tuft' };
 const chunks = [];
 // ogni regione sa costruirsi da sola: si prepara quando l'auto si avvicina e si libera quando è lontana
 const REG = []; let curR = null, job = null, workMs = 0;
+const CART = []; // metri a cui stanno i cartelli stradali
 const region = (d0, d1, near, gen) => { REG.push({ d0, d1, near, gen, st: 0, ch: [] }); };
 const addChunk = (g, d0, d1, near) => { const c = { g, d0, d1, near }; chunks.push(c); if (curR) { curR.ch.push(c); g.visible = false; } if (!g.parent) scene.add(g); return g; };
 function cull(d) { for (const c of chunks) c.g.visible = c.d1 > d - 420 && c.d0 < d + c.near; }
@@ -190,7 +191,7 @@ function tunnel() {
   });
 }
 function signs() {
-  const G = (...a) => region(a[0], a[0], 900, function* () { gantry(...a); }), R = (...a) => region(a[0], a[0], 700, function* () { roadSign(...a); });
+  const G = (...a) => { CART.push(a[0]); region(a[0], a[0], 900, function* () { gantry(...a); }); }, R = (...a) => { CART.push(a[0]); region(a[0], a[0], 700, function* () { roadSign(...a); }); };
   G(1330, [['A5  AOSTA', .3], ['FREJUS', .3]], [['IVREA', .3], ['PONT-ST-MARTIN', .24]], 1); G(2700, [['TRAFORO', .26], ['DEL FREJUS', .3]], [['MODANE', .3], ['LYON', .3]], 1);
   R(3640, 18.6, [['FRANCE', .42]], '#0a3a8c', '#fff', 3.4, 2.2, '#ffd23f'); G(3820, [['CHAMBÉRY', .3], ['LYON', .3]], [['MODANE', .3], ['VALFRÉJUS', .28]]);
   R(4900, 18.8, [['Bourgogne', .3], ['terre de grands vins', .19]], '#6b3a1c', '#fff', 4.6, 2.7); G(5250, [['DIJON', .34], ['NANCY', .34]], [['BEAUNE', .32], ['Hospices', .24]]);

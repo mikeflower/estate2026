@@ -1,6 +1,6 @@
 
 // ===================== stato del viaggio =====================
-const S = { d: START, hold: false, v: 0, lane: 0, laneV: 0, on: false, pause: false, rate: 1, view: 0, end: false, t: 0, brake: 0, roll: 0, pitch: 0, inT: 0, snd: true, low: false, yaw: .6, tilt: .22, dist: 7 };
+const S = { d: START, hold: false, v: 0, lane: 0, laneV: 0, on: false, pause: false, rate: 4, eff: 1, view: 0, end: false, t: 0, brake: 0, roll: 0, pitch: 0, inT: 0, snd: true, low: false, yaw: .6, tilt: .22, dist: 7 };
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const envMats = [];                                              // materiali dell'auto: riflessi regolabili a parte in galleria
 
@@ -27,7 +27,7 @@ function shotName(d) {
   for (const s of SIGHTS) if (s.side && !s.road && d > s.d - 34 && d < s.d + 20) return 'sight:' + SIGHTS.indexOf(s);
   let r = 'chase'; for (const p of PLAN) if (d >= p[0]) r = p[1]; return r;
 }
-const camP = new THREE.Vector3(), camT = new THREE.Vector3(), wantP = new THREE.Vector3(), wantT = new THREE.Vector3(); let shot = '', shotT = 0, wantF = 50;
+const camP = new THREE.Vector3(), camT = new THREE.Vector3(), wantP = new THREE.Vector3(), wantT = new THREE.Vector3(); const FILL = ['chase', 'front', 'side', 'hero']; let shotV = 0, shot = '', shotT = 0, wantF = 50;
 const V3 = (o, p, f, r, u) => o.set(p.x + p.fx * f + p.rx * r, p.y + u, p.z + p.fz * f + p.rz * r);
 const along = (o, d, r, u) => { const p = pathAt(d); return V3(o, p, 0, S.lane + r, u); };
 function frame(name, p, t) { // p = posizione dell'auto; riempie wantP / wantT / wantF
@@ -50,7 +50,8 @@ function frame(name, p, t) { // p = posizione dell'auto; riempie wantP / wantT /
   }
 }
 function moveCamera(p, dt) {
-  const n = shotName(S.d), cut = n !== shot; if (cut) { shot = n; shotT = 0; } shotT += dt;
+  let n = shotName(S.d); if (n !== shot && !S.view && !shotV && (S.eff > 1.2 && shotT < 2.6 || shotName(S.d + S.v * S.eff * 1.5) !== n) && FILL.includes(shot) && (FILL.includes(n) || n === 'drone' || n === 'via')) n = shot; shotV = S.view; // a 4× niente stacchi troppo fitti
+  const cut = n !== shot; if (cut) { shot = n; shotT = 0; } shotT += dt;
   frame(n, p, shotT); const gy = S.d > TUN[0] - 40 && S.d < TUN[1] + 40 ? p.y : terrain(wantP.x - roadX(-wantP.z), -wantP.z); if (wantP.y < gy + .5) wantP.y = gy + .5;
   const k = cut ? 1 : 1 - exp(-dt * (n === 'chase' || n === 'low' ? 14 : 9));
   // la posizione segue l'auto rigidamente, si ammorbidisce solo lo scarto
@@ -131,7 +132,7 @@ let plI = -1, cdI = -2;
 function hud() {
   let i = 0; PLACES.forEach((p, k) => { if (S.d >= p[0]) i = k; }); if (i !== plI) { plI = i; const [, a, b, c] = PLACES[i], s = $('sign'); s.className = c; s.textContent = a; const m = document.createElement('small'); m.textContent = b; s.append(m); }
   $('speed').firstChild.nodeValue = Math.round(S.v * 3.6) + ' '; const f = lineF(S.d); if (abs(f - lineX) > .4) { lineX = f; const w = $('lw'); if (w.scrollWidth > w.clientWidth + 4) w.scrollLeft = f / 100 * $('line').clientWidth + 34 - w.clientWidth / 2; } $('done').style.width = f + '%'; $('dot').style.left = f + '%';
-  let c = -1; SIGHTS.forEach((s, k) => { if (S.d > s.d - s.r && S.d < s.d + (s.end ? 1e9 : s.road ? s.r * .5 : s.slow ? 50 : s.gate ? 14 : 24)) c = k; }); if (!S.on) c = -1; if (c !== cdI) { cdI = c; const e = $('card'); if (c >= 0) { e.children[0].textContent = SIGHTS[c].t; e.children[1].textContent = SIGHTS[c].x; e.classList.add('on'); } else e.classList.remove('on'); }
+  let c = -1; SIGHTS.forEach((s, k) => { if (S.d > s.d - s.r && S.d < cardEnd(s)) c = k; }); if (!S.on) c = -1; if (c !== cdI) { cdI = c; const e = $('card'); if (c >= 0) { e.children[0].textContent = SIGHTS[c].t; e.children[1].textContent = SIGHTS[c].x; e.classList.add('on'); } else e.classList.remove('on'); }
 }
 function jump(d, name) { // si cambia zona a schermo scuro, mentre il paesaggio nuovo si prepara
   if (S.hold) return; S.hold = true; const F = $('fade'), say = p => { F.textContent = 'Preparo ' + (name || 'la strada') + '… ' + Math.round(p * 100) + '%'; }; F.textContent = ''; F.style.opacity = 1;
@@ -160,8 +161,19 @@ function size() {
 addEventListener('resize', size);
 
 // ===================== ciclo =====================
-function step(dt) {
-  S.t += dt; const run = S.on && !S.pause && !S.hold; if (run) {
+const cardEnd = s => s.d + (s.end ? 1e9 : s.road ? s.r * .5 : s.slow ? 50 : s.gate ? 14 : 24);
+function calm(d) { // 1 = vicino a un cartello stradale o a una scheda: si va a 1×; 0 = si va alla velocità scelta
+  const v = max(S.v, 8), k = (a, b) => d < a ? 1 - ss(0, v * 3, a - d) : 1 - ss(0, v * .8, d - b); let r = 0;
+  for (const c of CART) if (abs(c - d) < 260) r = max(r, k(c - v * 2.6, c + 5));
+  for (const s of SIGHTS) if (d > s.d - s.r - 120) r = max(r, k(s.d - s.r, cardEnd(s)));
+  return r;
+}
+function advance(dt) { // manda avanti il viaggio alla velocità scelta, a passi piccoli
+  const want = nextReg(S.d, .2, 0) ? 1 : lerp(S.rate, 1, calm(S.d)); S.eff = S.on ? lerp(S.eff, want, 1 - exp(-dt * 7)) : 1;
+  const n = max(1, Math.ceil(S.eff - .01)); let p; for (let i = 0; i < n; i++) p = step(dt * S.eff / n, dt / n); return p;
+}
+function step(dt, rt = dt) { // dt = tempo del viaggio, rt = tempo vero (vento, vibrazioni)
+  S.t += rt; const run = S.on && !S.pause && !S.hold; if (run) {
     let t = min(vMax(S.d), vMax(S.d + S.v * 1.1), vMax(S.d + S.v * 2)); const left = STOPD - S.d; t = min(t, sqrt(max(0, 2 * 1.5 * (left - .1)))); if (left < .4) { t = 0; if (!S.end) { S.end = true; S.d = STOPD; labels(); } }
     const a = clamp((t - S.v) * 1.4, -4.5, 3.2); S.v = max(0, S.v + a * dt); if (S.end) S.v = 0; S.brake = a < -.6 || S.end ? 1 : 0; S.pitch = lerp(S.pitch, clamp(a * .006, -.022, .016), 1 - exp(-dt * 4));
     S.d += S.v * dt / pathAt(S.d).L; moveTraffic(dt);
@@ -176,7 +188,7 @@ function step(dt) {
 }
 let last = 0, slow = 0, seen = 0, shF = 0, wk = 0;
 function loop(ts) {
-  requestAnimationFrame(loop); const raw = (ts - last) / 1000; last = ts; if (S.hold) { sound(); return; } const dt = clamp(raw, .001, .05), w0 = wk; { const u = nextReg(S.d, .42, 0); wk = 0; if (!work(S.d, u ? 26 : S.on ? 2 + S.rate * 2.5 : 10) || workMs > 1) wk = workMs; } if (shF % 90 === 0) release(S.d); for (const q of SPIN) q.o.rotation.z += dt * q.v; let p; const n = S.on ? S.rate : 1; for (let i = 0; i < n; i++) p = step(dt);
+  requestAnimationFrame(loop); const raw = (ts - last) / 1000; last = ts; if (S.hold) { sound(); return; } const dt = clamp(raw, .001, .05), w0 = wk; { const u = nextReg(S.d, .42, 0); wk = 0; if (!work(S.d, u ? 26 : S.on ? 2 + S.rate * 2.5 : 10) || workMs > 1) wk = workMs; } if (shF % 90 === 0) release(S.d); for (const q of SPIN) q.o.rotation.z += dt * q.v; const p = advance(dt);
   moveCamera(p, dt); cull(S.d); light(dt); shF++; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = shF % (S.low ? 3 : 2) === 0 || shotT < .1; hud(); sound(); composer ? composer.render(dt) : renderer.render(scene, camera);
   // se il computer fatica, abbassa da solo la risoluzione
   if (raw < .4 && !document.hidden && w0 < 1.5 && wk < 1.5) { seen++; slow = lerp(slow, raw, .03); if (seen > 160 && slow > .036) { seen = 60; if (prK > .62) { prK *= .85; size(); } else if (!S.low) { quality(true); labels(); } } }
@@ -197,5 +209,5 @@ const noSun = m => { // materiali dentro la galleria: niente sole né cielo, sol
   } catch (e) { console.error(e.stack || e); fatal('Qualcosa non si è caricato: ricarica la pagina'); }
 })();
 goBtn.onclick = () => { initAudio(); S.on = true; $('start').style.opacity = 0; setTimeout(() => { $('start').hidden = true; }, 700); $('bar').hidden = $('top').hidden = false; labels(); };
-if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') window.__v = { B, Q, REG, renderInfo: () => renderer.info, go: async (d, v = 0, t = 0) => { S.hold = true; await ensure(d); S.hold = false; S.on = true; S.pause = true; S.view = v; S.d = d; S.v = vMax(d); shot = ''; envAt = -1e9; cull(d); $('start').hidden = true; $('bar').hidden = $('top').hidden = false; release(d); }, S, STOPD, camera_: camera, jump, scene, renderer, camera, SIGHTS, step, traffic };
+if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') window.__v = { B, Q, REG, renderInfo: () => renderer.info, go: async (d, v = 0, t = 0) => { S.hold = true; await ensure(d); S.hold = false; S.on = true; S.pause = true; S.view = v; S.d = d; S.v = vMax(d); shot = ''; envAt = -1e9; cull(d); $('start').hidden = true; $('bar').hidden = $('top').hidden = false; release(d); }, S, STOPD, camera_: camera, jump, scene, renderer, camera, SIGHTS, CART, step, advance, calm, traffic, shot: () => shot };
 </script></body></html>
