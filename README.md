@@ -14,8 +14,9 @@ Dinant → Ieper → Leuven → Bruxelles → Bruges → Sluis (mulino a vento) 
 
 Apri `index.html` con un browser recente e premi **Parti**. Serve la connessione a internet,
 perché la libreria 3D e il carattere delle scritte si caricano dalla rete.
-Il viaggio parte a 4× e tiene sempre la velocità scelta: dura circa 7 minuti
-(circa 27 a 1×, 4 e mezzo a 6×). Si parte da Torino di notte e si arriva a Gent all'alba.
+Il viaggio parte a 6× con la grafica alta e tiene sempre la velocità scelta: dura circa 4 minuti e mezzo
+(circa 7 a 4×, 27 a 1×). Si parte da Torino di notte e si arriva a Gent all'alba.
+Quando piove, a Leuven, la capote si chiude e poi si riapre.
 I cartelli stradali compaiono anche in grande sullo schermo, così si leggono a ogni velocità. I nomi in basso portano direttamente alle tappe.
 Il bottone con i tre puntini apre le opzioni; la cartina mostra il percorso reale e i chilometri (circa 1.520, stimati).
 
