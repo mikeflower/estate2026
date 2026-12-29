@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<title>Torino – Gent in cabrio</title>
+<meta name="claude:search" content="Viaggio panoramico in 3D su una cabrio sportiva rossa da Torino a Gent: tunnel del Frejus, Digione, Nancy, passaggio in Lussemburgo, poi Dinant, Ieper, Leuven, Bruxelles, Bruges, Sluis e Breskens. L'auto guida da sola; si può mettere in pausa, accelerare, cambiare inquadratura e saltare alle tappe. Un filmato interattivo di viaggio, con autostrade, svincoli e monumenti.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:#1a2430;color:#fff;font:16px/1.45 Overpass,"Arial Narrow",Arial,sans-serif;overflow:hidden}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:600 15px/1 Overpass,Arial,sans-serif;color:#fff;background:rgba(16,24,34,.72);border:0;border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{background:rgba(16,24,34,.92)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#top{position:fixed;left:16px;top:16px;display:flex;gap:10px;align-items:stretch;pointer-events:none}
+#sign{background:#0a4ea2;border:3px solid #fff;border-radius:9px;padding:9px 16px 6px;font-weight:800;font-size:clamp(17px,2.6vw,24px);line-height:1.1;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+#sign.it{background:#0b7a3e}#sign.town{background:#fff;color:#111;border-color:#c8102e}#sign.town.it,#sign.town.be{border-color:#111}#sign.town.nl{background:#0a4ea2;color:#fff;border-color:#fff}
+#sign small{display:block;font-weight:600;font-size:14px;opacity:.92}
+#speed{align-self:center;font-weight:800;font-size:24px;text-shadow:0 1px 6px rgba(0,0,0,.7);font-variant-numeric:tabular-nums}
+#speed small{font-size:14px;font-weight:600}
+#card{position:fixed;left:16px;bottom:132px;width:min(310px,calc(100vw - 32px));background:rgba(16,24,34,.82);border-radius:10px;padding:16px 18px 14px;opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s;pointer-events:none}
+#card.on{opacity:1;transform:none}
+#card h2{margin:0 0 4px;font-size:22px;line-height:1.1;font-weight:800}
+#card p{margin:0}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:26px 16px 14px;background:linear-gradient(transparent,rgba(10,16,24,.72))}
+#lw{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;margin:0 -16px 6px;padding:10px 0 0}#lw::-webkit-scrollbar{display:none}
+#line{position:relative;height:44px;margin:0 50px;min-width:860px}
+#line u{position:absolute;top:28px;width:9px;height:9px;margin-left:-4px;border-radius:50%;background:#fff}
+#line i{position:absolute;left:0;top:30px;height:5px;border-radius:3px;width:100%;background:rgba(255,255,255,.38)}
+#line i+i{width:0;background:#fff}
+#line b{position:absolute;top:24px;width:17px;height:17px;margin-left:-8px;border-radius:50%;background:#d3121f;border:3px solid #fff}
+#line button{position:absolute;top:-10px;transform:translateX(-50%);background:none;padding:0 6px;font-weight:800;font-size:14px;text-shadow:0 1px 5px #000;white-space:nowrap}
+#line span{position:absolute;top:27px;height:11px;border-radius:3px;background:#10161d;border:2px solid #fff;opacity:.9}
+#line em{position:absolute;top:4px;transform:translateX(-50%);font-style:normal;font-size:13px;text-shadow:0 1px 5px #000;white-space:nowrap}
+#ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#start{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:0 max(6vw,20px) 9vh;background:linear-gradient(0deg,rgba(8,14,22,.78),rgba(8,14,22,0) 62%);transition:opacity .7s}
+#start h1{font-size:clamp(38px,7vw,68px);line-height:1;margin:0 0 10px;font-weight:800;text-wrap:balance}
+#start p{margin:0 0 20px;max-width:34em;font-size:17px}
+#go{background:#d3121f;font-size:20px;font-weight:800;min-height:54px;padding:4px 30px 0}
+#go:hover{background:#ea1f2d}#go:disabled{background:#4a5563;cursor:default}
+#fade{position:fixed;inset:0;background:#0a1018;opacity:0;pointer-events:none;transition:opacity .35s;display:grid;place-items:center;font-weight:600;font-size:18px}
+@media(max-width:620px){#ctl button{padding:0 10px;font-size:14px}#card{bottom:auto;top:88px;padding:12px 14px}#speed{font-size:19px}#card h2{font-size:21px}}
+@media(max-height:480px){#card{bottom:112px;padding:10px 14px}#top{top:8px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body>
+<canvas id="view" aria-label="Viaggio in 3D su una cabrio rossa da Torino a Gent"></canvas>
+<div id="top" hidden><div id="sign">Torino</div><div id="speed">0 <small>km/h</small></div></div>
+<div id="card" aria-live="polite"><h2></h2><p></p></div>
+<div id="bar" hidden>
+  <div id="lw"><div id="line"><i></i><i id="done"></i><b id="dot"></b></div></div>
+  <div id="ctl">
+    <button id="pause">Pausa</button><button id="rate">Velocità 1×</button><button id="cam">Vista: regia</button>
+    <button id="color">Colore auto</button><button id="snd">Audio: sì</button><button id="qual">Grafica: alta</button>
+  </div>
+</div>
+<div id="start"><h1>Torino – Gent in cabrio</h1>
+<p>Il tunnel del Frejus, Digione e Nancy, poi il Lussemburgo e il Belgio: Dinant, Ieper, Leuven, Bruxelles, Bruges. Un salto in Olanda, a Sluis e al faro di Breskens, e arrivo a Gent. L'auto va da sola, tu guarda il panorama.</p>
+<button id="go" disabled>Preparo la strada…</button></div>
+<div id="fade"></div>
+<script type="module">
