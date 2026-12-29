@@ -144,11 +144,28 @@ const LW = STOPS.map((_, i) => i === 1 ? 2.1 : i === 3 ? 2 : i ? 1 : 0), LT = LW
 const lineF = d => { if (d <= LP[0][0]) return 0; for (let i = 1; i < LP.length; i++) if (d <= LP[i][0]) return lerp(LP[i - 1][1], LP[i][1], (d - LP[i - 1][0]) / (LP[i][0] - LP[i - 1][0])); return 100; };
 let lineX = -1;
 let plI = -1, cdI = -2;
+// schede e cartelli restano a schermo un tempo minimo reale, qualunque sia la velocità del viaggio
+let cdT = 0, sgQ = [], sgI = -1, sgT = 0, sgD = -1e9;
+function cards() {
+  const now = performance.now() / 1000, ah = S.pause ? 0 : S.v * (S.eff - 1) * .7; let c = -1; if (S.on) SIGHTS.forEach((s, k) => { if (S.d > s.d - s.r - ah && S.d < cardEnd(s)) c = k; });
+  if (c === cdI) return; const far = cdI >= 0 && abs(S.d - SIGHTS[cdI].d) > 700; if (cdI >= 0 && !far && now - cdT < (c < 0 ? 4.5 : 2.8)) return;
+  cdI = c; cdT = now; const e = $('card'); if (c >= 0) { e.children[0].textContent = SIGHTS[c].t; e.children[1].textContent = SIGHTS[c].x; e.classList.add('on'); } else e.classList.remove('on');
+}
+function bigSigns() { // il cartello che sta arrivando compare in grande in alto e ci resta il tempo di leggerlo
+  if (!S.on || S.pause) return; const now = performance.now() / 1000, look = d => max(60, S.v * S.eff * 1.6), e = $('road');
+  const f = S.d + look(S.d); if (abs(f - sgD) > 600) { sgQ = []; sgI = -1; sgD = f - 1; e.classList.remove('on'); }
+  CART.forEach((c, k) => { if (c.d > sgD && c.d <= f) sgQ.push(k); }); sgD = max(sgD, f);
+  while (sgQ.length > 1 && CART[sgQ[0]].d < S.d - S.v * S.eff * 2) sgQ.shift(); const age = now - sgT;
+  if (sgQ.length && (sgI < 0 || age > 2.3)) {
+    sgI = sgQ.shift(); sgT = now; const c = CART[sgI]; if (!c.cv) c.cv = c.p.map(a => signCv(...a)); e.replaceChildren(...c.cv); e.className = c.p.length > 1 ? 'two' : ''; void e.offsetWidth; e.classList.add('on');
+    e.setAttribute('aria-label', 'Cartello: ' + c.p.map(a => a[0].map(l => l[0]).join(' ')).join(', '));
+  } else if (sgI >= 0 && age > 3.2 && S.d > CART[sgI].d) { sgI = -1; e.classList.remove('on'); }
+}
 function hud() {
   mapTick(S.d);
   let i = 0; PLACES.forEach((p, k) => { if (S.d >= p[0]) i = k; }); if (i !== plI) { plI = i; const [, a, b, c] = PLACES[i], s = $('sign'); s.className = c; s.textContent = a; const m = document.createElement('small'); m.textContent = b; s.append(m); }
   $('speed').firstChild.nodeValue = Math.round(S.v * 3.6) + ' '; const f = lineF(S.d); if (abs(f - lineX) > .4) { lineX = f; const w = $('lw'); if (w.scrollWidth > w.clientWidth + 4) w.scrollLeft = f / 100 * $('line').clientWidth + 34 - w.clientWidth / 2; } $('done').style.width = f + '%'; $('dot').style.left = f + '%';
-  let c = -1; SIGHTS.forEach((s, k) => { if (S.d > s.d - s.r && S.d < cardEnd(s)) c = k; }); if (!S.on) c = -1; if (c !== cdI) { cdI = c; const e = $('card'); if (c >= 0) { e.children[0].textContent = SIGHTS[c].t; e.children[1].textContent = SIGHTS[c].x; e.classList.add('on'); } else e.classList.remove('on'); }
+  cards(); bigSigns();
 }
 function jump(d, name) { // si cambia zona a schermo scuro, mentre il paesaggio nuovo si prepara
   if (S.hold) return; S.hold = true; const F = $('fade'), say = p => { F.textContent = 'Preparo ' + (name || 'la strada') + '… ' + Math.round(p * 100) + '%'; }; F.textContent = ''; F.style.opacity = 1;
@@ -187,15 +204,9 @@ addEventListener('resize', size);
 
 // ===================== ciclo =====================
 const cardEnd = s => s.d + (s.end ? 1e9 : s.road ? s.r * .5 : s.slow ? 50 : s.gate ? 14 : 24);
-function calm(d) { // 1 = vicino a un cartello stradale o a una scheda: si va a 1×; 0 = si va alla velocità scelta
-  const v = max(S.v, 8), k = (a, b) => d < a ? 1 - ss(0, v * 3, a - d) : 1 - ss(0, v * .8, d - b); let r = 0;
-  for (const c of CART) if (abs(c - d) < 260) r = max(r, k(c - v * 2.6, c + 5));
-  for (const s of SIGHTS) if (d > s.d - s.r - 120) r = max(r, k(s.d - s.r, cardEnd(s)));
-  return r;
-}
 function advance(dt) { // manda avanti il viaggio alla velocità scelta, a passi piccoli
-  const want = nextReg(S.d, .2, 0) ? 1 : lerp(S.rate, 1, calm(S.d)); S.eff = S.on ? lerp(S.eff, want, 1 - exp(-dt * 7)) : 1;
-  const n = max(1, Math.ceil(S.eff - .01)); let p; for (let i = 0; i < n; i++) p = step(dt * S.eff / n, dt / n); return p;
+  S.eff = S.on ? lerp(S.eff, S.rate, 1 - exp(-dt * 7)) : 1; // sempre la velocità scelta
+  const n = max(1, Math.ceil(S.eff * max(1, dt / .05) - .01)); let p; for (let i = 0; i < n; i++) p = step(dt * S.eff / n, dt / n); return p;
 }
 function step(dt, rt = dt) { // dt = tempo del viaggio, rt = tempo vero (vento, vibrazioni)
   S.t += rt; const run = S.on && !S.pause && !S.hold; if (run) {
@@ -213,7 +224,7 @@ function step(dt, rt = dt) { // dt = tempo del viaggio, rt = tempo vero (vento, 
 }
 let last = 0, slow = 0, seen = 0, shF = 0, wk = 0;
 function loop(ts) {
-  requestAnimationFrame(loop); const raw = (ts - last) / 1000; last = ts; if (S.hold) { sound(); return; } const dt = clamp(raw, .001, .05), w0 = wk; { const u = nextReg(S.d, .42, 0); wk = 0; if (!work(S.d, u ? 26 : S.on ? 2 + S.rate * 2.5 : 10) || workMs > 1) wk = workMs; } if (shF % 90 === 0) release(S.d); for (const q of SPIN) q.o.rotation.z += dt * q.v; const p = advance(dt);
+  requestAnimationFrame(loop); const raw = (ts - last) / 1000; last = ts; if (S.hold) { sound(); return; } const dt = clamp(raw, .001, .15), w0 = wk; { const u = nextReg(S.d, .42, 0); wk = 0; if (!work(S.d, u ? 26 : S.on ? 2 + S.rate * 2.5 : 10) || workMs > 1) wk = workMs; } if (shF % 90 === 0) release(S.d); for (const q of SPIN) q.o.rotation.z += dt * q.v; const p = advance(dt);
   moveCamera(p, dt); cull(S.d); light(dt); shF++; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = shF % (S.low ? 3 : 2) === 0 || shotT < .1; hud(); sound(); composer ? composer.render(dt) : renderer.render(scene, camera);
   // se il computer fatica, abbassa da solo la risoluzione
   if (raw < .4 && !document.hidden && w0 < 1.5 && wk < 1.5) { seen++; slow = lerp(slow, raw, .03); if (seen > 160 && slow > .036) { seen = 60; if (prK > .62) { prK *= .85; size(); } else if (!S.low) { quality(true); labels(); } } }
@@ -234,5 +245,5 @@ const noSun = m => { // materiali dentro la galleria: niente sole né cielo, sol
   } catch (e) { console.error(e.stack || e); fatal('Qualcosa non si è caricato: ricarica la pagina'); }
 })();
 goBtn.onclick = () => { initAudio(); S.on = true; $('start').style.opacity = 0; setTimeout(() => { $('start').hidden = true; }, 700); $('bar').hidden = $('top').hidden = $('mini').hidden = false; labels(); };
-if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') window.__v = { B, Q, REG, renderInfo: () => renderer.info, go: async (d, v = 0, t = 0) => { S.hold = true; await ensure(d); S.hold = false; S.on = true; S.pause = true; S.view = v; S.d = d; S.v = vMax(d); shot = ''; envAt = -1e9; cull(d); $('start').hidden = true; $('bar').hidden = $('top').hidden = $('mini').hidden = false; release(d); }, S, STOPD, camera_: camera, jump, scene, renderer, camera, SIGHTS, CART, step, advance, calm, traffic, shot: () => shot };
+if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') window.__v = { nextReg, sg: () => [sgI, cdI], B, Q, REG, renderInfo: () => renderer.info, go: async (d, v = 0, t = 0) => { S.hold = true; await ensure(d); S.hold = false; S.on = true; S.pause = true; S.view = v; S.d = d; S.v = vMax(d); shot = ''; envAt = -1e9; cull(d); $('start').hidden = true; $('bar').hidden = $('top').hidden = $('mini').hidden = false; release(d); }, S, STOPD, camera_: camera, jump, scene, renderer, camera, SIGHTS, CART, step, advance, traffic, shot: () => shot };
 </script></body></html>

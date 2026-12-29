@@ -10,8 +10,8 @@ Dinant → Ieper → Leuven → Bruxelles → Bruges → Sluis (mulino a vento) 
 
 Apri `index.html` con un browser recente e premi **Parti**. Serve la connessione a internet,
 perché la libreria 3D e il carattere delle scritte si caricano dalla rete.
-Il viaggio parte a 4× e rallenta da solo a 1× vicino ai cartelli e ai monumenti: dura circa 15 minuti
-(circa 27 tutto a 1×). I nomi in basso portano direttamente alle tappe.
+Il viaggio parte a 4× e tiene sempre la velocità scelta: dura circa 7 minuti (circa 27 a 1×).
+I cartelli stradali compaiono anche in grande sullo schermo, così si leggono a ogni velocità. I nomi in basso portano direttamente alle tappe.
 Il bottone con i tre puntini apre le opzioni; la cartina mostra il percorso reale e i chilometri (circa 1.520, stimati).
 
 ## Come si modifica

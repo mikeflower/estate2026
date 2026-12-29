@@ -57,7 +57,7 @@ const FOL = { spruce: 'spruce', far: 'farTree', tuft: 'tuft' };
 const chunks = [];
 // ogni regione sa costruirsi da sola: si prepara quando l'auto si avvicina e si libera quando è lontana
 const REG = []; let curR = null, job = null, workMs = 0;
-const CART = []; // metri a cui stanno i cartelli stradali
+const CART = []; // cartelli stradali: metro e pannelli, per mostrarli anche in grande
 const region = (d0, d1, near, gen) => { REG.push({ d0, d1, near, gen, st: 0, ch: [] }); };
 const addChunk = (g, d0, d1, near) => { const c = { g, d0, d1, near }; chunks.push(c); if (curR) { curR.ch.push(c); g.visible = false; } if (!g.parent) scene.add(g); return g; };
 function cull(d) { for (const c of chunks) c.g.visible = c.d1 > d - 420 && c.d0 < d + c.near; }
@@ -125,11 +125,12 @@ function ribbon(d0, d1, step, prof, off, vLen, mat, near = 1600, dir = 1) {
   const m = new THREE.Mesh(g, mat); m.receiveShadow = true; addChunk(new THREE.Group().add(m), d0, d1, near); return m;
 }
 const zero = () => 0;
-function signTex(lines, bg, fg, w, h, border) {
+function signCv(lines, bg, fg, w, h, border) {
   const c = mkC(w, h), g = c.getContext('2d'); g.fillStyle = bg; g.fillRect(0, 0, w, h); g.strokeStyle = border || fg; g.lineWidth = h * .035; g.beginPath(); g.roundRect(h * .04, h * .04, w - h * .08, h * .92, h * .07); g.stroke();
-  g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; const n = lines.length; lines.forEach(([t, s], i) => { let f = h * s; g.font = `800 ${f}px Overpass,Arial`; while (g.measureText(t).width > w * .88) { f *= .94; g.font = `800 ${f}px Overpass,Arial`; } g.fillText(t, w / 2, h * ((i + .5) / n * .84 + .1)); });
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO; const m = new THREE.MeshStandardMaterial({ map: t, roughness: .5, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .1 }); m.userData.own = 1; return m;
+  g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; const n = lines.length; lines.forEach(([t, s], i) => { let f = h * s; g.font = `800 ${f}px Overpass,Arial`; while (g.measureText(t).width > w * .88) { f *= .94; g.font = `800 ${f}px Overpass,Arial`; } g.fillText(t, w / 2, h * ((i + .5) / n * .84 + .125)); });
+  return c;
 }
+function signTex(...a) { const t = new THREE.CanvasTexture(signCv(...a)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO; const m = new THREE.MeshStandardMaterial({ map: t, roughness: .5, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .1 }); m.userData.own = 1; return m; }
 function panel(mat, w, h, x, y, z, ry, parent) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.y = ry || 0; m.castShadow = true; parent.add(m); return m; }
 function gantry(d, a, b, it) { // portale sopra la carreggiata
   const K = new Kit(), G = new THREE.Group(), bg = it ? '#08703a' : '#0a4a9c', x = roadX(d), y = roadY(d); K.push(x, y, -d); for (const u of [1.0, 16.4]) K.box('steel', .32, 7.6, .32, u, 0, 0); for (const yy of [6.9, 7.5]) K.box('steel', 15.6, .14, .14, 8.7, yy, 0); for (let i = 0; i < 15; i++) K.box('steel', .07, .72, .07, 1.5 + i, 6.9, 0, { rz: i % 2 ? .6 : -.6 });
@@ -194,7 +195,7 @@ function tunnel() {
   });
 }
 function signs() {
-  const G = (...a) => { CART.push(a[0]); region(a[0], a[0], 900, function* () { gantry(...a); }); }, R = (...a) => { CART.push(a[0]); region(a[0], a[0], 700, function* () { roadSign(...a); }); };
+  const G = (...a) => { const bg = a[3] ? '#08703a' : '#0a4a9c'; CART.push({ d: a[0], p: [[a[1], bg, '#fff', 1024, 420], [a[2], bg, '#fff', 1024, 420]] }); region(a[0], a[0], 900, function* () { gantry(...a); }); }, R = (...a) => { CART.push({ d: a[0], p: [[a[2], a[3], a[4], 1024, Math.round(1024 * a[6] / a[5]), a[7]]] }); region(a[0], a[0], 700, function* () { roadSign(...a); }); };
   G(1330, [['A5  AOSTA', .3], ['M. BIANCO', .3]], [['IVREA', .3], ['PONT-ST-MARTIN', .24]], 1); G(2700, [['TRAFORO DEL', .24], ['M. BIANCO', .32]], [['COURMAYEUR', .28], ['ENTRÈVES', .26]], 1);
   R(3640, 18.6, [['FRANCE', .42]], '#0a3a8c', '#fff', 3.4, 2.2, '#ffd23f'); G(3820, [['GENÈVE', .3], ['MÂCON', .3]], [['CHAMONIX', .3], ['MONT-BLANC', .26]]);
   R(4900, 18.8, [['Bourgogne', .3], ['terre de grands vins', .19]], '#6b3a1c', '#fff', 4.6, 2.7); G(5250, [['DIJON', .34], ['NANCY', .34]], [['BEAUNE', .32], ['Hospices', .24]]);

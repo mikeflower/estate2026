@@ -20,6 +20,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #sign small{display:block;font-weight:600;font-size:14px;opacity:.92}
 #speed{align-self:center;font-weight:800;font-size:24px;text-shadow:0 1px 6px rgba(0,0,0,.7);font-variant-numeric:tabular-nums}
 #speed small{font-size:14px;font-weight:600}
+#road{position:fixed;top:16px;left:50%;translate:-50% 0;display:flex;gap:8px;width:min(230px,calc(100vw - 32px));pointer-events:none;opacity:0;transform:translateY(-130%) rotate(-3deg);transition:transform .45s cubic-bezier(.2,.9,.3,1.25),opacity .25s}
+#road.two{width:min(470px,calc(100vw - 32px))}#road.on{opacity:1;transform:none}
+#road canvas{display:block;flex:1;width:100%;height:auto;align-self:flex-start;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.45)}
 #card{position:fixed;left:16px;bottom:132px;width:min(310px,calc(100vw - 32px));background:rgba(16,24,34,.82);border-radius:10px;padding:16px 18px 14px;opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s;pointer-events:none}
 #card.on{opacity:1;transform:none}
 #card h2{margin:0 0 4px;font-size:22px;line-height:1.1;font-weight:800}
@@ -61,7 +64,9 @@ svg text{font-family:Overpass,Arial,sans-serif}.nat{font-size:17px;font-weight:6
 .rt{fill:none;stroke-linejoin:round;stroke-linecap:round}
 @media(max-width:760px){#mapG{grid-template-columns:1fr}#mapA{order:2;width:100%;height:auto;max-width:none;max-height:none}#mapB{max-height:none}#legs{grid-template-columns:1fr}#legs button{min-height:44px}}
 @media(max-width:620px),(max-height:560px){#mini{display:none}}
-@media(max-width:620px){#card{bottom:auto;top:88px;padding:12px 14px}#speed{font-size:19px}#card h2{font-size:21px}}
+@media(max-width:1010px){#road{top:92px}}
+@media(max-width:620px){#road{width:min(200px,60vw)}#road.on~#card{top:auto;bottom:132px}#card{bottom:auto;top:88px;padding:12px 14px}#speed{font-size:19px}#card h2{font-size:21px}}
+@media(prefers-reduced-motion:reduce){#road{transform:none}}
 @media(max-height:480px){#card{bottom:112px;padding:10px 14px}#top{top:8px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -76,6 +81,7 @@ svg text{font-family:Overpass,Arial,sans-serif}.nat{font-size:17px;font-weight:6
   <svg id="mapB" role="img" aria-label="Ingrandimento delle tappe in Belgio e Olanda"></svg>
   <div id="legs"></div><small>Distanze su strada stimate, confini semplificati. Tocca un tratto per andare alla tappa.</small></div>
 </div></dialog>
+<div id="road" role="img" aria-label=""></div>
 <div id="card" aria-live="polite"><h2></h2><p></p></div>
 <div id="bar" hidden>
   <div id="lw"><div id="line"><i></i><i id="done"></i><b id="dot"></b></div></div>
