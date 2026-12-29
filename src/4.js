@@ -35,7 +35,8 @@ const ST = {
   gent: { fac: 'fBr', roof: 'tile', rh: 5, fl: [2, 3], tint: [0xffffff, 0xf0d4b4, 0xe4d8c8, 0xf2e4c4], alt: 'fPl', step: .65, shop: 'shopNl', trees: 0 },
   nancy: { fac: 'fNa', mans: 1, trees: 1, roof: 'slate', rh: 4, fl: [2, 3], tint: [0xffffff, 0xfaf0dc, 0xf3e6cc] }
 };
-function street(d0, d1, st, gaps, o) { region(d0, d1, 1250, () => streetG(d0, d1, st, gaps, o)); }
+const LAMPS = []; // lampioni di Bruges: di sera fanno luce
+function street(d0, d1, st, gaps, o) { if (st === 'bruges') bruggeLights(d0, d1, gaps); region(d0, d1, 1250, () => streetG(d0, d1, st, gaps, o)); }
 function* streetG(d0, d1, st, gaps, { near = 900, back = {}, lawn } = {}) {
   const S = ST[st], X = d => roadX(d) + OFF;
   for (let d = d0; d < d1; d += 50) { const e = min(d1, d + 50);
@@ -51,6 +52,12 @@ function* streetG(d0, d1, st, gaps, { near = 900, back = {}, lawn } = {}) {
   K = new Kit(); dA = d0; const T = []; for (let d = d0 + 8; d < d1; d += 22) { for (const s of [-1, 1]) { if (blocked(s, d - 1, d + 1)) continue; K.push(X(d) + s * (HALF + .75), .15, -d, -s * PI / 2); K.cyl('iron', .11, .07, .9, 0, 0, 0, 10); K.cyl('iron', .05, .04, 3.4, 0, .9, 0, 10); K.sph('warm', .2, 0, 4.62, 0, { sy: 1.2 }, 12, 10); K.cyl('iron', .24, .05, .22, 0, 4.82, 0, 10); K.cyl('iron', .08, .2, .16, 0, 4.26, 0, 10); K.pop(); } yield* flush(d); } yield* flush(d1, 1);
   for (let d = d0 + 14; d < d1 - 10; d += 6.4) for (const s of [-1, 1]) if (!blocked(s, d - 12, d + 12) && !gaps.some(g => g[0] === 0 && d > g[1] - 22 && d < g[2] + 22) && !SIGHTS.some(q => q.side === -s && !q.road && abs(q.d - d) < 42) && rnd() < .55) spots.push([d, OFF + s * (HALF - 1.05), s > 0 ? 0 : PI]);
   parked(spots); if (st !== 'digione') { for (let d = d0 + 19; d < d1; d += 22) for (const s of [-1, 1]) if (!blocked(s, d - 3, d + 3) && S.trees) T.push([X(d) + s * (HALF + 1), .1, -d, .62, .85]); const g = new THREE.Group(); scatter('plane', T, g); addChunk(g, d0, d1, 700); }
+}
+function bruggeLights(d0, d1, gaps) { // aloni e chiazze di luce sotto i lampioni
+  const L = []; for (let d = d0 + 8; d < d1; d += 22) for (const s of [-1, 1]) if (!gaps.some(g => (g[0] === 0 || g[0] === s) && d + 1 > g[1] && d - 1 < g[2]) || s > 0 && d0 > Q.bruges2.a && d > B.bruges2 + 72 && d < B.bruges2 + 260) L.push([d, OFF + s * (HALF + .75)]);
+  LAMPS.push(...L); region(d0, d1, 900, function* () { const g = new THREE.Group(), c = mkC(128, 128), x = c.getContext('2d'), q = x.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, '#fff'); q.addColorStop(.25, '#8a8a8a'); q.addColorStop(.6, '#262626'); q.addColorStop(1, '#000'); x.fillStyle = q; x.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c);
+    const pm = new THREE.MeshBasicMaterial({ map: t, color: 0xff9a45, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false }), im = new THREE.InstancedMesh(new THREE.PlaneGeometry(13, 13).rotateX(-PI / 2), pm, L.length); L.forEach(([d, u], i) => im.setMatrixAt(i, _m.makeTranslation(roadX(d) + u, .19, -d))); im.frustumCulled = false; im.renderOrder = 3; im.onBeforeRender = () => { pm.opacity = EVE.value * .62; }; g.add(im);
+    const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(L.flatMap(([d, u]) => [roadX(d) + u, 4.75, -d]), 3)); const hm = new THREE.PointsMaterial({ map: t, color: 0xffa050, size: 3.8, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false }), P = new THREE.Points(G, hm); P.frustumCulled = false; P.renderOrder = 4; P.onBeforeRender = () => { hm.opacity = EVE.value * .75; }; g.add(P); yield; addChunk(g, d0, d1, 900); });
 }
 // passanti
 function people(list) { const D = list.map(p => p[0]); region(min(...D), max(...D), 420, () => peopleG(list)); }
@@ -160,7 +167,7 @@ function stanislas(K) { // statua al centro della piazza
 // ===================== elenco delle cose da vedere =====================
 const SIGHTS = [
   { d: 1950, side: 1, u: 185, h: 40, r: 300, key: 'bard', t: 'Forte di Bard', x: 'La fortezza che chiude la Valle d’Aosta, lungo l’autostrada Torino–Aosta.', road: 1 },
-  { d: 5250, side: -1, u: -120, h: 8, r: 200, t: 'Vigneti di Borgogna', x: 'La Côte d’Or, i filari dei grandi vini a sud di Digione.', road: 1 },
+  { d: 5260, side: -1, u: -120, h: 8, r: 230, t: 'Vigneti di Borgogna', x: 'La Côte d’Or, i filari dei grandi vini a sud di Digione.', road: 1 },
   { d: 6545, side: 0, u: 0, h: 13, r: 55, t: 'Porte Guillaume', x: 'Digione: l’arco del Settecento all’ingresso del centro storico.', gate: 1 },
   { d: 6705, side: -1, u: -42, h: 31, r: 58, t: 'Notre-Dame di Digione', x: 'Tre file di doccioni, l’orologio del Jacquemart e, su un fianco, la civetta portafortuna da toccare con la mano sinistra.' },
   { d: 6930, side: 1, u: 68, h: 34, r: 75, t: 'Palazzo dei Duchi di Borgogna', x: 'Digione, Place de la Libération, con la torre di Filippo il Buono alta 46 metri.' },

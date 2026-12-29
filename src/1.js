@@ -119,7 +119,8 @@ sun.shadow.bias = -.0004; sun.shadow.normalBias = .05; scene.add(sun, sun.target
 const setShadow = (N, R) => { const c = sun.shadow.camera; c.left = c.bottom = -R; c.right = c.top = R; c.near = 10; c.far = 700; c.updateProjectionMatrix(); sun.shadow.mapSize.set(N, N); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } sun.userData.R = R; };
 
 // cielo: sfumatura, sole e nuvole calcolate
-const skyU = { sunDir: { value: new THREE.Vector3(0, 1, 0) }, top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, glow: { value: new THREE.Color() }, cover: { value: .5 }, t: { value: 0 }, disc: { value: 1 }, nz: { value: null } };
+const EVE = { value: 0 }, RAIN = { value: 0 };                    // quanto è sera (Bruges) e quanto piove (Leuven), da 0 a 1
+const skyU = { cl: { value: new THREE.Color(1.12, 1.12, 1.12) }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, glow: { value: new THREE.Color() }, cover: { value: .5 }, t: { value: 0 }, disc: { value: 1 }, nz: { value: null } };
 { // rumore delle nuvole precalcolato, molto più leggero che calcolarlo a ogni fotogramma
   const N = 512, a = new Uint16Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) a[y * N + x] = THREE.DataUtils.toHalfFloat(fbm(x / N * 8, y / N * 8, 8, 6, 101));
   const t = new THREE.DataTexture(a, N, N, THREE.RedFormat, THREE.HalfFloatType); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true; skyU.nz.value = t;
@@ -127,13 +128,13 @@ const skyU = { sunDir: { value: new THREE.Vector3(0, 1, 0) }, top: { value: new 
 const skyMat = new THREE.ShaderMaterial({
   uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
   vertexShader: 'varying vec3 vD;void main(){vD=normalize(position);vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;}',
-  fragmentShader: `varying vec3 vD;uniform vec3 sunDir,top,hor,glow;uniform float cover,t,disc;uniform sampler2D nz;
+  fragmentShader: `varying vec3 vD;uniform vec3 sunDir,top,hor,glow,cl;uniform float cover,t,disc;uniform sampler2D nz;
   float fb(vec2 p){return texture2D(nz,p/8.).r*.82+texture2D(nz,p/1.7+.37).r*.18;}
   void main(){vec3 d=normalize(vD);float y=max(d.y,0.);float s=max(dot(d,sunDir),0.);
   vec3 c=mix(hor,top,pow(smoothstep(0.,.75,y),.62));c+=glow*(pow(s,6.)*.16+pow(s,48.)*.35);
   if(d.y>.015){vec2 p=d.xz/(d.y+.13)*1.15+vec2(t*.004,0.);float f=fb(p+fb(p*.7)*.6);float f2=fb(p+sunDir.xz*.13+fb((p+sunDir.xz*.13)*.7)*.6);
     float m=smoothstep(1.-cover,1.-cover+.28,f)*smoothstep(.015,.16,d.y);float lit=clamp(.62+(f-f2)*3.2,.25,1.15);
-    vec3 cc=mix(mix(top,hor,.6)*.82,vec3(1.)*1.12+glow*.35,lit);c=mix(c,cc,m*.92);}
+    vec3 cc=mix(mix(top,hor,.6)*.82,cl*(1.+glow*.31),lit);c=mix(c,cc,m*.92);}
   c+=glow*disc*smoothstep(.99955,.9998,s)*24.;
   gl_FragColor=vec4(c,1.);}`
 });
@@ -157,12 +158,20 @@ const DAY = [   // d, altezza sole, azimut (0 = dietro l'auto, + = da destra), c
   [10900, 40, -20, 0x2c69bd, 0xc4d8ea, 0xffecd0, .46, .00062, 3.5],                 // il giorno dopo, tra Lussemburgo e Ardenne
   [B.dinant + 300, 38, -38, 0x2f6cbc, 0xcbdbe8, 0xffe8c6, .46, .00060, 3.6],
   [B.ieper + 200, 44, -34, 0x3270bb, 0xcfdde6, 0xffeccb, .54, .00066, 3.5],
-  [B.leuven + 240, 48, -14, 0x2d6cbf, 0xc9dbe8, 0xfff0d6, .50, .00064, 3.6],
+  [Q.leuven.a - 320, 46, -20, 0x2d6cbf, 0xc9dbe8, 0xfff0d6, .54, .00066, 3.5],
+  [Q.leuven.a + 120, 48, -20, 0x5f7286, 0xa3aeb7, 0xdfe6ec, .97, .00130, .9],         // pioggia a Leuven
+  [Q.leuven.c + 60, 48, -14, 0x5f7286, 0xa3aeb7, 0xdfe6ec, .97, .00130, .9],
+  [Q.leuven.e + 260, 46, 0, 0x2d6cbf, 0xc9dbe8, 0xfff0d6, .58, .00066, 3.4],
   [B.bruxelles + 300, 40, 34, 0x316dba, 0xd2dde4, 0xffe6bf, .46, .00064, 3.6],
-  [B.bruges + 200, 28, -36, 0x35649f, 0xe6d0b0, 0xffd09a, .48, .00068, 3.5],
+  [Q.bruges.a - 520, 34, 20, 0x316dba, 0xdcd8cc, 0xffdcae, .48, .00066, 3.5],
+  [B.bruges - 40, 10, -62, 0x2c4884, 0xf0a878, 0xff9c5c, .52, .00080, 1.7],           // sera a Bruges
+  [Q.bruges.c + 20, 7, -66, 0x24396e, 0xe08e6c, 0xff8a50, .52, .00085, 1.0],
+  [Q.bruges.e + 420, 30, 20, 0x2f6cbc, 0xcddbe6, 0xffe0b4, .54, .00060, 3.5],          // la mattina dopo
   [B.sluis + 160, 36, 32, 0x2f6cbc, 0xcddbe6, 0xffe6c0, .54, .00058, 3.6],
   [B.breskens + 200, 17, 96, 0x3a5f97, 0xf2c294, 0xffb870, .54, .00046, 3.5],       // tramonto sul mare
-  [B.bruges2 + 180, 36, -30, 0x2f6cbc, 0xcddbe6, 0xffe4bc, .46, .00066, 3.5],
+  [B.bruges2 - 60, 7, 104, 0x1e3266, 0xc28a8c, 0xff8a5a, .50, .00080, .8],            // l'ora blu sui canali
+  [Q.bruges2.c + 20, 5, 108, 0x15264f, 0x7c6c90, 0xf08a78, .50, .00090, .45],
+  [Q.bruges2.e + 420, 24, 30, 0x35649f, 0xe6d0b0, 0xffd09a, .50, .00070, 3.4],
   [B.gent + 100, 27, 34, 0x35649f, 0xe9cfae, 0xffcd94, .50, .00070, 3.5],
   [STOPD, 21, 40, 0x3a5f97, 0xf2be90, 0xffb870, .52, .00070, 3.5],
   [END, 20, 40, 0x3a5f97, 0xf2be90, 0xffb870, .52, .00070, 3.5]
@@ -170,12 +179,20 @@ const DAY = [   // d, altezza sole, azimut (0 = dietro l'auto, + = da destra), c
 const c1 = new THREE.Color(), c2 = new THREE.Color();
 const mixC = (out, a, b, t) => out.copy(c1.set(a)).lerp(c2.set(b), t);
 const sunDir = new THREE.Vector3();
+function wetAndLit() { // lampioni e vetri accesi di sera, asfalto e pavé lucidi quando piove
+  MAT.warm.emissiveIntensity = 1.6 + EVE.value * 7; MAT.glass.emissiveIntensity = EVE.value * .42; const wet = RAIN.value;
+  for (const k of ['road', 'roadExit', 'ramp', 'pave', 'slab']) { MAT[k].roughness = 1 - wet * .66; MAT[k].color.setScalar(1 - wet * .52); MAT[k].normalScale.setScalar(1 - wet * .55); }
+}
 function setDay(d, force) {
   let i = 0; while (i < DAY.length - 2 && d > DAY[i + 1][0]) i++;
   const A = DAY[i], B = DAY[i + 1], t = ss(A[0], B[0], d), el = lerp(A[1], B[1], t) * PI / 180, az = lerp(A[2], B[2], t) * PI / 180;
   sunDir.set(sin(az) * cos(el), sin(el), cos(az) * cos(el));
   skyU.sunDir.value.copy(sunDir); mixC(skyU.top.value, A[3], B[3], t); skyU.top.value.lerp(c1.set(0xa9c8ea), .16); mixC(skyU.hor.value, A[4], B[4], t); mixC(skyU.glow.value, A[5], B[5], t); skyU.cover.value = lerp(A[6], B[6], t);
-  sun.color.copy(skyU.glow.value); scene.environmentIntensity = 1.75; sun.userData.base = lerp(A[8], B[8], t);
+  sun.color.copy(skyU.glow.value); sun.userData.base = lerp(A[8], B[8], t);
+  EVE.value = max(ss(Q.bruges.a - 100, Q.bruges.b + 40, d) * .85 * (1 - ss(Q.bruges.e - 60, Q.bruges.e + 260, d)), ss(Q.bruges2.a - 60, Q.bruges2.b, d) * (1 - ss(Q.bruges2.e - 60, Q.bruges2.e + 260, d)));
+  scene.environmentIntensity = 1.75;
+  RAIN.value = ss(Q.leuven.a - 120, Q.leuven.a + 120, d) * (1 - ss(Q.leuven.c + 60, Q.leuven.e + 60, d));
+  skyU.cl.value.setRGB(1.12, 1.12, 1.12).lerp(c1.setRGB(.50, .36, .40), EVE.value).lerp(c1.setRGB(.56, .60, .65), RAIN.value); scene.environmentIntensity *= 1 - RAIN.value * .3; if (MAT.shopNl) wetAndLit();
   scene.fog.color.copy(skyU.hor.value).lerp(skyU.top.value, .12); scene.fog.density = lerp(A[7], B[7], t);
   if (force || abs(d - envAt) > 260) {
     envAt = d; skyU.disc.value = .15; const old = envRT; envRT = pmrem.fromScene(envScene, 0, .1, 200); scene.environment = envRT.texture; skyU.disc.value = 1; if (old) old.dispose();
@@ -271,11 +288,17 @@ async function makeMaterials() {
   pl('lampOn', 0xffffff, .5, 0, { emissive: 0xffe9c4, emissiveIntensity: 5 }); pl('warm', 0xffe0a0, .5, 0, { emissive: 0xffb858, emissiveIntensity: 1.6 });
   MAT.water = new THREE.MeshPhysicalMaterial({ color: 0x2c5a5c, roughness: .08, metalness: 0, normalMap: surf(256, 9, 1, (u, v) => { const n = fbm(u * 7, v * 7, 7, 4, 71); return [1, 1, 1, 1, n * 2]; }).normalMap });
   MAT.jet = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: .5, roughness: .2, depthWrite: false });
+  MAT.glass.emissive.set(0xff9c40); MAT.glass.emissiveIntensity = 0;
   await tick('Disegno le facciate…');
   makeFacades(); await tick('Semino i prati…'); makeNature();
 }
 
 // facciate: 4 finestre x 4 piani, 16 m x 14 m
+const litWin = (m, ny, on, tx = 0) => { // di sera si accendono le finestre: il vetro si riconosce perché è la parte lucida della facciata
+  m.onBeforeCompile = s => { s.uniforms.uEve = EVE; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uEve;').replace('#include <emissivemap_fragment>', `
+    if(uEve>.01){float gl=1.-smoothstep(.16,.52,roughnessFactor);vec2 c=floor(vMapUv*vec2(4.,${ny.toFixed(1)}));float h=fract(sin(dot(c+vColor.rg*9.7,vec2(127.1,311.7)))*43758.5453);
+    totalEmissiveRadiance+=gl*step(h,${on.toFixed(2)})*mix(vec3(1.,.50,.17),vec3(1.,.72,.38),fract(h*7.3))*(.55+.5*fract(h*13.7))*${tx ? '(diffuseColor.rgb*3.2+.05)*1.1' : '1.35'}*uEve;}`); };
+  m.customProgramCacheKey = () => 'lit' + ny + on + tx; return m; };
 function makeFacades() {
   const F = (key, base, win, opt = {}) => {
     const px = 64, W = 1024, HH = 896;
@@ -287,7 +310,7 @@ function makeFacades() {
       for (let f = 0; f < 4; f++) { const y0 = f * 224; if (opt.band) { R(0, y0 + 212, W, 12, opt.band, .8); R(0, y0 + 224 - 3, W, 3, 'rgba(0,0,0,.25)', .5); } for (let b = 0; b < 4; b++) win(R, P, g, b * 256 + 128, y0 + 28, f, b); }
       grime(g, W, HH, .16, 77 + key.length);
     });
-    MAT[key] = STD({}, t);
+    MAT[key] = litWin(STD({}, t), 4, .62);
   };
   const glass = (R, P, g, x, y, w, h, nx, ny, frame) => {
     R(x - w / 2, y, w, h, '#1b242c', .22, .12);
@@ -320,11 +343,11 @@ function makeFacades() {
   F('fBr', '#97523c', cross('#e3d9c4', '#f2efe6'), { beams: (R, P) => {}, pre: bricks });
   F('fPl', '#f1ede4', (R, P, g, x, y, f, b) => { R(x - 42, y - 8, 84, 156, '#fbf8f0', .72); glass(R, P, g, x, y, 66, 140, 2, 4, '#fdfcf8'); R(x - 46, y + 142, 92, 9, '#dcd6c8', .95); }, { band: '#e2dccf' });
   // piano terra con negozi
-  const shops = (N, K) => STD({}, drawn(1024, 256, 16, 4.2, 3, (R, P, g) => {
+  const shops = (N, K) => litWin(STD({}, drawn(1024, 256, 16, 4.2, 3, (R, P, g) => {
     R(0, 0, 1024, 256, '#d9ceb8', .6, .88); R(0, 0, 1024, 16, '#e8dec9', .95);
     for (let b = 0; b < 4; b++) { const x = b * 256 + 18; R(x, 30, 220, 226, K[b], .7, .6); R(x + 12, 74, 130, 160, '#1c2329', .3, .1); g.fillStyle = 'rgba(255,214,140,.5)'; g.fillRect(x + 12, 104, 130, 130); for (let i = 0; i < 14; i++) { g.fillStyle = pick(['#e9d3a4', '#c96b4a', '#8fae7a', '#f2efe6', '#5a3f2c']); g.fillRect(x + 16 + rnd() * 112, 168 + rnd() * 40, 14, 22 + rnd() * 20); } R(x + 154, 74, 54, 182, '#20272d', .3, .12); g.fillStyle = '#f5ecd6'; g.font = '700 30px Overpass,Arial'; g.textAlign = 'center'; g.fillText(N[b], x + 110, 62); }
     grime(g, 1024, 256, .14, 12);
-  }));
+  })), 1, 1, 1);
   MAT.shop = shops(['CAFÉ', 'LIBRAIRIE', 'BOULANGERIE', 'FLEURS'], ['#7a1f24', '#1f4a3c', '#b07a2a', '#28486b']); MAT.shopNl = shops(['CAFÉ', 'CHOCOLADE', 'BAKKERIJ', 'BLOEMEN'], ['#1f3d33', '#4a2a1c', '#8a3a22', '#2b4a6e']);
 }
 

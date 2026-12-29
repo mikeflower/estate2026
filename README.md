@@ -3,7 +3,7 @@
 Viaggio panoramico in 3D dell'estate 2026 su una cabrio sportiva: si parte da Torino,
 l'auto esce dall'autostrada a ogni tappa, passa davanti ai monumenti e poi rientra.
 
-**Percorso:** Torino → A5 Torino–Aosta → tunnel del Frejus → Digione → Nancy → Lussemburgo (di passaggio) →
+**Percorso:** Torino → A5 Torino–Aosta → tunnel del Monte Bianco → Digione → Nancy → Lussemburgo (di passaggio) →
 Dinant → Ieper → Leuven → Bruxelles → Bruges → Sluis (mulino a vento) → Breskens (faro) → Bruges → Gent
 
 ## Come si guarda
@@ -12,6 +12,7 @@ Apri `index.html` con un browser recente e premi **Parti**. Serve la connessione
 perché la libreria 3D e il carattere delle scritte si caricano dalla rete.
 Il viaggio parte a 4× e rallenta da solo a 1× vicino ai cartelli e ai monumenti: dura circa 15 minuti
 (circa 27 tutto a 1×). I nomi in basso portano direttamente alle tappe.
+Il bottone con i tre puntini apre le opzioni; la cartina mostra il percorso reale e i chilometri (circa 1.520, stimati).
 
 ## Come si modifica
 

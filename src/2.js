@@ -95,7 +95,7 @@ function* terrainChunk(d0, d1) {
 }
 function* vegetation(d0, d1) {
   const L = { oak: [], poplar: [], spruce: [], far: [], bush: [], vine: [], tuft: [] }, mid = (d0 + d1) / 2, k = alpK(mid), city = inCity(mid);
-  const put = (kind, u, d, s, t) => { if (!freeSpot(u, d)) return; const y = terrain(u, d); if (abs(terrain(u + 3, d) - y) > 4.2) return; L[kind].push([roadX(d) + u, y - .12, -d, s, t]); };
+  const put = (kind, u, d, s, t) => { if (!freeSpot(u, d) || kind !== 'tuft' && d > 4930 && d < 5920 && u > -180 && u < 96) return; const y = terrain(u, d); if (abs(terrain(u + 3, d) - y) > 4.2) return; L[kind].push([roadX(d) + u, y - .12, -d, s, t]); };
   const side = () => rnd() < .5 ? -1 : 1, dd = () => rr(d0, d1);
   if (k > .1) { for (let i = 0; i < 80 * k; i++) put('spruce', side() * (24 + rnd() * rnd() * 150), dd(), rr(.7, 1.35), rr(.62, .9)); for (let i = 0; i < 420 * k; i++) put('far', side() * rr(120, 620), dd(), rr(.7, 1.3), rr(.5, .8)); for (let i = 0; i < 26 * k; i++) put('oak', side() * rr(24, 80), dd(), rr(.6, 1.1), rr(.7, .95)); }
   yield; const wd = ss(10300, 10600, mid) * (1 - ss(Q.dinant.e, Q.dinant.e + 500, mid)); if (wd) { for (let i = 0; i < 46 * wd; i++) put(rnd() < .5 ? 'spruce' : 'oak', side() * (24 + rnd() * rnd() * 150), dd(), rr(.7, 1.2), rr(.6, .88)); for (let i = 0; i < 150 * wd; i++) put('far', side() * rr(130, 640), dd(), rr(.7, 1.2), rr(.52, .8)); } yield;
@@ -106,10 +106,13 @@ function* vegetation(d0, d1) {
     if (city) for (let i = 0; i < 40; i++) put('oak', rr(30, 104), dd(), rr(.7, 1.2), rr(.65, .9)); }
   for (let i = 0; i < 34; i++) { const s = side(); put('bush', s * rr(21.5, 34), dd(), rr(.6, 1.4), rr(.62, .9)); }
   yield; for (let i = 0; i < 900; i++) { if (i % 300 === 299) yield; put('tuft', side() * (21 + rnd() * rnd() * 26), dd(), rr(.6, 1.25), rr(.55, .8)); }
-  if (mid > 5000 && mid < 7600) for (let u = -52; u > -190; u -= 2.6) for (let d = d0; d < d1; d += 4.1) if (((d + 4000) % 130) > 9 && u % 60 < -5) L.vine.push([roadX(d) + u, terrain(u, d), -d, 1, .72]);
+  if (mid > 4900 && mid < 7600) { // vigneti: filari ai due lati dell'autostrada, a riquadri con orientamento diverso
+    const V = (u, d, r) => { const y = terrain(u, d); L.vine.push([roadX(d) + u, y, -d, 1.22, r]); }, B0 = 118, near = mid < 5920;
+    for (const [s, a, b] of near ? [[-1, 25, 122], [1, 24, 84]] : [[-1, 52, 122]]) for (let k = floor(d0 / B0); k * B0 < d1; k++) { const e0 = max(d0, k * B0 + 5), e1 = min(d1, (k + 1) * B0 - 3), cross = (k + (s > 0 ? 1 : 0)) % 2;
+      if (cross) { for (let d = Math.ceil(e0 / 2.9) * 2.9; d < e1; d += 2.9) for (let u = a; u < b; u += 4.3) if (u % 62 > 5) V(s * u, d, 0); } else for (let u = a; u < b; u += 2.9) if (u % 62 > 5) for (let d = e0; d < e1; d += 4.3) V(s * u, d, 1); } }
   yield; const nearG = new THREE.Group(), farG = new THREE.Group();
   scatter('oak', L.oak, farG); scatter('poplar', L.poplar, farG); scatter('far', L.far, farG, false); scatter('spruce', L.spruce, farG); scatter('bush', L.bush, nearG); scatter('tuft', L.tuft, nearG, false);
-  if (L.vine.length) { const im = new THREE.InstancedMesh(GEO.vine[0], MAT.leaf, L.vine.length); L.vine.forEach(([x, y, z], i) => { im.setMatrixAt(i, _m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(0, PI / 2, 0)), _s.set(1, 1, 1))); im.setColorAt(i, c1.setHSL(.23, .22, .72)); }); im.receiveShadow = true; farG.add(im); }
+  if (L.vine.length) { const im = new THREE.InstancedMesh(GEO.vine[0], MAT.leaf, L.vine.length); L.vine.forEach(([x, y, z, s, r], i) => { im.setMatrixAt(i, _m.compose(_p.set(x, y - .1, z), _q.setFromEuler(_e.set(0, r ? PI / 2 : 0, 0)), _s.set(1, s, 1))); im.setColorAt(i, c1.setHSL(.235, .42, .68 + h2(i, 3, 9) * .14)); }); im.receiveShadow = true; addChunk(new THREE.Group().add(im), d0, d1, 850); }
   addChunk(nearG, d0, d1, 240); addChunk(farG, d0, d1, 1500);
 }
 
@@ -160,7 +163,7 @@ function buildWorld() {
   tunnel(); signs();
 }
 
-// ===================== galleria del Frejus =====================
+// ===================== galleria del Monte Bianco =====================
 const lampsD = [];
 function tunnel() {
   const [a, b] = TUN, CX = 8.9, R = 7.3, arc = c => { const p = [[c - 6.9, 0, 0], [c - 6.9, 1.1, 1.1]]; for (let i = 0; i <= 18; i++) { const t = PI - i / 18 * PI; p.push([c + cos(t) * R, 1.1 + sin(t) * (R - .9), 1.1 + i / 18 * 21]); } p.push([c + 6.9, 0, 23]); return p; };
@@ -182,7 +185,7 @@ function tunnel() {
     K.ext('ashlar', [[-W, -1.4], [W, -1.4], [W, 15], [38, H], [-38, H], [-W, 15]], 1.4, 0, 0, 0, {}, hs); K.box('concrete', 78, 1.1, 2.2, 0, H - .4, .1);
     for (const c of [-CX, CX]) { const p = new THREE.Shape(); p.absellipse(0, 1.1, R + 1.1, R + .2, 0, PI, false, 0); p.lineTo(-R - 1.1, -.4); p.lineTo(-R, -.4); p.lineTo(-R, 1.1); p.absellipse(0, 1.1, R, R - .9, PI, 0, true, 0); p.lineTo(R, -.4); p.lineTo(R + 1.1, -.4); p.closePath(); K.ext('concrete', p, 2.4, c, 0, .8); }
     for (let i = -5; i <= 5; i++) if (abs(i) !== 1 || 1) K.box('concrete', 1.3, H - 1, 1.2, i * 8.6 + (i ? 0 : 0), i % 2 === 0 ? 0 : 10, .5);
-    K.build(G); const it = s > 0; panel(signTex(it ? [['TRAFORO DEL FREJUS', .34], ['Italia – Francia  ·  12,9 km', .2]] : [['TUNNEL DU FRÉJUS', .34], ['France – Italie  ·  12,9 km', .2]], '#0a4a9c', '#fff', 2048, 380), 21, 3.9, 0, y + 14, -d + s * 1.9, s > 0 ? 0 : PI, G); addChunk(G, d, d, 1500);
+    K.build(G); const it = s > 0; panel(signTex(it ? [['TRAFORO DEL MONTE BIANCO', .3], ['Italia – Francia  ·  11,6 km', .2]] : [['TUNNEL DU MONT-BLANC', .32], ['France – Italie  ·  11,6 km', .2]], '#0a4a9c', '#fff', 2048, 380), 21, 3.9, 0, y + 14, -d + s * 1.9, s > 0 ? 0 : PI, G); addChunk(G, d, d, 1500);
   });
   // confine a metà galleria
   region((a + b) / 2, (a + b) / 2, 600, function* () {
@@ -192,11 +195,11 @@ function tunnel() {
 }
 function signs() {
   const G = (...a) => { CART.push(a[0]); region(a[0], a[0], 900, function* () { gantry(...a); }); }, R = (...a) => { CART.push(a[0]); region(a[0], a[0], 700, function* () { roadSign(...a); }); };
-  G(1330, [['A5  AOSTA', .3], ['FREJUS', .3]], [['IVREA', .3], ['PONT-ST-MARTIN', .24]], 1); G(2700, [['TRAFORO', .26], ['DEL FREJUS', .3]], [['MODANE', .3], ['LYON', .3]], 1);
-  R(3640, 18.6, [['FRANCE', .42]], '#0a3a8c', '#fff', 3.4, 2.2, '#ffd23f'); G(3820, [['CHAMBÉRY', .3], ['LYON', .3]], [['MODANE', .3], ['VALFRÉJUS', .28]]);
+  G(1330, [['A5  AOSTA', .3], ['M. BIANCO', .3]], [['IVREA', .3], ['PONT-ST-MARTIN', .24]], 1); G(2700, [['TRAFORO DEL', .24], ['M. BIANCO', .32]], [['COURMAYEUR', .28], ['ENTRÈVES', .26]], 1);
+  R(3640, 18.6, [['FRANCE', .42]], '#0a3a8c', '#fff', 3.4, 2.2, '#ffd23f'); G(3820, [['GENÈVE', .3], ['MÂCON', .3]], [['CHAMONIX', .3], ['MONT-BLANC', .26]]);
   R(4900, 18.8, [['Bourgogne', .3], ['terre de grands vins', .19]], '#6b3a1c', '#fff', 4.6, 2.7); G(5250, [['DIJON', .34], ['NANCY', .34]], [['BEAUNE', .32], ['Hospices', .24]]);
   G(5560, [['NANCY', .32], ['METZ', .32]], [['DIJON', .34], ['centre  ·  1 km', .24]]); G(5960, [['NANCY  ↑', .36]], [['DIJON', .34], ['centre  ↗', .28]]);
   R(7780, 18.8, [['NANCY  215', .3], ['METZ  265', .3]], '#0a4a9c', '#fff', 4.4, 2.6); R(8020, 18.8, [['Lorraine', .32], ['pays de la mirabelle', .19]], '#6b3a1c', '#fff', 4.6, 2.7);
   G(8450, [['METZ', .32], ['LUXEMBOURG', .28]], [['NANCY', .34], ['centre  ·  1 km', .24]]); G(8860, [['METZ  ↑', .36]], [['NANCY', .34], ['centre  ↗', .28]]);
-  R(690, 6.6, [['A5  AOSTA', .34], ['FREJUS', .3]], '#08703a', '#fff', 3.6, 1.9, 0, offAt); R(6410, 5.6, [['DIJON', .5]], '#fff', '#111', 2.6, 1, '#c8102e', offAt, 1.7); R(7230, 6.6, [['A31  NANCY', .34], ['METZ', .3]], '#0a4a9c', '#fff', 3.6, 1.9, 0, offAt); R(9310, 5.6, [['NANCY', .5]], '#fff', '#111', 2.6, 1, '#c8102e', offAt, 1.7);
+  R(690, 6.6, [['A5  AOSTA', .34], ['M. BIANCO', .3]], '#08703a', '#fff', 3.6, 1.9, 0, offAt); R(6410, 5.6, [['DIJON', .5]], '#fff', '#111', 2.6, 1, '#c8102e', offAt, 1.7); R(7230, 6.6, [['A31  NANCY', .34], ['METZ', .3]], '#0a4a9c', '#fff', 3.6, 1.9, 0, offAt); R(9310, 5.6, [['NANCY', .5]], '#fff', '#111', 2.6, 1, '#c8102e', offAt, 1.7);
 }
