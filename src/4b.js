@@ -155,9 +155,9 @@ s9('bruges', 330, { side: -1, u: -30, h: 26, r: 56, t: 'Municipio di Bruges', x:
 s9('sluis', 110, { side: 1, u: 17, h: 26, r: 50, t: 'Belfort di Sluis', x: 'Olanda: l’unico campanile civico medievale del paese.' });
 s9('sluis', 250, { side: -1, u: -32, h: 30, r: 64, t: 'Mulino De Brak', x: 'Il mulino a vento di Sluis, con la galleria in legno e le pale in movimento.' });
 s9('breskens', 262, { side: 1, u: 33, h: 22, r: 90, t: 'Faro di Breskens', x: 'Il faro in ghisa bianco e nero di Nieuwe Sluis, sulla foce della Schelda.' });
-s9('bruges2', 165, { side: 1, u: 44, h: 30, r: 80, t: 'I canali di Bruges', x: 'Il Rozenhoedkaai con le barche e, dietro, la torre di Nostra Signora.' });
+s9('bruges2', 165, { up: 3.0, side: 1, u: 44, h: 30, r: 80, t: 'I canali di Bruges', x: 'Il Rozenhoedkaai con le barche e, dietro, la torre di Nostra Signora.' });
 s9('bruges2', 340, { side: 0, u: 0, h: 16, gate: 1, t: 'Gentpoort', x: 'L’antica porta di Bruges sulla strada per Gent.' });
-s9('gent', 140, { side: -1, u: -44, h: 34, r: 80, t: 'Gravensteen', x: 'Gent: il castello dei Conti di Fiandra, circondato dall’acqua.' });
+s9('gent', 140, { up: 2.2, side: -1, u: -44, h: 34, r: 80, t: 'Gravensteen', x: 'Gent: il castello dei Conti di Fiandra, circondato dall’acqua.' });
 s9('gent', 320, { side: 1, u: 34, h: 50, r: 60, t: 'Chiesa di San Nicola', x: 'La prima delle tre torri che disegnano il profilo di Gent.' });
 s9('gent', 500, { side: 0, u: 0, h: 14, r: 60, end: 1, t: 'Graslei', x: 'Le case delle corporazioni sul canale, nel cuore di Gent. Siete arrivati!' });
 
@@ -224,6 +224,7 @@ function buildNorth() {
   people(crowd(b + 262, 24, 9, 26, 4)); people(crowd(b + 150, 8.8, 7, 90, .8)); people(crowd(b + 350, 8.8, 6, 60, .8));
   }
   { const b = B.bruges2, c = Q.bruges2.c; // --- Bruges, ritorno: i canali
+  waterGlow(b + 80, b + 250, 11.5, 34, 34.4);
   street(b - 20, c + 20, 'bruges', [[1, b + 70, b + 262, 110], [0, b + 322, b + 358, 0]]);
   one(b + 70, b + 262, 1200, function* (K) { K.push(OFF, 0, 0); canal(K, b + 80, b + 250, 11.5, 34); rail(K, b + 80, b + 250, 11.2); for (let d = b - 12; d < b + 260; d += 22) if (d > b + 72) { K.push(HALF + .75, .15, -d, -PI / 2); K.cyl('iron', .11, .07, .9, 0, 0, 0, 10); K.cyl('iron', .05, .04, 3.4, 0, .9, 0, 10); K.sph('warm', .2, 0, 4.62, 0, { sy: 1.2 }, 12, 10); K.cyl('iron', .24, .05, .22, 0, 4.82, 0, 10); K.cyl('iron', .08, .2, .16, 0, 4.26, 0, 10); K.pop(); } for (const [d, u, r, q] of [[118, 20, .2, 0x3a4a3c], [160, 25, PI - .1, 0x6a2a22], [206, 18, .1, 0x2a3f5a], [178, 30, PI, 0x3a4a3c]]) boat(K, u, -1.9, -(b + d), r, q); yield;
     let i = 0; for (let d = b + 72; d < b + 260; d += 12.2) { if (d > b + 196 && d < b + 216) { i++; continue; } K.push(34.4, 0, -(d + 6), -PI / 2); const w = i % 3 === 1 ? 12 : 12; house(K, ST.bruges, w, i % 2 ? 2 : 3, { step: i % 4 !== 1, brick: 1, fac: 'fBr', tint: pick([0xffffff, 0xf4d8b8, 0xf0c8a4]) }); K.pop(); i++; if (i % 3 === 0) yield; } K.push(74, 0, -(b + 214), -PI / 2); olv(K); K.pop(); yield; K.push(96, 0, -(b + 110), -PI / 2); torre(K, { w: 12, H: 44, mat: 'brick', c: 0xf4d9b4, sp: 26, cl: 0 }); K.pop(); K.pop(); });
@@ -232,6 +233,9 @@ function buildNorth() {
   people(crowd(b + 165, 9.4, 14, 80, .7)); people(crowd(b + 200, -8.6, 9, 70, .8));
   }
   { const b = B.gent; // --- Gent
+  waterGlow(b + 80, b + 200, -27, -13.5, -28, 1); waterGlow(b + 380, b + 620, -40, -11.5, -46);
+  LAMPS.push(...Array.from({ length: 11 }, (_, i) => [b + 385 + i * 22, OFF - 41.2]));
+  one(b + 379, b + 621, 900, K => { K.push(OFF, 0, 0); for (let i = 0; i < 11; i++) { K.push(-41.2, .1, -(b + 385 + i * 22)); K.cyl('iron', .11, .07, .9, 0, 0, 0, 10); K.cyl('iron', .05, .04, 3.4, 0, .9, 0, 10); K.sph('warm', .22, 0, 4.62, 0, { sy: 1.2 }, 12, 10); K.cyl('iron', .24, .05, .22, 0, 4.82, 0, 10); K.pop(); } K.pop(); });
   street(b - 20, b + 860, 'gent', [[-1, b + 64, b + 216, 120], [1, b + 288, b + 352, 70], [-1, b + 372, b + 628, 96], [1, b + 560, b + 640, 70]]);
   one(b + 60, b + 220, 1200, function* (K) { K.push(OFF, 0, 0); canal(K, b + 80, b + 200, -27, -13.5); K.box('stone', 14.4, .5, 7, -20.2, -.3, -(b + 140)); for (const s of [-1, 1]) K.box('stone', 14.4, 1, .4, -20.2, 0, -(b + 140) + s * 3.4); rail(K, b + 80, b + 136, -13); rail(K, b + 145, b + 200, -13); K.pop(); yield; K.push(OFF - 28, 0, -(b + 140), PI / 2); yield* gravensteen(K); K.pop(); });
   one(b + 286, b + 354, 1100, K => { sq(K, b + 288, b + 352, HALF + WALK, 60); at(K, b + 320, 17, -PI / 2, k => { chiesaGotica(k, { L: 48, H: 22, c: 0xc9c6be }); torre(k, { x: 0, z: -12, w: 13, H: 52, c: 0xc9c6be, sp: 12, flr: 4 }); }); });

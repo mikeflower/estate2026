@@ -119,8 +119,8 @@ sun.shadow.bias = -.0004; sun.shadow.normalBias = .05; scene.add(sun, sun.target
 const setShadow = (N, R) => { const c = sun.shadow.camera; c.left = c.bottom = -R; c.right = c.top = R; c.near = 10; c.far = 700; c.updateProjectionMatrix(); sun.shadow.mapSize.set(N, N); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } sun.userData.R = R; };
 
 // cielo: sfumatura, sole e nuvole calcolate
-const EVE = { value: 0 }, RAIN = { value: 0 };                    // quanto è sera (Bruges) e quanto piove (Leuven), da 0 a 1
-const skyU = { cl: { value: new THREE.Color(1.12, 1.12, 1.12) }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, glow: { value: new THREE.Color() }, cover: { value: .5 }, t: { value: 0 }, disc: { value: 1 }, nz: { value: null } };
+const EVE = { value: 0 }, RAIN = { value: 0 }, NIGHT = { value: 0 }; // quanto è sera, quanto piove e quanto è notte, da 0 a 1
+const skyU = { cl: { value: new THREE.Color(1.12, 1.12, 1.12) }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, glow: { value: new THREE.Color() }, cover: { value: .5 }, t: { value: 0 }, disc: { value: 1 }, nz: { value: null }, night: NIGHT };
 { // rumore delle nuvole precalcolato, molto più leggero che calcolarlo a ogni fotogramma
   const N = 512, a = new Uint16Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) a[y * N + x] = THREE.DataUtils.toHalfFloat(fbm(x / N * 8, y / N * 8, 8, 6, 101));
   const t = new THREE.DataTexture(a, N, N, THREE.RedFormat, THREE.HalfFloatType); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true; skyU.nz.value = t;
@@ -128,10 +128,11 @@ const skyU = { cl: { value: new THREE.Color(1.12, 1.12, 1.12) }, sunDir: { value
 const skyMat = new THREE.ShaderMaterial({
   uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
   vertexShader: 'varying vec3 vD;void main(){vD=normalize(position);vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;}',
-  fragmentShader: `varying vec3 vD;uniform vec3 sunDir,top,hor,glow,cl;uniform float cover,t,disc;uniform sampler2D nz;
+  fragmentShader: `varying vec3 vD;uniform vec3 sunDir,top,hor,glow,cl;uniform float cover,t,disc,night;uniform sampler2D nz;
   float fb(vec2 p){return texture2D(nz,p/8.).r*.82+texture2D(nz,p/1.7+.37).r*.18;}
   void main(){vec3 d=normalize(vD);float y=max(d.y,0.);float s=max(dot(d,sunDir),0.);
   vec3 c=mix(hor,top,pow(smoothstep(0.,.75,y),.62));c+=glow*(pow(s,6.)*.16+pow(s,48.)*.35);
+  if(night>.02&&d.y>.02){vec3 q=d*170.,i=floor(q);float h=fract(sin(dot(i,vec3(127.1,311.7,74.7)))*43758.5453);vec3 o=vec3(fract(h*17.3),fract(h*41.7),fract(h*93.1))*.6+.2;float r=length(q-i-o);c+=vec3(.85,.9,1.)*step(.972,h)*smoothstep(.22,.03,r)*(.35+.65*fract(h*311.))*(.75+.25*sin(t*3.+h*400.))*night*smoothstep(.02,.25,d.y);}
   if(d.y>.015){vec2 p=d.xz/(d.y+.13)*1.15+vec2(t*.004,0.);float f=fb(p+fb(p*.7)*.6);float f2=fb(p+sunDir.xz*.13+fb((p+sunDir.xz*.13)*.7)*.6);
     float m=smoothstep(1.-cover,1.-cover+.28,f)*smoothstep(.015,.16,d.y);float lit=clamp(.62+(f-f2)*3.2,.25,1.15);
     vec3 cc=mix(mix(top,hor,.6)*.82,cl*(1.+glow*.31),lit);c=mix(c,cc,m*.92);}
@@ -144,43 +145,50 @@ const envGround = new THREE.Mesh(new THREE.CircleGeometry(99, 32).rotateX(-PI / 
 const pmrem = new THREE.PMREMGenerator(renderer); let envRT = null, envAt = -1e9;
 // luce del viaggio: mattina a Torino, mezzogiorno sulle Alpi, tramonto a Nancy
 const C = h => new THREE.Color(h);
-const DAY = [   // d, altezza sole, azimut (0 = dietro l'auto, + = da destra), cielo alto, orizzonte, luce, copertura nuvole, foschia, forza
-  [0, 40, -26, 0x2f6fbe, 0xc9dcec, 0xffe6c2, .50, .00072, 3.5],
-  [1100, 42, -45, 0x2c6cc0, 0xc2d8ec, 0xffecd0, .44, .00062, 3.5],
-  [2600, 52, -40, 0x1f5fb8, 0xb4d0ea, 0xfff5e6, .42, .00040, 3.8],
-  [4400, 55, 40, 0x2263bd, 0xb8d3ea, 0xfff5e4, .48, .00042, 3.8],
-  [5400, 46, 50, 0x2d6cbf, 0xc6dbea, 0xfff0d6, .52, .00062, 3.6],
-  [6500, 44, 30, 0x316dba, 0xd2dde4, 0xffe6bf, .46, .00070, 3.5],
-  [7300, 42, 26, 0x316dba, 0xd2dde4, 0xffe2b4, .46, .00070, 3.4],
-  [8300, 24, 48, 0x35649f, 0xe9cfae, 0xffcb90, .52, .00080, 3.3],
-  [9300, 25, 15, 0x3a5f97, 0xf0c49a, 0xffbd7c, .52, .00080, 3.4],
-  [9900, 23, 18, 0x3a5f97, 0xf2be90, 0xffb870, .52, .00080, 3.4],
-  [10900, 40, -20, 0x2c69bd, 0xc4d8ea, 0xffecd0, .46, .00062, 3.5],                 // il giorno dopo, tra Lussemburgo e Ardenne
-  [B.dinant + 300, 38, -38, 0x2f6cbc, 0xcbdbe8, 0xffe8c6, .46, .00060, 3.6],
-  [B.ieper + 200, 44, -34, 0x3270bb, 0xcfdde6, 0xffeccb, .54, .00066, 3.5],
-  [Q.leuven.a - 320, 46, -20, 0x2d6cbf, 0xc9dbe8, 0xfff0d6, .54, .00066, 3.5],
-  [Q.leuven.a + 120, 48, -20, 0x5f7286, 0xa3aeb7, 0xdfe6ec, .97, .00130, .9],         // pioggia a Leuven
-  [Q.leuven.c + 60, 48, -14, 0x5f7286, 0xa3aeb7, 0xdfe6ec, .97, .00130, .9],
-  [Q.leuven.e + 260, 46, 0, 0x2d6cbf, 0xc9dbe8, 0xfff0d6, .58, .00066, 3.4],
-  [B.bruxelles + 300, 40, 34, 0x316dba, 0xd2dde4, 0xffe6bf, .46, .00064, 3.6],
-  [Q.bruges.a - 520, 34, 20, 0x316dba, 0xdcd8cc, 0xffdcae, .48, .00066, 3.5],
-  [B.bruges - 40, 10, -62, 0x2c4884, 0xf0a878, 0xff9c5c, .52, .00080, 1.7],           // sera a Bruges
-  [Q.bruges.c + 20, 7, -66, 0x24396e, 0xe08e6c, 0xff8a50, .52, .00085, 1.0],
-  [Q.bruges.e + 420, 30, 20, 0x2f6cbc, 0xcddbe6, 0xffe0b4, .54, .00060, 3.5],          // la mattina dopo
-  [B.sluis + 160, 36, 32, 0x2f6cbc, 0xcddbe6, 0xffe6c0, .54, .00058, 3.6],
-  [B.breskens + 200, 17, 96, 0x3a5f97, 0xf2c294, 0xffb870, .54, .00046, 3.5],       // tramonto sul mare
-  [B.bruges2 - 60, 7, 104, 0x1e3266, 0xc28a8c, 0xff8a5a, .50, .00080, .8],            // l'ora blu sui canali
-  [Q.bruges2.c + 20, 5, 108, 0x15264f, 0x7c6c90, 0xf08a78, .50, .00090, .45],
-  [Q.bruges2.e + 420, 24, 30, 0x35649f, 0xe6d0b0, 0xffd09a, .50, .00070, 3.4],
-  [B.gent + 100, 27, 34, 0x35649f, 0xe9cfae, 0xffcd94, .50, .00070, 3.5],
-  [STOPD, 21, 40, 0x3a5f97, 0xf2be90, 0xffb870, .52, .00070, 3.5],
-  [END, 20, 40, 0x3a5f97, 0xf2be90, 0xffb870, .52, .00070, 3.5]
+const DAY = [   // d, altezza sole, azimut (0 = dietro l'auto, + = da destra), cielo alto, orizzonte, luce, copertura nuvole, foschia, forza, sera, notte
+  // si parte da Torino di notte, sole di mezzogiorno in Borgogna, pioggia a Leuven, tramonto sul mare, notte sui canali e arrivo a Gent all'alba
+  [0, 34, -52, 0x070f26, 0x1e2846, 0xa9bfe8, .36, .00070, .6, 1, 1],
+  [START + 60, 34, -52, 0x070f26, 0x1e2846, 0xa9bfe8, .36, .00070, .6, 1, 1],
+  [980, 34, -52, 0x101c42, 0x4a4664, 0x0a0a0c, .38, .00070, 0, .8, .7],
+  [981, .5, -50, 0x101c42, 0x4a4664, 0x0a0a0c, .38, .00070, 0, .8, .7],                     // tramonta la luna, sta per sorgere il sole
+  [1400, 4, -50, 0x2c447c, 0xe8a088, 0xff8c5a, .42, .00066, 1.3, .25, .1],
+  [1950, 13, -46, 0x35609c, 0xf2c8a4, 0xffbe84, .42, .00055, 3.0, 0, 0],                    // primo sole sul Forte di Bard
+  [2700, 28, -42, 0x1f5fb8, 0xb8d2ea, 0xfff0da, .36, .00040, 3.7, 0, 0],
+  [TUN[1], 38, 38, 0x1c5cb8, 0xb2d0ec, 0xfff6e8, .30, .00036, 3.8, 0, 0],
+  [4400, 48, 42, 0x2263bd, 0xb8d3ea, 0xfff5e4, .42, .00042, 3.8, 0, 0],
+  [5400, 56, 46, 0x2766bf, 0xc0d8ea, 0xfff4e2, .46, .00058, 3.8, 0, 0],
+  [7300, 55, 30, 0x2c69bd, 0xc6dbe8, 0xfff2dc, .46, .00066, 3.7, 0, 0],
+  [9300, 50, 22, 0x2d6cbf, 0xc9dbe8, 0xffeed4, .48, .00066, 3.6, 0, 0],
+  [10900, 47, -20, 0x2c69bd, 0xc4d8ea, 0xffecd0, .46, .00062, 3.5, 0, 0],
+  [B.dinant + 300, 42, -38, 0x2f6cbc, 0xcbdbe8, 0xffe8c6, .46, .00060, 3.6, 0, 0],
+  [B.ieper + 200, 40, -34, 0x3270bb, 0xcfdde6, 0xffeac6, .54, .00066, 3.5, 0, 0],
+  [Q.leuven.a - 320, 38, -20, 0x2d6cbf, 0xc9dbe8, 0xffecca, .54, .00066, 3.5, 0, 0],
+  [Q.leuven.a + 120, 38, -20, 0x5f7286, 0xa3aeb7, 0xdfe6ec, .97, .00130, .9, 0, 0],         // pioggia a Leuven
+  [Q.leuven.c + 60, 36, -14, 0x5f7286, 0xa3aeb7, 0xdfe6ec, .97, .00130, .9, 0, 0],
+  [Q.leuven.e + 260, 32, 0, 0x316dba, 0xd6dcda, 0xffe0b0, .58, .00066, 3.4, 0, 0],
+  [B.bruxelles + 300, 26, 34, 0x35649f, 0xe9d2b0, 0xffce96, .46, .00066, 3.5, 0, 0],
+  [Q.bruges.a - 520, 18, 20, 0x35609c, 0xf0c49a, 0xffb876, .48, .00070, 3.1, 0, 0],
+  [Q.bruges.a - 100, 14, -20, 0x31568f, 0xf0b88c, 0xffac68, .50, .00074, 2.6, 0, 0],
+  [B.bruges - 40, 10, -62, 0x2c4884, 0xf0a878, 0xff9c5c, .52, .00080, 1.7, .85, 0],         // sera a Bruges
+  [Q.bruges.c + 20, 7, -66, 0x24396e, 0xe08e6c, 0xff8a50, .52, .00085, 1.0, .85, 0],
+  [Q.bruges.e + 420, 7, 10, 0x2f4c86, 0xf0a676, 0xff9656, .52, .00070, 1.9, .35, 0],
+  [B.sluis + 160, 6, 40, 0x2c4682, 0xf4a26e, 0xff8c4c, .52, .00068, 1.9, .6, 0],             // il mulino contro il tramonto
+  [B.breskens + 200, 3.6, 96, 0x2a4078, 0xf6985e, 0xff7c3c, .55, .00050, 1.7, .7, 0],       // il sole tocca il mare
+  [Q.breskens.e + 60, .5, 104, 0x18285a, 0x8c6480, 0x0a0a0c, .50, .00070, 0, .9, .4],
+  [Q.breskens.e + 61, 34, -52, 0x18285a, 0x8c6480, 0x0a0a0c, .50, .00070, 0, .9, .4],
+  [B.bruges2 - 60, 34, -52, 0x0b1636, 0x2e3458, 0xa9bfe8, .42, .00080, .5, 1, .9],           // notte sui canali di Bruges
+  [Q.bruges2.c + 20, 34, -52, 0x0b1636, 0x2e3458, 0xa9bfe8, .42, .00080, .5, 1, .9],
+  [Q.bruges2.e + 60, 34, -52, 0x15224c, 0x5a4e6e, 0x0a0a0c, .42, .00080, 0, 1, .6],
+  [Q.bruges2.e + 61, .5, 40, 0x15224c, 0x5a4e6e, 0x0a0a0c, .42, .00080, 0, 1, .6],
+  [B.gent - 60, 4, 40, 0x2e4680, 0xf0a48c, 0xff9468, .44, .00080, 1.5, .75, .25],             // alba a Gent
+  [STOPD, 7, 40, 0x3a5a94, 0xf6b892, 0xffa870, .44, .00080, 2.2, .6, .1],
+  [END, 7, 40, 0x3a5a94, 0xf6b892, 0xffa870, .44, .00080, 2.2, .6, .1]
 ];
 const c1 = new THREE.Color(), c2 = new THREE.Color();
 const mixC = (out, a, b, t) => out.copy(c1.set(a)).lerp(c2.set(b), t);
 const sunDir = new THREE.Vector3();
 function wetAndLit() { // lampioni e vetri accesi di sera, asfalto e pavé lucidi quando piove
-  MAT.warm.emissiveIntensity = 1.6 + EVE.value * 7; MAT.glass.emissiveIntensity = EVE.value * .42; const wet = RAIN.value;
+  MAT.warm.emissiveIntensity = 1.6 + EVE.value * 7; MAT.water.specularIntensity = 1 - EVE.value * .5; MAT.glass.emissiveIntensity = EVE.value * .42; const wet = RAIN.value;
   for (const k of ['road', 'roadExit', 'ramp', 'pave', 'slab']) { MAT[k].roughness = 1 - wet * .66; MAT[k].color.setScalar(1 - wet * .52); MAT[k].normalScale.setScalar(1 - wet * .55); }
 }
 function setDay(d, force) {
@@ -189,10 +197,10 @@ function setDay(d, force) {
   sunDir.set(sin(az) * cos(el), sin(el), cos(az) * cos(el));
   skyU.sunDir.value.copy(sunDir); mixC(skyU.top.value, A[3], B[3], t); skyU.top.value.lerp(c1.set(0xa9c8ea), .16); mixC(skyU.hor.value, A[4], B[4], t); mixC(skyU.glow.value, A[5], B[5], t); skyU.cover.value = lerp(A[6], B[6], t);
   sun.color.copy(skyU.glow.value); sun.userData.base = lerp(A[8], B[8], t);
-  EVE.value = max(ss(Q.bruges.a - 100, Q.bruges.b + 40, d) * .85 * (1 - ss(Q.bruges.e - 60, Q.bruges.e + 260, d)), ss(Q.bruges2.a - 60, Q.bruges2.b, d) * (1 - ss(Q.bruges2.e - 60, Q.bruges2.e + 260, d)));
+  EVE.value = lerp(A[9], B[9], t); NIGHT.value = lerp(A[10], B[10], t);
   scene.environmentIntensity = 1.75;
   RAIN.value = ss(Q.leuven.a - 120, Q.leuven.a + 120, d) * (1 - ss(Q.leuven.c + 60, Q.leuven.e + 60, d));
-  skyU.cl.value.setRGB(1.12, 1.12, 1.12).lerp(c1.setRGB(.50, .36, .40), EVE.value).lerp(c1.setRGB(.56, .60, .65), RAIN.value); scene.environmentIntensity *= 1 - RAIN.value * .3; if (MAT.shopNl) wetAndLit();
+  skyU.cl.value.setRGB(1.12, 1.12, 1.12).lerp(c1.setRGB(.50, .36, .40), EVE.value).lerp(c1.setRGB(.055, .07, .12), NIGHT.value).lerp(c1.setRGB(.56, .60, .65), RAIN.value); scene.environmentIntensity *= 1 - RAIN.value * .3; if (MAT.shopNl) wetAndLit();
   scene.fog.color.copy(skyU.hor.value).lerp(skyU.top.value, .12); scene.fog.density = lerp(A[7], B[7], t);
   if (force || abs(d - envAt) > 260) {
     envAt = d; skyU.disc.value = .15; const old = envRT; envRT = pmrem.fromScene(envScene, 0, .1, 200); scene.environment = envRT.texture; skyU.disc.value = 1; if (old) old.dispose();
@@ -288,6 +296,7 @@ async function makeMaterials() {
   pl('lampOn', 0xffffff, .5, 0, { emissive: 0xffe9c4, emissiveIntensity: 5 }); pl('warm', 0xffe0a0, .5, 0, { emissive: 0xffb858, emissiveIntensity: 1.6 });
   MAT.water = new THREE.MeshPhysicalMaterial({ color: 0x2c5a5c, roughness: .08, metalness: 0, normalMap: surf(256, 9, 1, (u, v) => { const n = fbm(u * 7, v * 7, 7, 4, 71); return [1, 1, 1, 1, n * 2]; }).normalMap });
   MAT.jet = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: .5, roughness: .2, depthWrite: false });
+  for (const k of ['ashlar', 'stone']) { const m = MAT[k]; m.onBeforeCompile = q => { q.uniforms.uNt = NIGHT; q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nvarying float vUp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvUp=(modelMatrix*vec4(position,1.)).y;'); q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNt;varying float vUp;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.62,.28)*uNt*smoothstep(-.5,1.5,vUp)*(.10+.62*exp(-vUp/16.));'); }; m.customProgramCacheKey = () => 'uplight'; } // di notte i monumenti sono illuminati dal basso
   MAT.glass.emissive.set(0xff9c40); MAT.glass.emissiveIntensity = 0;
   await tick('Disegno le facciate…');
   makeFacades(); await tick('Semino i prati…'); makeNature();

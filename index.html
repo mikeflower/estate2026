@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
-<title>Torino – Gent in cabrio</title>
+<title>Estate 2026</title>
+<meta name="description" content="Il nostro viaggio da Torino a Gent, in cabrio.">
+<meta property="og:type" content="website"><meta property="og:locale" content="it_IT">
+<meta property="og:title" content="Estate 2026"><meta property="og:description" content="Il nostro viaggio da Torino a Gent, in cabrio.">
+<meta property="og:url" content="https://mikeflower.github.io/estate2026/"><meta property="og:image" content="https://mikeflower.github.io/estate2026/anteprima.jpg">
+<meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Una cabrio rossa davanti al Monte Bianco, con il titolo Estate 2026">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Viaggio panoramico in 3D su una cabrio sportiva rossa da Torino a Gent: autostrada A5 e tunnel del Monte Bianco, Digione, Nancy, passaggio in Lussemburgo, poi Dinant, Ieper, Leuven, Bruxelles, Bruges, Sluis e Breskens. L'auto guida da sola; si può mettere in pausa, accelerare, cambiare inquadratura e saltare alle tappe. Una cartina mostra il percorso reale con i chilometri. Un filmato interattivo di viaggio, con autostrade, svincoli e monumenti.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
@@ -42,10 +48,13 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #ctl button{background:none;text-align:left;padding:4px 14px 0}#ctl button:hover{background:rgba(255,255,255,.12)}
 #start{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:0 max(6vw,20px) 9vh;background:linear-gradient(0deg,rgba(8,14,22,.78),rgba(8,14,22,0) 62%);transition:opacity .7s}
 #start h1{font-size:clamp(38px,7vw,68px);line-height:1;margin:0 0 10px;font-weight:800;text-wrap:balance}
+#start h2{font-size:clamp(20px,3.2vw,28px);line-height:1.15;margin:0 0 10px;font-weight:600}
 #start p{margin:0 0 20px;max-width:34em;font-size:17px}
 #go{background:#d3121f;font-size:20px;font-weight:800;min-height:54px;padding:4px 30px 0}
 #go:hover{background:#ea1f2d}#go:disabled{background:#4a5563;cursor:default}
 #fade{position:fixed;inset:0;background:#0a1018;opacity:0;pointer-events:none;transition:opacity .35s;display:grid;place-items:center;font-weight:600;font-size:18px}
+#flash{position:fixed;inset:0;background:#fffdf6;opacity:0;pointer-events:none}
+#skip{position:fixed;right:16px;bottom:16px}
 #mini{position:fixed;right:16px;top:16px;padding:6px 6px 0;width:132px;border-radius:10px;line-height:1}
 #mini svg{display:block;width:100%;border-radius:6px}#mini span{display:block;padding:9px 0 7px;font-size:15px;font-variant-numeric:tabular-nums}
 #mapD{border:0;padding:0;background:#10181f;color:#fff;border-radius:12px;width:min(1080px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto}
@@ -91,9 +100,12 @@ svg text{font-family:Overpass,Arial,sans-serif}.nat{font-size:17px;font-weight:6
     <button id="color">Colore auto</button><button id="snd">Audio: sì</button><button id="qual">Grafica: alta</button>
   </div>
 </div>
-<div id="start"><h1>Torino – Gent in cabrio</h1>
+<div id="start"><h1>Estate 2026</h1>
+<h2>Torino – Gent in cabrio</h2>
 <p>Il tunnel del Monte Bianco, Digione e Nancy, poi il Lussemburgo e il Belgio: Dinant, Ieper, Leuven, Bruxelles, Bruges. Un salto in Olanda, a Sluis e al faro di Breskens, e arrivo a Gent. L'auto va da sola, tu guarda il panorama.</p>
 <button id="go" disabled>Preparo la strada…</button></div>
+<button id="skip" hidden>Salta</button>
+<div id="flash"></div>
 <div id="fade"></div>
 <script type="module">
 import * as THREE from 'three';
@@ -217,8 +229,8 @@ sun.shadow.bias = -.0004; sun.shadow.normalBias = .05; scene.add(sun, sun.target
 const setShadow = (N, R) => { const c = sun.shadow.camera; c.left = c.bottom = -R; c.right = c.top = R; c.near = 10; c.far = 700; c.updateProjectionMatrix(); sun.shadow.mapSize.set(N, N); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } sun.userData.R = R; };
 
 // cielo: sfumatura, sole e nuvole calcolate
-const EVE = { value: 0 }, RAIN = { value: 0 };                    // quanto è sera (Bruges) e quanto piove (Leuven), da 0 a 1
-const skyU = { cl: { value: new THREE.Color(1.12, 1.12, 1.12) }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, glow: { value: new THREE.Color() }, cover: { value: .5 }, t: { value: 0 }, disc: { value: 1 }, nz: { value: null } };
+const EVE = { value: 0 }, RAIN = { value: 0 }, NIGHT = { value: 0 }; // quanto è sera, quanto piove e quanto è notte, da 0 a 1
+const skyU = { cl: { value: new THREE.Color(1.12, 1.12, 1.12) }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, glow: { value: new THREE.Color() }, cover: { value: .5 }, t: { value: 0 }, disc: { value: 1 }, nz: { value: null }, night: NIGHT };
 { // rumore delle nuvole precalcolato, molto più leggero che calcolarlo a ogni fotogramma
   const N = 512, a = new Uint16Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) a[y * N + x] = THREE.DataUtils.toHalfFloat(fbm(x / N * 8, y / N * 8, 8, 6, 101));
   const t = new THREE.DataTexture(a, N, N, THREE.RedFormat, THREE.HalfFloatType); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true; skyU.nz.value = t;
@@ -226,10 +238,11 @@ const skyU = { cl: { value: new THREE.Color(1.12, 1.12, 1.12) }, sunDir: { value
 const skyMat = new THREE.ShaderMaterial({
   uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
   vertexShader: 'varying vec3 vD;void main(){vD=normalize(position);vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;}',
-  fragmentShader: `varying vec3 vD;uniform vec3 sunDir,top,hor,glow,cl;uniform float cover,t,disc;uniform sampler2D nz;
+  fragmentShader: `varying vec3 vD;uniform vec3 sunDir,top,hor,glow,cl;uniform float cover,t,disc,night;uniform sampler2D nz;
   float fb(vec2 p){return texture2D(nz,p/8.).r*.82+texture2D(nz,p/1.7+.37).r*.18;}
   void main(){vec3 d=normalize(vD);float y=max(d.y,0.);float s=max(dot(d,sunDir),0.);
   vec3 c=mix(hor,top,pow(smoothstep(0.,.75,y),.62));c+=glow*(pow(s,6.)*.16+pow(s,48.)*.35);
+  if(night>.02&&d.y>.02){vec3 q=d*170.,i=floor(q);float h=fract(sin(dot(i,vec3(127.1,311.7,74.7)))*43758.5453);vec3 o=vec3(fract(h*17.3),fract(h*41.7),fract(h*93.1))*.6+.2;float r=length(q-i-o);c+=vec3(.85,.9,1.)*step(.972,h)*smoothstep(.22,.03,r)*(.35+.65*fract(h*311.))*(.75+.25*sin(t*3.+h*400.))*night*smoothstep(.02,.25,d.y);}
   if(d.y>.015){vec2 p=d.xz/(d.y+.13)*1.15+vec2(t*.004,0.);float f=fb(p+fb(p*.7)*.6);float f2=fb(p+sunDir.xz*.13+fb((p+sunDir.xz*.13)*.7)*.6);
     float m=smoothstep(1.-cover,1.-cover+.28,f)*smoothstep(.015,.16,d.y);float lit=clamp(.62+(f-f2)*3.2,.25,1.15);
     vec3 cc=mix(mix(top,hor,.6)*.82,cl*(1.+glow*.31),lit);c=mix(c,cc,m*.92);}
@@ -242,43 +255,50 @@ const envGround = new THREE.Mesh(new THREE.CircleGeometry(99, 32).rotateX(-PI / 
 const pmrem = new THREE.PMREMGenerator(renderer); let envRT = null, envAt = -1e9;
 // luce del viaggio: mattina a Torino, mezzogiorno sulle Alpi, tramonto a Nancy
 const C = h => new THREE.Color(h);
-const DAY = [   // d, altezza sole, azimut (0 = dietro l'auto, + = da destra), cielo alto, orizzonte, luce, copertura nuvole, foschia, forza
-  [0, 40, -26, 0x2f6fbe, 0xc9dcec, 0xffe6c2, .50, .00072, 3.5],
-  [1100, 42, -45, 0x2c6cc0, 0xc2d8ec, 0xffecd0, .44, .00062, 3.5],
-  [2600, 52, -40, 0x1f5fb8, 0xb4d0ea, 0xfff5e6, .42, .00040, 3.8],
-  [4400, 55, 40, 0x2263bd, 0xb8d3ea, 0xfff5e4, .48, .00042, 3.8],
-  [5400, 46, 50, 0x2d6cbf, 0xc6dbea, 0xfff0d6, .52, .00062, 3.6],
-  [6500, 44, 30, 0x316dba, 0xd2dde4, 0xffe6bf, .46, .00070, 3.5],
-  [7300, 42, 26, 0x316dba, 0xd2dde4, 0xffe2b4, .46, .00070, 3.4],
-  [8300, 24, 48, 0x35649f, 0xe9cfae, 0xffcb90, .52, .00080, 3.3],
-  [9300, 25, 15, 0x3a5f97, 0xf0c49a, 0xffbd7c, .52, .00080, 3.4],
-  [9900, 23, 18, 0x3a5f97, 0xf2be90, 0xffb870, .52, .00080, 3.4],
-  [10900, 40, -20, 0x2c69bd, 0xc4d8ea, 0xffecd0, .46, .00062, 3.5],                 // il giorno dopo, tra Lussemburgo e Ardenne
-  [B.dinant + 300, 38, -38, 0x2f6cbc, 0xcbdbe8, 0xffe8c6, .46, .00060, 3.6],
-  [B.ieper + 200, 44, -34, 0x3270bb, 0xcfdde6, 0xffeccb, .54, .00066, 3.5],
-  [Q.leuven.a - 320, 46, -20, 0x2d6cbf, 0xc9dbe8, 0xfff0d6, .54, .00066, 3.5],
-  [Q.leuven.a + 120, 48, -20, 0x5f7286, 0xa3aeb7, 0xdfe6ec, .97, .00130, .9],         // pioggia a Leuven
-  [Q.leuven.c + 60, 48, -14, 0x5f7286, 0xa3aeb7, 0xdfe6ec, .97, .00130, .9],
-  [Q.leuven.e + 260, 46, 0, 0x2d6cbf, 0xc9dbe8, 0xfff0d6, .58, .00066, 3.4],
-  [B.bruxelles + 300, 40, 34, 0x316dba, 0xd2dde4, 0xffe6bf, .46, .00064, 3.6],
-  [Q.bruges.a - 520, 34, 20, 0x316dba, 0xdcd8cc, 0xffdcae, .48, .00066, 3.5],
-  [B.bruges - 40, 10, -62, 0x2c4884, 0xf0a878, 0xff9c5c, .52, .00080, 1.7],           // sera a Bruges
-  [Q.bruges.c + 20, 7, -66, 0x24396e, 0xe08e6c, 0xff8a50, .52, .00085, 1.0],
-  [Q.bruges.e + 420, 30, 20, 0x2f6cbc, 0xcddbe6, 0xffe0b4, .54, .00060, 3.5],          // la mattina dopo
-  [B.sluis + 160, 36, 32, 0x2f6cbc, 0xcddbe6, 0xffe6c0, .54, .00058, 3.6],
-  [B.breskens + 200, 17, 96, 0x3a5f97, 0xf2c294, 0xffb870, .54, .00046, 3.5],       // tramonto sul mare
-  [B.bruges2 - 60, 7, 104, 0x1e3266, 0xc28a8c, 0xff8a5a, .50, .00080, .8],            // l'ora blu sui canali
-  [Q.bruges2.c + 20, 5, 108, 0x15264f, 0x7c6c90, 0xf08a78, .50, .00090, .45],
-  [Q.bruges2.e + 420, 24, 30, 0x35649f, 0xe6d0b0, 0xffd09a, .50, .00070, 3.4],
-  [B.gent + 100, 27, 34, 0x35649f, 0xe9cfae, 0xffcd94, .50, .00070, 3.5],
-  [STOPD, 21, 40, 0x3a5f97, 0xf2be90, 0xffb870, .52, .00070, 3.5],
-  [END, 20, 40, 0x3a5f97, 0xf2be90, 0xffb870, .52, .00070, 3.5]
+const DAY = [   // d, altezza sole, azimut (0 = dietro l'auto, + = da destra), cielo alto, orizzonte, luce, copertura nuvole, foschia, forza, sera, notte
+  // si parte da Torino di notte, sole di mezzogiorno in Borgogna, pioggia a Leuven, tramonto sul mare, notte sui canali e arrivo a Gent all'alba
+  [0, 34, -52, 0x070f26, 0x1e2846, 0xa9bfe8, .36, .00070, .6, 1, 1],
+  [START + 60, 34, -52, 0x070f26, 0x1e2846, 0xa9bfe8, .36, .00070, .6, 1, 1],
+  [980, 34, -52, 0x101c42, 0x4a4664, 0x0a0a0c, .38, .00070, 0, .8, .7],
+  [981, .5, -50, 0x101c42, 0x4a4664, 0x0a0a0c, .38, .00070, 0, .8, .7],                     // tramonta la luna, sta per sorgere il sole
+  [1400, 4, -50, 0x2c447c, 0xe8a088, 0xff8c5a, .42, .00066, 1.3, .25, .1],
+  [1950, 13, -46, 0x35609c, 0xf2c8a4, 0xffbe84, .42, .00055, 3.0, 0, 0],                    // primo sole sul Forte di Bard
+  [2700, 28, -42, 0x1f5fb8, 0xb8d2ea, 0xfff0da, .36, .00040, 3.7, 0, 0],
+  [TUN[1], 38, 38, 0x1c5cb8, 0xb2d0ec, 0xfff6e8, .30, .00036, 3.8, 0, 0],
+  [4400, 48, 42, 0x2263bd, 0xb8d3ea, 0xfff5e4, .42, .00042, 3.8, 0, 0],
+  [5400, 56, 46, 0x2766bf, 0xc0d8ea, 0xfff4e2, .46, .00058, 3.8, 0, 0],
+  [7300, 55, 30, 0x2c69bd, 0xc6dbe8, 0xfff2dc, .46, .00066, 3.7, 0, 0],
+  [9300, 50, 22, 0x2d6cbf, 0xc9dbe8, 0xffeed4, .48, .00066, 3.6, 0, 0],
+  [10900, 47, -20, 0x2c69bd, 0xc4d8ea, 0xffecd0, .46, .00062, 3.5, 0, 0],
+  [B.dinant + 300, 42, -38, 0x2f6cbc, 0xcbdbe8, 0xffe8c6, .46, .00060, 3.6, 0, 0],
+  [B.ieper + 200, 40, -34, 0x3270bb, 0xcfdde6, 0xffeac6, .54, .00066, 3.5, 0, 0],
+  [Q.leuven.a - 320, 38, -20, 0x2d6cbf, 0xc9dbe8, 0xffecca, .54, .00066, 3.5, 0, 0],
+  [Q.leuven.a + 120, 38, -20, 0x5f7286, 0xa3aeb7, 0xdfe6ec, .97, .00130, .9, 0, 0],         // pioggia a Leuven
+  [Q.leuven.c + 60, 36, -14, 0x5f7286, 0xa3aeb7, 0xdfe6ec, .97, .00130, .9, 0, 0],
+  [Q.leuven.e + 260, 32, 0, 0x316dba, 0xd6dcda, 0xffe0b0, .58, .00066, 3.4, 0, 0],
+  [B.bruxelles + 300, 26, 34, 0x35649f, 0xe9d2b0, 0xffce96, .46, .00066, 3.5, 0, 0],
+  [Q.bruges.a - 520, 18, 20, 0x35609c, 0xf0c49a, 0xffb876, .48, .00070, 3.1, 0, 0],
+  [Q.bruges.a - 100, 14, -20, 0x31568f, 0xf0b88c, 0xffac68, .50, .00074, 2.6, 0, 0],
+  [B.bruges - 40, 10, -62, 0x2c4884, 0xf0a878, 0xff9c5c, .52, .00080, 1.7, .85, 0],         // sera a Bruges
+  [Q.bruges.c + 20, 7, -66, 0x24396e, 0xe08e6c, 0xff8a50, .52, .00085, 1.0, .85, 0],
+  [Q.bruges.e + 420, 7, 10, 0x2f4c86, 0xf0a676, 0xff9656, .52, .00070, 1.9, .35, 0],
+  [B.sluis + 160, 6, 40, 0x2c4682, 0xf4a26e, 0xff8c4c, .52, .00068, 1.9, .6, 0],             // il mulino contro il tramonto
+  [B.breskens + 200, 3.6, 96, 0x2a4078, 0xf6985e, 0xff7c3c, .55, .00050, 1.7, .7, 0],       // il sole tocca il mare
+  [Q.breskens.e + 60, .5, 104, 0x18285a, 0x8c6480, 0x0a0a0c, .50, .00070, 0, .9, .4],
+  [Q.breskens.e + 61, 34, -52, 0x18285a, 0x8c6480, 0x0a0a0c, .50, .00070, 0, .9, .4],
+  [B.bruges2 - 60, 34, -52, 0x0b1636, 0x2e3458, 0xa9bfe8, .42, .00080, .5, 1, .9],           // notte sui canali di Bruges
+  [Q.bruges2.c + 20, 34, -52, 0x0b1636, 0x2e3458, 0xa9bfe8, .42, .00080, .5, 1, .9],
+  [Q.bruges2.e + 60, 34, -52, 0x15224c, 0x5a4e6e, 0x0a0a0c, .42, .00080, 0, 1, .6],
+  [Q.bruges2.e + 61, .5, 40, 0x15224c, 0x5a4e6e, 0x0a0a0c, .42, .00080, 0, 1, .6],
+  [B.gent - 60, 4, 40, 0x2e4680, 0xf0a48c, 0xff9468, .44, .00080, 1.5, .75, .25],             // alba a Gent
+  [STOPD, 7, 40, 0x3a5a94, 0xf6b892, 0xffa870, .44, .00080, 2.2, .6, .1],
+  [END, 7, 40, 0x3a5a94, 0xf6b892, 0xffa870, .44, .00080, 2.2, .6, .1]
 ];
 const c1 = new THREE.Color(), c2 = new THREE.Color();
 const mixC = (out, a, b, t) => out.copy(c1.set(a)).lerp(c2.set(b), t);
 const sunDir = new THREE.Vector3();
 function wetAndLit() { // lampioni e vetri accesi di sera, asfalto e pavé lucidi quando piove
-  MAT.warm.emissiveIntensity = 1.6 + EVE.value * 7; MAT.glass.emissiveIntensity = EVE.value * .42; const wet = RAIN.value;
+  MAT.warm.emissiveIntensity = 1.6 + EVE.value * 7; MAT.water.specularIntensity = 1 - EVE.value * .5; MAT.glass.emissiveIntensity = EVE.value * .42; const wet = RAIN.value;
   for (const k of ['road', 'roadExit', 'ramp', 'pave', 'slab']) { MAT[k].roughness = 1 - wet * .66; MAT[k].color.setScalar(1 - wet * .52); MAT[k].normalScale.setScalar(1 - wet * .55); }
 }
 function setDay(d, force) {
@@ -287,10 +307,10 @@ function setDay(d, force) {
   sunDir.set(sin(az) * cos(el), sin(el), cos(az) * cos(el));
   skyU.sunDir.value.copy(sunDir); mixC(skyU.top.value, A[3], B[3], t); skyU.top.value.lerp(c1.set(0xa9c8ea), .16); mixC(skyU.hor.value, A[4], B[4], t); mixC(skyU.glow.value, A[5], B[5], t); skyU.cover.value = lerp(A[6], B[6], t);
   sun.color.copy(skyU.glow.value); sun.userData.base = lerp(A[8], B[8], t);
-  EVE.value = max(ss(Q.bruges.a - 100, Q.bruges.b + 40, d) * .85 * (1 - ss(Q.bruges.e - 60, Q.bruges.e + 260, d)), ss(Q.bruges2.a - 60, Q.bruges2.b, d) * (1 - ss(Q.bruges2.e - 60, Q.bruges2.e + 260, d)));
+  EVE.value = lerp(A[9], B[9], t); NIGHT.value = lerp(A[10], B[10], t);
   scene.environmentIntensity = 1.75;
   RAIN.value = ss(Q.leuven.a - 120, Q.leuven.a + 120, d) * (1 - ss(Q.leuven.c + 60, Q.leuven.e + 60, d));
-  skyU.cl.value.setRGB(1.12, 1.12, 1.12).lerp(c1.setRGB(.50, .36, .40), EVE.value).lerp(c1.setRGB(.56, .60, .65), RAIN.value); scene.environmentIntensity *= 1 - RAIN.value * .3; if (MAT.shopNl) wetAndLit();
+  skyU.cl.value.setRGB(1.12, 1.12, 1.12).lerp(c1.setRGB(.50, .36, .40), EVE.value).lerp(c1.setRGB(.055, .07, .12), NIGHT.value).lerp(c1.setRGB(.56, .60, .65), RAIN.value); scene.environmentIntensity *= 1 - RAIN.value * .3; if (MAT.shopNl) wetAndLit();
   scene.fog.color.copy(skyU.hor.value).lerp(skyU.top.value, .12); scene.fog.density = lerp(A[7], B[7], t);
   if (force || abs(d - envAt) > 260) {
     envAt = d; skyU.disc.value = .15; const old = envRT; envRT = pmrem.fromScene(envScene, 0, .1, 200); scene.environment = envRT.texture; skyU.disc.value = 1; if (old) old.dispose();
@@ -386,6 +406,7 @@ async function makeMaterials() {
   pl('lampOn', 0xffffff, .5, 0, { emissive: 0xffe9c4, emissiveIntensity: 5 }); pl('warm', 0xffe0a0, .5, 0, { emissive: 0xffb858, emissiveIntensity: 1.6 });
   MAT.water = new THREE.MeshPhysicalMaterial({ color: 0x2c5a5c, roughness: .08, metalness: 0, normalMap: surf(256, 9, 1, (u, v) => { const n = fbm(u * 7, v * 7, 7, 4, 71); return [1, 1, 1, 1, n * 2]; }).normalMap });
   MAT.jet = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: .5, roughness: .2, depthWrite: false });
+  for (const k of ['ashlar', 'stone']) { const m = MAT[k]; m.onBeforeCompile = q => { q.uniforms.uNt = NIGHT; q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nvarying float vUp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvUp=(modelMatrix*vec4(position,1.)).y;'); q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNt;varying float vUp;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.62,.28)*uNt*smoothstep(-.5,1.5,vUp)*(.10+.62*exp(-vUp/16.));'); }; m.customProgramCacheKey = () => 'uplight'; } // di notte i monumenti sono illuminati dal basso
   MAT.glass.emissive.set(0xff9c40); MAT.glass.emissiveIntensity = 0;
   await tick('Disegno le facciate…');
   makeFacades(); await tick('Semino i prati…'); makeNature();
@@ -687,6 +708,19 @@ function tunnel() {
     for (let i = -5; i <= 5; i++) if (abs(i) !== 1 || 1) K.box('concrete', 1.3, H - 1, 1.2, i * 8.6 + (i ? 0 : 0), i % 2 === 0 ? 0 : 10, .5);
     K.build(G); const it = s > 0; panel(signTex(it ? [['TRAFORO DEL MONTE BIANCO', .3], ['Italia – Francia  ·  11,6 km', .2]] : [['TUNNEL DU MONT-BLANC', .32], ['France – Italie  ·  11,6 km', .2]], '#0a4a9c', '#fff', 2048, 380), 21, 3.9, 0, y + 14, -d + s * 1.9, s > 0 ? 0 : PI, G); addChunk(G, d, d, 1500);
   });
+  // il Monte Bianco: un massiccio innevato che riempie la valle all'uscita
+  region(b, 4400, 560, function* () {
+    const p0 = pathAt(b + 60, zero), nx = 150, nz = 60, W = 5600, D = 2300, pos = [], idx = [], col = [], hz = [];
+    const top = x => 1330 * exp(-(((x + 60) / 560) ** 2)) + 1010 * exp(-(((x + 900) / 520) ** 2)) + 930 * exp(-(((x - 820) / 330) ** 2)) + 760 * exp(-(((x - 1500) / 480) ** 2)) + 640 * exp(-(((x + 1750) / 520) ** 2));
+    const H = (x, z) => { const v = clamp(1 - abs(z) / (D * .5), 0, 1), rg = 1 - abs(2 * fbm(x / 420 + 30, z / 420 + 30, BIG, 5, 141) - 1), r2 = 1 - abs(2 * fbm(x / 130 + 9, z / 130 + 9, BIG, 4, 147) - 1); return top(x) * v ** 1.05 * (.70 + .30 * rg) * (1 - .10 * (1 - r2) * (1 - v * .6)) + (r2 - .5) * 90 * v + (rg - .5) * 150 * v * (1 - v) * 2 - 60; };
+    for (let j = 0; j <= nz; j++) { for (let i = 0; i <= nx; i++) { const x = (i / nx - .5) * W, z = (j / nz - .62) * D, y = H(x, z); pos.push(x, y, z); } if (j % 6 === 5) yield; }
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i; idx.push(a, a + nx + 1, a + 1, a + 1, a + nx + 1, a + nx + 2); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); const N = g.attributes.normal; yield;
+    for (let i = 0; i < N.count; i++) { const y = pos[i * 3 + 1], x = pos[i * 3], z = pos[i * 3 + 2], n = fbm(x / 70 + 3, z / 70 + 3, BIG, 3, 151), rock = (1 - ss(.50, .68, N.getY(i) + (n - .5) * .25)) * (1 - ss(900, 1150, y) * .75), low = 1 - ss(220, 420, y + (n - .5) * 160); c1.setRGB(.88, .92, .98).lerp(c2.setRGB(.27, .26, .29), rock).lerp(c2.setRGB(.10, .16, .12), low); col.push(c1.r, c1.g, c1.b); hz.push(.20 + .42 * (1 - ss(0, 1100, y))); }
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('hz', new THREE.Float32BufferAttribute(hz, 1));
+    const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85, fog: false, transparent: true, envMapIntensity: .7 }); m.onBeforeCompile = s => { s.uniforms.air = { value: scene.fog.color }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float hz;varying float vHz;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHz=hz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 air;varying float vHz;').replace('#include <opaque_fragment>', 'outgoingLight=mix(outgoingLight,air,vHz);\n#include <opaque_fragment>'); };
+    const M = new THREE.Mesh(g, m); M.position.set(p0.x + p0.fx * 3300, roadY(b) - 40, p0.z + p0.fz * 3300); M.rotation.y = Math.atan2(-p0.fx, -p0.fz); M.frustumCulled = false; M.renderOrder = -.5; M.onBeforeRender = () => { m.opacity = 1 - ss(4250, 4780, S.d); }; addChunk(new THREE.Group().add(M), b, 4400, 560);
+  });
   // confine a metà galleria
   region((a + b) / 2, (a + b) / 2, 600, function* () {
   const m = (a + b) / 2, G2 = new THREE.Group(), y = roadY(m); const fl = (cols, u) => { const c = mkC(300, 200), g = c.getContext('2d'); cols.forEach((q, i) => { g.fillStyle = q; g.fillRect(i * 100, 0, 100, 200); }); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; panel(new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .7 }), 1.8, 1.2, CX + u, y + 6, -m, 0, G2); };
@@ -832,6 +866,39 @@ function carMaterials() {
     glass: new THREE.MeshPhysicalMaterial({ color: 0xdcebf0, roughness: .02, metalness: 0, transparent: true, opacity: .07, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1, specularIntensity: .45 }), plate: null, tglass: mm(0x0d1216, .05, .3) });
   CM.strand.onBeforeCompile = wind; CM.plate = signTex([['MIED', .72]], '#f4f4f0', '#15181c', 512, 116);
 }
+// ---------- capote in tela: tre archi snodati che si ripiegano dietro i sedili ----------
+let setRoof = () => {}, roofK = 1; const rollB = new THREE.Group(); // roll bar: escono quando la capote è aperta
+function makeRoof(Y) {
+  const NU = 12, NS = 5, NV = NS * 3 + 1, geo = new THREE.BufferGeometry(), pos = new Float32Array(NV * (NU + 1) * 3), idx = [];
+  for (let j = 0; j < NV - 1; j++) for (let i = 0; i < NU; i++) { const a = j * (NU + 1) + i; idx.push(a, a + NU + 1, a + 1, a + 1, a + NU + 1, a + NU + 2); }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setIndex(idx);
+  CM.cloth = mm(0x15171c, .96, 0, { side: THREE.DoubleSide }); const R = add(chassis, geo, CM.cloth); R.frustumCulled = false;
+  const pt = (o, z, y) => [o[0] + z, o[1] + y], P0 = [1.10, .945], M2 = [.70, 1.325], M1 = [.24, 1.378], H0 = [-.225, 1.268];
+  const L = (a, b) => hypot(b[0] - a[0], b[1] - a[1]), an = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]), lC = L(P0, M2), lB = L(M2, M1), lA = L(M1, H0), aC = an(P0, M2), aB = an(M2, M1), aA = (an(M1, H0) + 2 * PI) % (2 * PI);
+  const W = [.70, .635, .655, .605], DR = [.02, .105, .085, .030]; // mezza larghezza e caduta laterale: base, arco dietro, arco in mezzo, bordo del parabrezza
+  // lunotto
+  const wg = new THREE.PlaneGeometry(1, 1, 8, 4), rw = add(chassis, wg, CM.lens2 || (CM.lens2 = new THREE.MeshPhysicalMaterial({ color: 0x0a0d10, roughness: .06, clearcoat: 1, side: THREE.DoubleSide }))); rw.frustumCulled = false;
+  // vetri laterali
+  const side = [-1, 1].map(s => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(7 * 2 * 3), 3)); const ix = []; for (let i = 0; i < 6; i++) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); g.setIndex(ix); const m = add(chassis, g, CM.glass); m.castShadow = false; m.frustumCulled = false; m.renderOrder = 5; return [s, g, m]; });
+  // sportello dietro i sedili, nel colore della carrozzeria
+  const patch = (z0, z1, w, dy) => { const p = [], ix = [], n = 12, m = 10; for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) { const x = lerp(-w, w, i / n), z = lerp(z0, z1, j / m); p.push(x, Y(x, z, dy), z); } for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i; ix.push(a, a + n + 1, a + 1, a + 1, a + n + 1, a + n + 2); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); return g; };
+  const LZ = 1.70, LY = Y(0, LZ), hole = add(chassis, patch(1.0, 1.66, .66, .004), CM.tub), LG = new THREE.Group(); LG.position.set(0, LY, LZ); chassis.add(LG); const lid = add(LG, patch(1.0, LZ, .70, .010).translate(0, -LY, -LZ), CM.mir); CM.mir.side = THREE.DoubleSide;
+  const bu = [], by = []; for (let i = 0; i <= NU; i++) { const u = i / NU * 2 - 1, x = u * .70, z = 1.10 - .32 * u ** 4; bu.push(z - 1.10); by.push(Y(x, z, -.004) - .945); }
+  const xy = (j, u, t) => { // punto della tela: j stazione (0 = base dietro, NV-1 = parabrezza), u da -1 a 1
+    const f = j / NS, k = min(2, floor(f)), q = f - k, a = lerp(aC, .02, ss(.22, .80, t)), b = lerp(aB, PI, ss(.10, .55, t)), sink = ss(.70, .92, t);
+    const o0 = [P0[0], P0[1] - sink * .16], o1 = pt(o0, cos(a) * lC, sin(a) * lC), o2 = pt(o1, cos(b) * lB, sin(b) * lB); const cc = lerp(aA, .06, ss(.02, .52, t)), o3 = pt(o2, cos(cc) * lA, sin(cc) * lA), Q = [o0, o1, o2, o3], A = Q[k], B = Q[k + 1];
+    const op = 1 - ss(.05, .6, t), bow = sin(PI * q) * .012 * op, dr = lerp(DR[k], DR[k + 1], q) * lerp(.35, 1, op) * abs(u) ** 2.8, base = max(0, 1 - f), hd = max(0, f - 2);
+    return [u * lerp(W[k], W[k + 1], q), lerp(A[1], B[1], q) + bow - dr + (base ? by[Math.round((u + 1) / 2 * NU)] * base * (1 - sink) : 0), lerp(A[0], B[0], q) + (base ? bu[Math.round((u + 1) / 2 * NU)] * base * op : 0) + hd * .125 * u * u * op]; };
+  const sideBase = z => [.715 - max(0, z - .55) * .10, Y(.70, min(z, .80), -.01), z];
+  setRoof = t => {
+    roofK = t; rollB.position.y = -.17 * (1 - ss(.72, .98, t)); const on = t < .999; R.visible = rw.visible = on && t < .93; hole.visible = lid.visible = on && t > .001; if (!on) { for (const q of side) q[2].visible = false; return; }
+    for (let j = 0, n = 0; j < NV; j++) for (let i = 0; i <= NU; i++) { const p = xy(j, i / NU * 2 - 1, t); pos[n++] = p[0]; pos[n++] = p[1]; pos[n++] = p[2]; } geo.attributes.position.needsUpdate = true; geo.computeVertexNormals();
+    const wp = wg.attributes.position; for (let j = 0, n = 0; j <= 4; j++) for (let i = 0; i <= 8; i++, n++) { const u = (i / 8 * 2 - 1) * .56, f = lerp(4.0, 1.6, j / 4), i0 = (u + 1) / 2 * NU, a = xy(floor(f), floor(i0) / NU * 2 - 1, t), b = xy(floor(f), Math.ceil(i0) / NU * 2 - 1, t), a1 = xy(floor(f) + 1, floor(i0) / NU * 2 - 1, t), b1 = xy(floor(f) + 1, Math.ceil(i0) / NU * 2 - 1, t), h = i0 % 1, v = f % 1; const p = [0, 1, 2].map(q => lerp(lerp(a[q], b[q], h), lerp(a1[q], b1[q], h), v)); wp.setXYZ(n, p[0], p[1] + .006 * cos(aC) * -1, p[2] + .006); } wp.needsUpdate = true; wg.computeVertexNormals();
+    const dn = ss(0, .16, t); for (const [s, g, m] of side) { m.visible = dn < .98; if (!m.visible) continue; const p = g.attributes.position; for (let i = 0; i < 7; i++) { const q = i / 6, zb = lerp(-.56, .78, q), B = sideBase(zb), T = i === 0 ? [.62, 1.225, -.11] : (() => { const f = lerp(15, 5, q), a = xy(floor(f), 1, 0), b = xy(min(NV - 1, floor(f) + 1), 1, 0), h = f % 1; return [lerp(a[0], b[0], h), lerp(a[1], b[1], h) + .004, lerp(a[2], b[2], h)]; })(); p.setXYZ(i * 2, s * B[0], B[1], B[2]); p.setXYZ(i * 2 + 1, s * lerp(T[0], B[0], dn), lerp(T[1], B[1], dn), lerp(T[2], B[2], dn)); } p.needsUpdate = true; g.computeVertexNormals(); }
+    LG.rotation.x = -1.05 * ss(.0, .16, t) * (1 - ss(.86, .995, t));
+  };
+  setRoof(0);
+}
 function makeCar() {
   carMaterials(); const g = loftBody(KEYS, 150, .10, .055); bodyMat = bodyMaterial(PAINT[0][1], { open: 1 }); const B = add(chassis, g, bodyMat);
   const ray = new THREE.Raycaster(), Y = (x, z, dy = 0) => { ray.set(new THREE.Vector3(x, 3, z), new THREE.Vector3(0, -1, 0)); const h = ray.intersectObject(B, false)[0]; return (h ? h.point.y : .9) + dy; }; B.updateMatrixWorld();
@@ -847,7 +914,7 @@ function makeCar() {
   // tunnel centrale e sedili
   add(chassis, rbx(.20, .26, 1.15, .06), CM.dash, 0, .46, .25); add(chassis, rbx(.17, .05, .34, .02), CM.leather, 0, .60, .42); limb(chassis, CM.steel, [0, .59, .02], [0, .70, .0], .009, .009); add(chassis, new THREE.SphereGeometry(.026, 14, 10), CM.black, 0, .71, 0);
   for (const s of [-1, 1]) { const S = new THREE.Group(); S.position.set(s * .36, 0, .30); chassis.add(S); add(S, rbx(.46, .15, .54, .06), CM.leather, 0, .415, .02); for (const q of [-1, 1]) { add(S, rbx(.08, .17, .50, .04), CM.leather2, q * .215, .44, .02); add(S, rbx(.085, .50, .13, .04), CM.leather2, q * .205, .72, .285, .2); } add(S, rbx(.42, .60, .13, .06), CM.leather, 0, .72, .325, .2); for (let i = 0; i < 4; i++) add(S, rbx(.27, .10, .03, .014), CM.leather2, 0, .54 + i * .115, .235 + i * .023, .2); add(S, rbx(.25, .19, .10, .045), CM.leather, 0, 1.085, .405, .14);
-    add(chassis, tube([[s * .36 - .17, .90, .80], [s * .36 - .165, 1.06, .815], [s * .36 - .10, 1.15, .825], [s * .36 + .10, 1.15, .825], [s * .36 + .165, 1.06, .815], [s * .36 + .17, .90, .80]], .021, 40), CM.steel); }
+    add(rollB, tube([[s * .36 - .17, .90, .80], [s * .36 - .165, 1.06, .815], [s * .36 - .10, 1.15, .825], [s * .36 + .10, 1.15, .825], [s * .36 + .165, 1.06, .815], [s * .36 + .17, .90, .80]], .021, 40), CM.steel); }
   // parabrezza curvo con cornice
   { const pos = [], idx = [], nu = 24, nv = 8, P = (u, v) => { const x0 = u * .735, z0 = -.80 + .20 * u * u, y0 = Y(x0, z0, -.005), x1 = u * .615, z1 = -.235 + .13 * u * u, y1 = 1.255 - .028 * u * u; return [lerp(x0, x1, v), lerp(y0, y1, v) + sin(v * PI) * .018, lerp(z0, z1, v)]; }; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) pos.push(...P(i / nu * 2 - 1, j / nv)); for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i; idx.push(a, a + 1, a + nu + 1, a + 1, a + nu + 2, a + nu + 1); }
     const w = new THREE.BufferGeometry(); w.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); w.setIndex(idx); w.computeVertexNormals(); const W = add(chassis, w, CM.glass); W.castShadow = false; W.renderOrder = 5;
@@ -868,8 +935,8 @@ function makeCar() {
   for (const z of [ZF, ZR]) for (const s of [-1, 1]) { const h = new THREE.Group(), w = makeWheel(); h.position.set(s * (z < 0 ? .805 : .85), RWH, z); w.scale.x = s; h.add(w); car.add(h); wheels.push(w); if (z < 0) steerW.push(h); }
   person(chassis, -.36, .22, false); person(chassis, .36, .22, true);
   headSpot = new THREE.SpotLight(0xfff0d8, 0, 90, .5, .6, 1.2); headSpot.position.set(0, .62, -2.2); headSpot.target.position.set(0, -.6, -26); chassis.add(headSpot, headSpot.target);
-  bake(ladyHead, ladyHead.children.filter(o => o.material === CM.strand)); bake(manHead); bake(wheelRim); wheels.forEach(w => bake(w)); bake(chassis, [ladyHead, manHead, wheelRim]);
-  scene.add(car);
+  bake(ladyHead, ladyHead.children.filter(o => o.material === CM.strand)); bake(manHead); bake(wheelRim); wheels.forEach(w => bake(w)); chassis.add(rollB); bake(chassis, [ladyHead, manHead, wheelRim, rollB]);
+  makeRoof(Y); scene.add(car);
 }
 // ---------- traffico ----------
 const traffic = [];
@@ -922,8 +989,18 @@ const ST = {
   gent: { fac: 'fBr', roof: 'tile', rh: 5, fl: [2, 3], tint: [0xffffff, 0xf0d4b4, 0xe4d8c8, 0xf2e4c4], alt: 'fPl', step: .65, shop: 'shopNl', trees: 0 },
   nancy: { fac: 'fNa', mans: 1, trees: 1, roof: 'slate', rh: 4, fl: [2, 3], tint: [0xffffff, 0xfaf0dc, 0xf3e6cc] }
 };
-const LAMPS = []; // lampioni di Bruges: di sera fanno luce
-function street(d0, d1, st, gaps, o) { if (st === 'bruges') bruggeLights(d0, d1, gaps); region(d0, d1, 1250, () => streetG(d0, d1, st, gaps, o)); }
+const LAMPS = []; // lampioni delle città che si attraversano all'alba, di sera e di notte
+function waterGlow(d0, d1, u0, u1, face, mode = 0) { // luci riflesse sull'acqua: il raggio riflesso incontra le facciate e i lampioni della riva
+  region(d0, d1, 700, function* () { const g = new THREE.Group(), geo = new THREE.PlaneGeometry(abs(u1 - u0) - .8, d1 - d0 - .8).rotateX(-PI / 2);
+    const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { nz: skyU.nz, t: skyU.t, k: EVE, nt: NIGHT, X: { value: roadX((d0 + d1) / 2) + OFF + face }, md: { value: mode } },
+      vertexShader: 'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
+      fragmentShader: `varying vec3 w;uniform sampler2D nz;uniform float t,k,nt,X,md;float n(vec2 p){return texture2D(nz,p).r-.5;}
+      vec3 facade(vec2 q){ if(q.y<0.)return vec3(0.); vec3 c=vec3(0.); if(md>.5){c=vec3(1.,.55,.22)*.42*nt*smoothstep(24.,4.,q.y);} else if(q.y<13.){vec2 g=vec2(q.x/3.,q.y/3.4),i=floor(g),f=fract(g);float h=fract(sin(dot(i,vec2(127.1,311.7)))*43758.5453);float w=smoothstep(.22,.34,f.x)*smoothstep(.8,.68,f.x)*smoothstep(.12,.3,f.y)*smoothstep(.95,.8,f.y);c+=mix(vec3(1.,.36,.09),vec3(1.,.52,.18),fract(h*7.3))*w*(i.y<1.?1.:step(h,.55))*1.1;}
+        float z=abs(fract(q.x/22.)-.5)*22.;c+=vec3(1.,.45,.13)*4.5*exp(-z*z*1.6)*exp(-pow(q.y-4.6,2.)*.16);return c;}
+      void main(){vec3 v=normalize(w-cameraPosition),s=vec3(0.);float F=.06+.94*pow(1.-abs(v.y),4.);for(int i=0;i<9;i++){float a=float(i);vec2 p=w.xz*(.05+.013*a);vec3 N=normalize(vec3(n(p+vec2(t*.013,a*.37))*.36,1.,n(p*1.7+vec2(a*.21,-t*.017))*.07));vec3 r=reflect(v,N);float h=(X-w.x)/r.x;if(h>0.)s+=facade(vec2(w.z+r.z*h,w.y+r.y*h));}gl_FragColor=vec4(s/9.*F*2.1*k,1.);}` });
+    const q = new THREE.Mesh(geo, m); q.position.set(roadX((d0 + d1) / 2) + OFF + (u0 + u1) / 2, -1.58, -(d0 + d1) / 2); q.renderOrder = 2; q.onBeforeRender = () => {}; g.add(q); yield; addChunk(g, d0, d1, 700); });
+}
+function street(d0, d1, st, gaps, o) { if (['torino', 'bruges', 'sluis', 'gent'].includes(st)) bruggeLights(d0, d1, gaps); region(d0, d1, 1250, () => streetG(d0, d1, st, gaps, o)); }
 function* streetG(d0, d1, st, gaps, { near = 900, back = {}, lawn } = {}) {
   const S = ST[st], X = d => roadX(d) + OFF;
   for (let d = d0; d < d1; d += 50) { const e = min(d1, d + 50);
@@ -1054,6 +1131,7 @@ function stanislas(K) { // statua al centro della piazza
 // ===================== elenco delle cose da vedere =====================
 const SIGHTS = [
   { d: 1950, side: 1, u: 185, h: 40, r: 300, key: 'bard', t: 'Forte di Bard', x: 'La fortezza che chiude la Valle d’Aosta, lungo l’autostrada Torino–Aosta.', road: 1 },
+  { d: 3850, side: 1, u: 0, h: 60, r: 215, t: 'Monte Bianco', x: 'Oltre 4.800 metri di neve: la montagna più alta delle Alpi, appena usciti dal tunnel.', road: 1 },
   { d: 5260, side: -1, u: -120, h: 8, r: 230, t: 'Vigneti di Borgogna', x: 'La Côte d’Or, i filari dei grandi vini a sud di Digione.', road: 1 },
   { d: 6545, side: 0, u: 0, h: 13, r: 55, t: 'Porte Guillaume', x: 'Digione: l’arco del Settecento all’ingresso del centro storico.', gate: 1 },
   { d: 6705, side: -1, u: -42, h: 31, r: 58, t: 'Notre-Dame di Digione', x: 'Tre file di doccioni, l’orologio del Jacquemart e, su un fianco, la civetta portafortuna da toccare con la mano sinistra.' },
@@ -1247,9 +1325,9 @@ s9('bruges', 330, { side: -1, u: -30, h: 26, r: 56, t: 'Municipio di Bruges', x:
 s9('sluis', 110, { side: 1, u: 17, h: 26, r: 50, t: 'Belfort di Sluis', x: 'Olanda: l’unico campanile civico medievale del paese.' });
 s9('sluis', 250, { side: -1, u: -32, h: 30, r: 64, t: 'Mulino De Brak', x: 'Il mulino a vento di Sluis, con la galleria in legno e le pale in movimento.' });
 s9('breskens', 262, { side: 1, u: 33, h: 22, r: 90, t: 'Faro di Breskens', x: 'Il faro in ghisa bianco e nero di Nieuwe Sluis, sulla foce della Schelda.' });
-s9('bruges2', 165, { side: 1, u: 44, h: 30, r: 80, t: 'I canali di Bruges', x: 'Il Rozenhoedkaai con le barche e, dietro, la torre di Nostra Signora.' });
+s9('bruges2', 165, { up: 3.0, side: 1, u: 44, h: 30, r: 80, t: 'I canali di Bruges', x: 'Il Rozenhoedkaai con le barche e, dietro, la torre di Nostra Signora.' });
 s9('bruges2', 340, { side: 0, u: 0, h: 16, gate: 1, t: 'Gentpoort', x: 'L’antica porta di Bruges sulla strada per Gent.' });
-s9('gent', 140, { side: -1, u: -44, h: 34, r: 80, t: 'Gravensteen', x: 'Gent: il castello dei Conti di Fiandra, circondato dall’acqua.' });
+s9('gent', 140, { up: 2.2, side: -1, u: -44, h: 34, r: 80, t: 'Gravensteen', x: 'Gent: il castello dei Conti di Fiandra, circondato dall’acqua.' });
 s9('gent', 320, { side: 1, u: 34, h: 50, r: 60, t: 'Chiesa di San Nicola', x: 'La prima delle tre torri che disegnano il profilo di Gent.' });
 s9('gent', 500, { side: 0, u: 0, h: 14, r: 60, end: 1, t: 'Graslei', x: 'Le case delle corporazioni sul canale, nel cuore di Gent. Siete arrivati!' });
 
@@ -1316,6 +1394,7 @@ function buildNorth() {
   people(crowd(b + 262, 24, 9, 26, 4)); people(crowd(b + 150, 8.8, 7, 90, .8)); people(crowd(b + 350, 8.8, 6, 60, .8));
   }
   { const b = B.bruges2, c = Q.bruges2.c; // --- Bruges, ritorno: i canali
+  waterGlow(b + 80, b + 250, 11.5, 34, 34.4);
   street(b - 20, c + 20, 'bruges', [[1, b + 70, b + 262, 110], [0, b + 322, b + 358, 0]]);
   one(b + 70, b + 262, 1200, function* (K) { K.push(OFF, 0, 0); canal(K, b + 80, b + 250, 11.5, 34); rail(K, b + 80, b + 250, 11.2); for (let d = b - 12; d < b + 260; d += 22) if (d > b + 72) { K.push(HALF + .75, .15, -d, -PI / 2); K.cyl('iron', .11, .07, .9, 0, 0, 0, 10); K.cyl('iron', .05, .04, 3.4, 0, .9, 0, 10); K.sph('warm', .2, 0, 4.62, 0, { sy: 1.2 }, 12, 10); K.cyl('iron', .24, .05, .22, 0, 4.82, 0, 10); K.cyl('iron', .08, .2, .16, 0, 4.26, 0, 10); K.pop(); } for (const [d, u, r, q] of [[118, 20, .2, 0x3a4a3c], [160, 25, PI - .1, 0x6a2a22], [206, 18, .1, 0x2a3f5a], [178, 30, PI, 0x3a4a3c]]) boat(K, u, -1.9, -(b + d), r, q); yield;
     let i = 0; for (let d = b + 72; d < b + 260; d += 12.2) { if (d > b + 196 && d < b + 216) { i++; continue; } K.push(34.4, 0, -(d + 6), -PI / 2); const w = i % 3 === 1 ? 12 : 12; house(K, ST.bruges, w, i % 2 ? 2 : 3, { step: i % 4 !== 1, brick: 1, fac: 'fBr', tint: pick([0xffffff, 0xf4d8b8, 0xf0c8a4]) }); K.pop(); i++; if (i % 3 === 0) yield; } K.push(74, 0, -(b + 214), -PI / 2); olv(K); K.pop(); yield; K.push(96, 0, -(b + 110), -PI / 2); torre(K, { w: 12, H: 44, mat: 'brick', c: 0xf4d9b4, sp: 26, cl: 0 }); K.pop(); K.pop(); });
@@ -1324,6 +1403,9 @@ function buildNorth() {
   people(crowd(b + 165, 9.4, 14, 80, .7)); people(crowd(b + 200, -8.6, 9, 70, .8));
   }
   { const b = B.gent; // --- Gent
+  waterGlow(b + 80, b + 200, -27, -13.5, -28, 1); waterGlow(b + 380, b + 620, -40, -11.5, -46);
+  LAMPS.push(...Array.from({ length: 11 }, (_, i) => [b + 385 + i * 22, OFF - 41.2]));
+  one(b + 379, b + 621, 900, K => { K.push(OFF, 0, 0); for (let i = 0; i < 11; i++) { K.push(-41.2, .1, -(b + 385 + i * 22)); K.cyl('iron', .11, .07, .9, 0, 0, 0, 10); K.cyl('iron', .05, .04, 3.4, 0, .9, 0, 10); K.sph('warm', .22, 0, 4.62, 0, { sy: 1.2 }, 12, 10); K.cyl('iron', .24, .05, .22, 0, 4.82, 0, 10); K.pop(); } K.pop(); });
   street(b - 20, b + 860, 'gent', [[-1, b + 64, b + 216, 120], [1, b + 288, b + 352, 70], [-1, b + 372, b + 628, 96], [1, b + 560, b + 640, 70]]);
   one(b + 60, b + 220, 1200, function* (K) { K.push(OFF, 0, 0); canal(K, b + 80, b + 200, -27, -13.5); K.box('stone', 14.4, .5, 7, -20.2, -.3, -(b + 140)); for (const s of [-1, 1]) K.box('stone', 14.4, 1, .4, -20.2, 0, -(b + 140) + s * 3.4); rail(K, b + 80, b + 136, -13); rail(K, b + 145, b + 200, -13); K.pop(); yield; K.push(OFF - 28, 0, -(b + 140), PI / 2); yield* gravensteen(K); K.pop(); });
   one(b + 286, b + 354, 1100, K => { sq(K, b + 288, b + 352, HALF + WALK, 60); at(K, b + 320, 17, -PI / 2, k => { chiesaGotica(k, { L: 48, H: 22, c: 0xc9c6be }); torre(k, { x: 0, z: -12, w: 13, H: 52, c: 0xc9c6be, sp: 12, flr: 4 }); }); });
@@ -1408,7 +1490,7 @@ function buildMap(goTo) {
 }
 
 // ===================== stato del viaggio =====================
-const S = { d: START, hold: false, v: 0, lane: 0, laneV: 0, on: false, pause: false, rate: 4, eff: 1, view: 0, end: false, t: 0, brake: 0, roll: 0, pitch: 0, inT: 0, snd: true, low: false, yaw: .6, tilt: .22, dist: 7 };
+const S = { film: -1, d: START, hold: false, v: 0, lane: 0, laneV: 0, on: false, pause: false, rate: 4, eff: 1, view: 0, end: false, t: 0, brake: 0, roll: 0, pitch: 0, inT: 0, snd: true, low: false, yaw: .6, tilt: .22, dist: 7 };
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const envMats = [];                                              // materiali dell'auto: riflessi regolabili a parte in galleria
 
@@ -1423,24 +1505,24 @@ function vMax(d) { // velocità consigliata in ogni punto (m/s)
 const VIEWS = ['regia', 'dietro', 'davanti', 'fianco', 'drone', 'libera'];
 const PLAN = [ // [metro, inquadratura] della regia automatica
   [-1e9, 'hero'], [START + 45, 'chase'], [700, 'drone'], [1010, 'chase'], [1210, 'side'], [1400, 'chase'], [1590, 'hero'], [1665, 'bard'], [1885, 'chase'], [2150, 'via'], [2420, 'chase'], [2660, 'front'], [2800, 'chase'],
-  [3190, 'side'], [3290, 'low'], [3400, 'front'], [3480, 'chase'], [3740, 'hero'], [3900, 'chase'], [4030, 'via'], [4290, 'chase'], [4560, 'side'], [4720, 'chase'], [5040, 'vines'], [5230, 'vinesR'], [5385, 'front'], [5480, 'chase'], [5900, 'drone'], [6360, 'chase'], [6500, 'low'], [6562, 'front'], [6610, 'chase'], [6745, 'front'], [6775, 'chase'], [6985, 'low'], [7060, 'chase'], [7160, 'front'], [7215, 'chase'], [7290, 'drone'], [7600, 'chase'],
+  [3190, 'side'], [3290, 'low'], [3400, 'front'], [3480, 'chase'], [3535, 'blanc'], [4000, 'hero'], [4030, 'via'], [4290, 'chase'], [4560, 'side'], [4720, 'chase'], [5040, 'vines'], [5230, 'vinesR'], [5385, 'front'], [5480, 'chase'], [5900, 'drone'], [6360, 'chase'], [6500, 'low'], [6562, 'front'], [6610, 'chase'], [6745, 'front'], [6775, 'chase'], [6985, 'low'], [7060, 'chase'], [7160, 'front'], [7215, 'chase'], [7290, 'drone'], [7600, 'chase'],
   [7800, 'hero'], [7960, 'chase'], [8160, 'side'], [8330, 'low'], [8520, 'chase'], [8800, 'drone'], [9260, 'chase'], [9420, 'low'], [9490, 'front'], [9530, 'chase'], [9640, 'low'], [9688, 'chase'], [9724, 'orbit'], [9808, 'chase'], [9900, 'drone'], [10200, 'chase'], [10440, 'hero'], [10600, 'chase'], [10900, 'front'], [11020, 'chase'], [11300, 'side'], [11480, 'chase']
 ];
 for (const q of DET.slice(3)) { PLAN.push([q.a - 100, 'drone'], [q.b - 90, 'chase']); if (q.c < END) { const nx = DET[DET.indexOf(q) + 1].a, L = nx - q.e; PLAN.push([q.c + 40, 'drone'], [q.e - 110, 'chase'], [q.e + L * .16, DET.indexOf(q) % 2 ? 'front' : 'hero'], [q.e + L * .34, 'chase'], [q.e + L * .52, 'side'], [q.e + L * .72, 'chase']); } }
 for (const s of SIGHTS) if (s.gate && s.d > 9900) PLAN.push([s.d - 48, 'low'], [s.d + 22, 'front'], [s.d + 58, 'chase']);
-PLAN.push([B.dinant - 180, 'chase'], [B.breskens + 60, 'sea'], [B.breskens + 200, 'chase'], [B.breskens + 300, 'sea'], [B.breskens + 380, 'chase'], [STOPD - 90, 'chase'], [STOPD - 34, 'orbit']); PLAN.sort((a, b) => a[0] - b[0]);
+PLAN.push([B.dinant - 180, 'chase'], [B.breskens + 60, 'sea'], [B.breskens + 200, 'chase'], [B.breskens + 300, 'sea'], [B.breskens + 380, 'chase'], [STOPD - 90, 'chase'], [STOPD - 34, 'fin']); PLAN.sort((a, b) => a[0] - b[0]);
 function shotName(d) {
-  if (!S.on) return 'intro'; const v = VIEWS[S.view];
+  if (S.film >= 0) return 'film'; if (!S.on) return 'intro'; const v = VIEWS[S.view];
   if (v === 'dietro') return 'chase'; if (v === 'davanti') return 'front'; if (v === 'fianco') return 'side'; if (v === 'drone') return d > TUN[0] - 20 && d < TUN[1] + 12 ? 'chase' : 'drone'; if (v === 'libera') return 'free';
   for (const s of SIGHTS) if (s.side && !s.road && d > s.d - 34 && d < s.d + 20) return 'sight:' + SIGHTS.indexOf(s);
   let r = 'chase'; for (const p of PLAN) if (d >= p[0]) r = p[1]; return r;
 }
-const camP = new THREE.Vector3(), camT = new THREE.Vector3(), wantP = new THREE.Vector3(), wantT = new THREE.Vector3(); const FILL = ['chase', 'front', 'side', 'hero']; let shotV = 0, shot = '', shotT = 0, wantF = 50;
+const FILM = 8.6; let filmA = 2.55; const _w = new THREE.Vector3(), camP = new THREE.Vector3(), camT = new THREE.Vector3(), wantP = new THREE.Vector3(), wantT = new THREE.Vector3(); const FILL = ['chase', 'front', 'side', 'hero']; let shotV = 0, shot = '', shotT = 0, wantF = 50;
 const V3 = (o, p, f, r, u) => o.set(p.x + p.fx * f + p.rx * r, p.y + u, p.z + p.fz * f + p.rz * r);
 const along = (o, d, r, u) => { const p = pathAt(d); return V3(o, p, 0, S.lane + r, u); };
 function frame(name, p, t) { // p = posizione dell'auto; riempie wantP / wantT / wantF
   wantF = 50; const asp = camera.aspect < 1 ? 1.3 : 1;
-  if (name.startsWith('sight')) { const s = SIGHTS[+name.slice(6)], b = -s.side, k = ss(s.d - 34, s.d + 20, S.d); V3(wantP, p, lerp(-6.5, 2.5, k), b * 6.1, lerp(1.15, 2.6, k)); const m = pathAt(s.d); wantT.set(m.x + s.u * .8, m.y + s.h * .5, m.z); const cT = V3(new THREE.Vector3(), p, 1.5, 0, 1.0), dir = wantT.clone().sub(wantP).normalize(), dc = cT.sub(wantP).normalize(); dir.lerp(dc, s.h > 60 ? .33 : .42).normalize(); wantT.copy(wantP).addScaledVector(dir, 20); wantF = s.h > 60 ? 74 : 62; }
+  if (name.startsWith('sight')) { const s = SIGHTS[+name.slice(6)], b = -s.side, k = ss(s.d - 34, s.d + 20, S.d); V3(wantP, p, lerp(-6.5, 2.5, k), b * 6.1, lerp(1.15, 2.6, k) + (s.up || 0)); const m = pathAt(s.d); wantT.set(m.x + s.u * .8, m.y + s.h * .5, m.z); const cT = V3(new THREE.Vector3(), p, 1.5, 0, 1.0), dir = wantT.clone().sub(wantP).normalize(), dc = cT.sub(wantP).normalize(); dir.lerp(dc, s.h > 60 ? .33 : .42).normalize(); wantT.copy(wantP).addScaledVector(dir, 20); wantF = s.h > 60 ? 74 : 62; }
   else switch (name) {
     case 'low': along(wantP, S.d - 5.4, -.5, 1.0); along(wantT, S.d + 14, 0, 2.2); wantF = 58; break;
     case 'front': along(wantP, S.d + 4.3 * asp, -.6 + sin(t * .25) * .35, 1.62); V3(wantT, p, .1, 0, .96); wantF = 33; break;
@@ -1452,8 +1534,13 @@ function frame(name, p, t) { // p = posizione dell'auto; riempie wantP / wantT /
     case 'bard': { const s = SIGHTS.find(q => q.key === 'bard'); along(wantP, S.d - 8, -1.6, 1.9); const a = pathAt(s.d, zero); wantT.set(a.x + s.u, a.y + 118, a.z); const dir = wantT.clone().sub(wantP).normalize(), dc = V3(new THREE.Vector3(), p, 4, 0, 1).sub(wantP).normalize(); dir.lerp(dc, .45); wantT.copy(wantP).addScaledVector(dir.normalize(), 20); wantF = 56; break; }
     case 'vines': V3(wantP, p, -4, 5.0, 2.5); V3(wantT, p, 5, -8, 1.4); wantF = 56; break;
     case 'vinesR': V3(wantP, p, -5.5, -3.6, 3.1); V3(wantT, p, 7, 6, .9); wantF = 58; break;
+    case 'fin': { const q = min(t, 40), a = 2.15 + q * .016; wantP.set(p.x + sin(a) * 5.6, p.y + 3.1 + q * .10, p.z - cos(a) * (6.6 + q * .05)); V3(wantT, p, 4.5, -7.5, .2 + q * .035); wantF = 60; break; }
     case 'orbit': { const a = -2.5 + t * .10, R = 7.4 + min(t, 26) * .10; wantP.set(p.x + sin(a) * R, p.y + 1.5 + min(t, 26) * .06, p.z - cos(a) * R); V3(wantT, p, 1, 0, 1.6); wantF = 52; break; }
     case 'intro': { const a = 2.55 + sin(S.t * .12) * .42; wantP.set(p.x + sin(a) * 5.6 * asp, p.y + 1.35, p.z + cos(a) * 5.6 * asp); V3(wantT, p, 0, camera.aspect < 1 ? 0 : .75, .62); wantF = 42; break; }
+    case 'film': { // la telecamera gira attorno all'auto mentre la capote si apre, poi si mette dietro
+      const k = clamp(S.film / FILM, 0, 1), e = k * k * (3 - 2 * k), a = lerp(filmA, 2 * PI, reduced ? ss(.8, 1, k) : e), z = lerp(5.6 * asp, 6.6 * asp, e), x = lerp(5.6 * asp, 4.5, ss(0, .3, k)), h = 1.35 + sin(PI * e) * 1.35;
+      along(_w, S.d - 7.0 * asp, .25, 2.2); wantP.set(p.x + sin(a) * x, p.y + h, p.z + cos(a) * z).lerp(_w, ss(.72, 1, k)); along(_w, S.d + 10, 0, .95); V3(wantT, p, 0, camera.aspect < 1 ? 0 : lerp(.75, 0, ss(0, .2, k)), lerp(.62, .92, ss(0, .3, k))); wantT.lerp(_w, ss(.72, 1, k)); wantF = lerp(42, 52, e); break; }
+    case 'blanc': along(wantP, S.d - 7.4 * asp, 1.1, 1.05); along(wantT, S.d + 40, -2, 9.5); wantF = 60; break;
     case 'free': { const a = Math.atan2(-p.fx, -p.fz) + S.yaw, c = cos(S.tilt); wantP.set(p.x + sin(a) * S.dist * c, p.y + .9 + sin(S.tilt) * S.dist, p.z + cos(a) * S.dist * c); V3(wantT, p, 0, 0, 1); break; }
     default: along(wantP, S.d - 7.0 * asp, .25, 2.2); along(wantT, S.d + 10, 0, .95); wantF = 52;
   }
@@ -1490,7 +1577,7 @@ function moveTraffic(dt) {
 }
 
 // ===================== luce, galleria =====================
-const tubeL = []; let roofCaster;
+const tubeL = [], flM = reduced ? .3 : .94; let roofCaster, flT = 9, flD = 0;
 function tunnelLights() {
   for (let i = 0; i < 3; i++) { const l = new THREE.PointLight(0xffd6a0, 0, 26, 1.6); scene.add(l); tubeL.push(l); }
   const g = new THREE.BoxGeometry(44, 20, TUN[1] - TUN[0] - 2); roofCaster = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide })); roofCaster.position.set(0, roadY(3200) + 9, -(TUN[0] + TUN[1]) / 2); roofCaster.castShadow = true; scene.add(roofCaster);
@@ -1498,14 +1585,16 @@ function tunnelLights() {
 function light(dt) {
   setDay(S.d); const cd = -camera.position.z, inside = ss(TUN[0], TUN[0] + 26, S.d) * (1 - ss(TUN[1] - 16, TUN[1] + 4, S.d)); S.inT = inside;
   sun.intensity = sun.userData.base; const p = car.position, R = sun.userData.R; // l'ombra segue l'auto a passi, così non sfarfalla
-  const st = R * 2 / sun.shadow.mapSize.x * 8, f = shot === 'orbit' || shot.startsWith('sight') ? 10 : 34, sp = pathAt(S.d + f); sun.target.position.set(Math.round(sp.x / st) * st, Math.round(sp.y / st) * st, Math.round(sp.z / st) * st); sun.position.copy(sun.target.position).addScaledVector(sunDir, 330); sun.target.updateMatrixWorld();
+  const st = R * 2 / sun.shadow.mapSize.x * 8, f = shot === 'orbit' || shot === 'fin' || shot.startsWith('sight') ? 10 : 34, sp = pathAt(S.d + f); sun.target.position.set(Math.round(sp.x / st) * st, Math.round(sp.y / st) * st, Math.round(sp.z / st) * st); sun.position.copy(sun.target.position).addScaledVector(sunDir, 330); sun.target.updateMatrixWorld();
+  if (flD < TUN[1] - 10 && S.d >= TUN[1] - 10 && S.d - flD < 80) { flT = 0; renderer.toneMappingExposure = 1.9; } flD = S.d; // uscita dalla galleria: la luce abbaglia per un attimo
+  if (flT < 2) { flT += dt; const e = $('flash'); e.style.opacity = flT < .14 ? flT / .14 * flM : flM * (1 - ss(.24, 1.7, flT)); if (flT >= 2) e.style.opacity = 0; }
   roofCaster.visible = S.d > TUN[0] - 200 && S.d < TUN[1] + 100;
   const i0 = floor((S.d - TUN[0] - 6) / 12); tubeL.forEach((l, k) => { const q = TUN[0] + 6 + (i0 + k) * 12, ok = q > TUN[0] && q < TUN[1]; l.position.set(roadX(q) + 8.9, roadY(q) + 6.2, -q); l.intensity = ok ? 95 * (1 - ss(7, 24, abs(q - S.d))) : 0; });
   if (EVE.value > .01 && !inside) { const N = LAMPS.map(q => [abs(q[0] - S.d - 3), q]).sort((a, b) => a[0] - b[0]); tubeL.forEach((l, k) => { const [w, q] = N[k]; l.position.set(roadX(q[0]) + q[1], 4.5, -q[0]); l.intensity = EVE.value * 85 * (1 - ss(9, 21, w)); }); }
   rainUpdate();
-  headSpot.intensity = max(inside, EVE.value * .55, RAIN.value * .25) * 160; bodyMat.userData.brake.value = lerp(bodyMat.userData.brake.value, S.brake, .15);
+  headSpot.intensity = max(inside, EVE.value * .55 + NIGHT.value * .35, RAIN.value * .25) * 160; bodyMat.userData.brake.value = lerp(bodyMat.userData.brake.value, S.brake, .15);
   const inCam = cd > TUN[0] + 2 && cd < TUN[1] - 2; const e = inCam ? 1.35 : .86; renderer.toneMappingExposure = lerp(renderer.toneMappingExposure, e, 1 - exp(-dt * (inCam ? 1.6 : 1.1)));
-  for (const m of envMats) { if (m.envMap !== envRT.texture) { m.envMap = envRT.texture; } m.envMapIntensity = lerp(1.15, .07, inside); }
+  for (const m of envMats) {  if (m.envMap !== envRT.texture) { m.envMap = envRT.texture; } m.envMapIntensity = lerp(1.15, .07, inside); }
   sky.position.copy(camera.position); skyU.t.value = S.t;
 }
 function gatherEnv(root) { root.traverse(o => { if (o.isMesh && o.material.isMeshStandardMaterial && !envMats.includes(o.material)) { envMats.push(o.material); o.material.envMap = envRT.texture; o.material.needsUpdate = true; } }); }
@@ -1531,15 +1620,47 @@ function initAudio() {
   A.eg = ac.createGain(); A.eg.gain.value = 0; A.ef = ac.createBiquadFilter(); A.ef.type = 'lowpass'; A.ef.frequency.value = 300; A.ef.connect(A.eg).connect(mast); A.os = [1, 2, 3, .5].map((m, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = i === 0 ? 'sawtooth' : 'triangle'; g.gain.value = [.3, .22, .1, .32][i]; o.connect(g).connect(A.ef); o.start(); o._m = m; return o; });
   const ir = ac.createBuffer(2, ac.sampleRate * 2.6, ac.sampleRate); for (let c = 0; c < 2; c++) { const x = ir.getChannelData(c); for (let i = 0; i < x.length; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / x.length) ** 2.6; } A.rev = ac.createConvolver(); A.rev.buffer = ir; A.mg = ac.createGain(); A.mg.gain.value = .5; const w = ac.createGain(); w.gain.value = .4; A.mg.connect(mast); A.mg.connect(A.rev); A.rev.connect(w).connect(mast); A.next = ac.currentTime + .2; A.step = 0;
 }
-const CH = [[50, 57, 62, 66, 69], [47, 54, 59, 62, 66], [43, 50, 59, 62, 67], [45, 52, 61, 64, 69]], MEL = [78, 0, 76, 74, 0, 73, 74, 0, 71, 0, 74, 76, 0, 78, 0, 0, 79, 0, 78, 76, 0, 74, 71, 0, 73, 0, 76, 74, 0, 69, 0, 0];
+// quattro temi originali, uno per zona: mandolino in Italia, fisarmonica in Francia, chitarra nelle Ardenne, carillon nelle Fiandre
+const TUNES = {
+  it: { n: 6, s8: .205, ch: [[43, 59, 62, 67], [43, 59, 62, 67], [38, 60, 62, 66], [43, 59, 62, 67], [48, 60, 64, 67], [43, 59, 62, 67], [38, 60, 62, 66], [43, 59, 62, 67], [40, 59, 64, 67], [47, 59, 63, 66], [40, 59, 64, 67], [48, 60, 64, 67], [43, 59, 62, 67], [48, 60, 64, 67], [38, 60, 62, 66], [43, 59, 62, 67]],
+    mel: [71, 0, 74, 79, 0, 78, 76, 0, 74, 71, 0, 0, 72, 0, 74, 78, 0, 76, 74, 0, 72, 71, 0, 0, 72, 0, 76, 79, 0, 81, 79, 0, 76, 74, 0, 0, 69, 71, 72, 74, 0, 78, 79, 0, 0, 0, 0, 0, 76, 75, 76, 79, 0, 76, 75, 0, 78, 71, 0, 0, 76, 0, 78, 79, 0, 81, 81, 0, 79, 76, 0, 0, 74, 0, 79, 83, 0, 81, 79, 0, 76, 72, 0, 0, 74, 72, 71, 69, 0, 66, 67, 0, 0, 0, 0, 0] },
+  fr: { n: 6, s8: .172, ch: [[45, 60, 64, 69], [45, 60, 64, 69], [38, 62, 65, 69], [38, 62, 65, 69], [40, 59, 62, 68], [40, 59, 62, 68], [45, 60, 64, 69], [45, 60, 64, 69], [45, 61, 64, 67], [45, 61, 64, 67], [38, 62, 65, 69], [38, 62, 65, 69], [45, 60, 64, 69], [40, 59, 62, 68], [45, 60, 64, 69], [45, 60, 64, 69]],
+    mel: [76, 0, 0, 75, 76, 0, 81, 0, 79, 0, 76, 0, 77, 0, 0, 76, 77, 0, 81, 0, 77, 0, 74, 0, 71, 0, 74, 0, 76, 0, 80, 0, 76, 0, 74, 0, 72, 0, 76, 0, 81, 0, 76, 0, 0, 0, 0, 0, 79, 0, 76, 0, 73, 0, 79, 0, 0, 81, 79, 0, 77, 0, 74, 0, 69, 0, 77, 0, 0, 79, 77, 0, 76, 0, 72, 0, 69, 0, 71, 0, 72, 0, 74, 0, 72, 0, 71, 0, 69, 0, 69, 0, 0, 0, 0, 0] },
+  ar: { n: 8, s8: .26, ch: [[50, 57, 62, 66, 69], [47, 54, 59, 62, 66], [43, 50, 59, 62, 67], [45, 52, 61, 64, 69]], mel: [78, 0, 76, 74, 0, 73, 74, 0, 71, 0, 74, 76, 0, 78, 0, 0, 79, 0, 78, 76, 0, 74, 71, 0, 73, 0, 76, 74, 0, 69, 0, 0] },
+  be: { n: 8, s8: .25, ch: [[50, 57, 62, 66], [43, 59, 62, 67], [45, 57, 61, 64], [50, 57, 62, 66], [47, 59, 62, 66], [43, 59, 62, 67], [45, 57, 61, 64], [50, 57, 62, 66]],
+    mel: [86, 0, 81, 0, 78, 0, 81, 0, 83, 0, 79, 0, 86, 0, 83, 0, 85, 0, 81, 0, 88, 0, 85, 0, 86, 0, 0, 81, 78, 0, 74, 0, 83, 0, 86, 0, 90, 0, 86, 0, 91, 0, 90, 0, 86, 0, 83, 0, 88, 0, 85, 81, 83, 0, 85, 0, 86, 0, 0, 0, 0, 0, 0, 0] }
+};
+const zone = d => d < 3280 ? 'it' : d < LUX[0] ? 'fr' : d < Q.ieper.a ? 'ar' : 'be'; let tune = '';
 function note(m, t, dur, vol, type = 'triangle', cut = 2400) { const o = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter(); o.type = type; o.frequency.value = 440 * 2 ** ((m - 69) / 12); f.type = 'lowpass'; f.frequency.value = cut; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .015); g.gain.exponentialRampToValueAtTime(.0004, t + dur); o.connect(f).connect(g).connect(A.mg); o.start(t); o.stop(t + dur + .05); }
+function reed(m, t, dur, vol) { // ancia di fisarmonica: due voci appena scordate, tenute col mantice
+  const g = ac.createGain(), f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 2100; f.Q.value = .8; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .035); g.gain.setValueAtTime(vol, t + max(.04, dur - .05)); g.gain.linearRampToValueAtTime(0, t + dur + .03); f.connect(g).connect(A.mg);
+  for (const c of [-7, 6]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.detune.value = c; o.frequency.value = 440 * 2 ** ((m - 69) / 12); o.connect(f); o.start(t); o.stop(t + dur + .06); }
+}
+function bell(m, t, vol, long = 1) { // campana di carillon: i suoi armonici non sono quelli di una corda
+  const F = 440 * 2 ** ((m - 69) / 12); for (const [r, v, l] of [[.5, .30, 2.6], [1, 1, 1.9], [1.19, .34, 1.2], [1.5, .2, .9], [2, .45, .8], [2.67, .14, .4]]) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = F * r; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * v, t + .004); g.gain.exponentialRampToValueAtTime(.0002, t + l * long); o.connect(g).connect(A.mg); o.start(t); o.stop(t + l * long + .05); }
+}
+function mandolin(m, t, dur, vol) { const n = dur > .5 ? floor(dur / .078) : 1; for (let i = 0; i < n; i++) { const q = t + i * .078, v = vol * (n > 1 ? .62 + .38 * sin(PI * (i + .5) / n) : 1); note(m, q, n > 1 ? .22 : .42, v, 'sawtooth', 3200); note(m + .07, q + .004, n > 1 ? .2 : .38, v * .6, 'triangle', 4200); } }
+function crank() { // motorino d'avviamento
+  if (!ac) return; const t = ac.currentTime; for (let i = 0; i < 6; i++) { const o = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter(), q = t + i * .135; o.type = 'sawtooth'; o.frequency.setValueAtTime(105 + i * 5, q); o.frequency.linearRampToValueAtTime(150 + i * 6, q + .11); f.type = 'bandpass'; f.frequency.value = 620; f.Q.value = .7; g.gain.setValueAtTime(0, q); g.gain.linearRampToValueAtTime(.16, q + .03); g.gain.linearRampToValueAtTime(.01, q + .13); o.connect(f).connect(g).connect(A.mast); o.start(q); o.stop(q + .15); }
+}
+function beat(tn, s, t, night = 0) { // suona l'ottavo numero s del tema
+  const T = TUNES[tn], n = T.n, k = s % n, bar = floor(s / n), c = T.ch[bar % T.ch.length], L = T.mel.length, m = T.mel[s % L], s8 = T.s8 * (night ? 1.3 : 1); let len = 1; while (len < 6 && !T.mel[(s + len) % L]) len++;
+  if (tn === 'it') { if (k === 0) note(c[0], t, .9, .20, 'triangle', 700); if (k === 3) note(c[0] + (c[0] < 43 ? 7 : -5), t, .7, .13, 'triangle', 700); if (k % 3) for (const x of c.slice(1)) note(x, t, .28, .032, 'triangle', 1800); if (m && bar > 1) mandolin(m, t, len * s8, .034); }
+  else if (tn === 'fr') { if (k === 0) note(c[0], t, .55, .20, 'triangle', 600); if (k === 2 || k === 4) for (const x of c.slice(1)) reed(x, t, .13, .011); if (m) reed(m, t, len * s8 * .94, .030); }
+  else if (tn === 'be') { if (k === 0) { note(c[0] - 12, t, 2.2, .13, 'triangle', 420); for (const x of c.slice(1)) note(x, t, 2.4, .026, 'sine'); } if (s % L === 0) bell(62, t, .075, 1.6); if (m && !(night && k % 2)) bell(m - (night ? 12 : 0), t, night ? .042 : .036); }
+  else { if (k === 0) { note(c[0] - 12, t, 1.9, .20, 'triangle', 500); for (const x of c.slice(1, 4)) note(x, t, 2.3, .035, 'sine'); } note(c[1 + [0, 2, 1, 3, 2, 3, 1, 2][k]] + 12, t, .5, .045 + (k % 2 ? 0 : .02)); if (m && floor(bar / 4) % 2) note(m, t, .9, .055, 'triangle', 3000); }
+  return s8;
+}
 let gear = 0;
 function sound() {
   if (!ac) return; const t = ac.currentTime, live = S.on && !S.pause && S.snd; A.mast.gain.setTargetAtTime(S.snd ? .9 : 0, t, .08);
-  const v = S.v, G = [0, 9, 15, 22, 29, 60]; gear = 0; while (v > G[gear + 1]) gear++; const r = .32 + .62 * (v - G[gear]) / (G[gear + 1] - G[gear]), f = 48 + r * 92; A.os.forEach(o => o.frequency.setTargetAtTime(f * o._m, t, .12)); A.ef.frequency.setTargetAtTime(240 + r * 520 + S.inT * 500, t, .15); A.eg.gain.setTargetAtTime(live ? .05 + r * .035 + S.inT * .05 : 0, t, .2); A.wf.frequency.setTargetAtTime(260 + v * 22, t, .3); A.wg.gain.setTargetAtTime(live ? .02 + (v / 36) ** 2 * .30 + S.inT * .12 : 0, t, .3);
+  const v = S.v, G = [0, 9, 15, 22, 29, 60]; gear = 0; while (v > G[gear + 1]) gear++; const r = .32 + .62 * (v - G[gear]) / (G[gear + 1] - G[gear]), f = 48 + (r + (S.film >= 0 ? revs(S.film) : 0)) * 92; A.os.forEach(o => o.frequency.setTargetAtTime(f * o._m, t, .12)); A.ef.frequency.setTargetAtTime(240 + r * 520 + S.inT * 500, t, .15); A.eg.gain.setTargetAtTime(live && !(S.film >= 0 && S.film < 5.95) ? .05 + r * .035 + S.inT * .05 : 0, t, .2); A.wf.frequency.setTargetAtTime(260 + v * 22, t, .3); A.wg.gain.setTargetAtTime(live ? .02 + (v / 36) ** 2 * .30 + S.inT * .12 : 0, t, .3);
   A.rg.gain.setTargetAtTime(live ? RAIN.value * .5 : 0, t, .4);
-  A.mg.gain.setTargetAtTime(live || S.end && S.snd ? .5 : 0, t, .4); if (A.next < t - .3) A.next = t + .1; const s8 = .26;
-  while (A.next < t + .35) { const s = A.step++, bar = floor(s / 8), c = CH[bar % 4], k = s % 8; if (live || S.end) { if (k === 0) { note(c[0] - 12, A.next, 1.9, .20, 'triangle', 500); for (const m of c.slice(1, 4)) note(m, A.next, 2.3, .035, 'sine'); } note(c[1 + [0, 2, 1, 3, 2, 3, 1, 2][k]] + 12, A.next, .5, .045 + (k % 2 ? 0 : .02)); const m = MEL[s % 32]; if (m && floor(bar / 4) % 2) note(m, A.next, .9, .055, 'triangle', 3000); } A.next += s8; }
+  A.mg.gain.setTargetAtTime(live || S.end && S.snd ? .5 : 0, t, .4); if (A.next < t - .3) A.next = t + .1;
+  while (A.next < t + .35) { // si cambia tema solo a fine battuta, con un respiro in mezzo
+    const z = zone(S.d); if (z !== tune && (!tune || A.step % TUNES[tune].n === 0)) { A.next += tune ? .7 : 0; tune = z; A.step = 0; }
+    if (live || S.end) A.next += beat(tune, A.step, A.next, S.d > Q.bruges2.a); else A.next += .2; if (live || S.end) A.step++;
+  }
 }
 
 // ===================== pannelli =====================
@@ -1577,7 +1698,7 @@ function hud() {
 }
 function jump(d, name) { // si cambia zona a schermo scuro, mentre il paesaggio nuovo si prepara
   if (S.hold) return; S.hold = true; const F = $('fade'), say = p => { F.textContent = 'Preparo ' + (name || 'la strada') + '… ' + Math.round(p * 100) + '%'; }; F.textContent = ''; F.style.opacity = 1;
-  setTimeout(async () => { await ensure(d, say); S.d = d; S.v = vMax(d) * .9; S.lane = S.laneV = 0; S.end = false; S.pause = false; labels(); for (const t of traffic) { t.on = false; t.g.visible = false; } shot = ''; envAt = -1e9; S.hold = false; setTimeout(() => { F.style.opacity = 0; }, 120); }, 380);
+  setTimeout(async () => { await ensure(d, say); S.d = d; S.v = vMax(d) * .9; S.lane = S.laneV = 0; S.end = false; S.pause = false; if (d === START) startFilm(); else if (S.film >= 0) endFilm(); labels(); for (const t of traffic) { t.on = false; t.g.visible = false; } shot = ''; envAt = -1e9; S.hold = false; setTimeout(() => { F.style.opacity = 0; }, 120); }, 380);
 }
 function labels() { $('pause').textContent = S.end ? 'Rivedi il viaggio' : S.pause ? 'Riprendi' : 'Pausa'; $('rate').textContent = 'Velocità ' + S.rate + '×'; $('cam').textContent = 'Vista: ' + VIEWS[S.view]; $('snd').textContent = 'Audio: ' + (S.snd ? 'sì' : 'no'); $('qual').textContent = 'Grafica: ' + (S.low ? 'leggera' : 'alta'); }
 { const L = $('line'); STOPS.forEach(([n, d, to, k], i) => { const b = document.createElement('button'); b.id = 'stop-' + k; b.textContent = n; b.style.left = LP[i][1] + '%'; b.setAttribute('aria-label', 'Vai a ' + n + (k === 'bruges2' ? ', secondo passaggio' : '')); b.onclick = () => jump(to, n); L.append(b); const u = document.createElement('u'); u.style.left = LP[i][1] + '%'; L.append(u); });
@@ -1593,7 +1714,7 @@ const openMap = () => { if (mapOn) return; mapOn = true; wasP = S.pause; S.pause
 buildMap((k, n) => { closeMap(); jump(STOPS.find(s => s[3] === k)[2], n); });
 $('map').onclick = $('mini').onclick = openMap; $('mapX').onclick = closeMap; $('mapD').oncancel = $('mapD').onclose = closeMap; $('mapD').onclick = e => { if (e.target === $('mapD')) closeMap(); };
 $('pause').onclick = () => { if (S.end) return jump(START, 'Torino'); S.pause = !S.pause; labels(); };
-$('rate').onclick = () => { S.rate = S.rate === 1 ? 2 : S.rate === 2 ? 4 : 1; labels(); };
+$('rate').onclick = () => { S.rate = { 4: 6, 6: 1, 1: 2, 2: 4 }[S.rate]; labels(); };
 $('cam').onclick = () => { S.view = (S.view + 1) % VIEWS.length; labels(); };
 $('snd').onclick = () => { S.snd = !S.snd; initAudio(); labels(); };
 $('color').onclick = () => { colI = (colI + 1) % PAINT.length; bodyMat.color.set(PAINT[colI][1]); CM.mir.color.set(PAINT[colI][1]); };
@@ -1617,7 +1738,7 @@ function advance(dt) { // manda avanti il viaggio alla velocità scelta, a passi
   const n = max(1, Math.ceil(S.eff * max(1, dt / .05) - .01)); let p; for (let i = 0; i < n; i++) p = step(dt * S.eff / n, dt / n); return p;
 }
 function step(dt, rt = dt) { // dt = tempo del viaggio, rt = tempo vero (vento, vibrazioni)
-  S.t += rt; const run = S.on && !S.pause && !S.hold; if (run) {
+  S.t += rt; const run = S.on && !S.pause && !S.hold && S.film < 0; if (run) {
     let t = min(vMax(S.d), vMax(S.d + S.v * 1.1), vMax(S.d + S.v * 2)); const left = STOPD - S.d; t = min(t, sqrt(max(0, 2 * 1.5 * (left - .1)))); if (left < .4) { t = 0; if (!S.end) { S.end = true; S.d = STOPD; labels(); } }
     const a = clamp((t - S.v) * 1.4, -4.5, 3.2); S.v = max(0, S.v + a * dt); if (S.end) S.v = 0; S.brake = a < -.6 || S.end ? 1 : 0; S.pitch = lerp(S.pitch, clamp(a * .006, -.022, .016), 1 - exp(-dt * 4));
     S.d += S.v * dt / pathAt(S.d).L; moveTraffic(dt);
@@ -1625,14 +1746,23 @@ function step(dt, rt = dt) { // dt = tempo del viaggio, rt = tempo vero (vento, 
   const p = pathAt(S.d), q = pathAt(S.d + 3); if (S.lane) { p.x += p.rx * S.lane; p.z += p.rz * S.lane; }
   car.position.set(p.x, p.y + .012, p.z); const latH = S.v > 1 ? Math.atan(S.laneV / max(S.v, 6)) : 0, yaw = Math.atan2(-p.fx, -p.fz) - latH; car.rotation.order = 'YXZ'; car.rotation.set(p.pitch, yaw, 0);
   let turn = Math.atan2(-q.fx, -q.fz) - Math.atan2(-p.fx, -p.fz); const curv = turn / 3; S.roll = lerp(S.roll, clamp(curv * S.v * S.v * .0045 - S.laneV * .008, -.035, .035), 1 - exp(-dt * 3));
-  const mv = run ? S.v / 36 : 0; chassis.rotation.set(S.pitch + sin(S.t * 9) * .0011 * mv, 0, -S.roll); chassis.position.y = (sin(S.t * 13) * .0022 + sin(S.t * 7.3) * .003) * mv;
+  const mv = run ? S.v / 36 : 0; chassis.rotation.set(S.pitch + sin(S.t * 9) * .0011 * mv, 0, -S.roll); chassis.position.x = S.film > 5.1 && S.film < 6.6 ? sin(S.t * 62) * .0028 * (1 - ss(6, 6.6, S.film)) : 0; chassis.position.y = (sin(S.t * 13) * .0022 + sin(S.t * 7.3) * .003) * mv;
   if (run) for (const w of wheels) w.rotation.x -= S.v * dt / RWH; const st = clamp(curv * 2.6 * 1.6 - latH * .8, -.4, .4); for (const h of steerW) h.rotation.y = lerp(h.rotation.y, st, .2); wheelRim.rotation.z = lerp(wheelRim.rotation.z, st * 7, .15);
   hairU.value = S.t; hairW.value = lerp(hairW.value, S.on ? clamp(S.v / 30, .06, 1) : .05, .04); const look = SIGHTS.find(s => s.side && S.on && abs(S.d - s.d + 8) < 30 && !s.road); const hy = look ? -look.side * .62 : sin(S.t * .31) * .13; ladyHead.rotation.y = lerp(ladyHead.rotation.y, hy + (S.on ? 0 : .22), 1 - exp(-dt * 2)); ladyHead.rotation.x = lerp(ladyHead.rotation.x, look ? .13 : 0, .03); manHead.rotation.y = lerp(manHead.rotation.y, look && S.v < 7 ? -look.side * .4 : st * .7 - (S.on ? 0 : .12), 1 - exp(-dt * 2));
   return p;
 }
+// ===================== partenza da film =====================
+function startFilm() { S.film = 0; S.v = 0; filmA = 2.55 + sin(S.t * .12) * .42; setRoof(0); CM.led.emissiveIntensity = .25; A.crank = 0; panels(false); }
+function endFilm() { S.film = -1; setRoof(1); CM.led.emissiveIntensity = 1.9; panels(true); labels(); }
+function panels(on) { $('bar').hidden = $('top').hidden = $('mini').hidden = !on; $('skip').hidden = on; }
+function film(dt) {
+  const T = S.film += dt; setRoof(ss(0, 1, clamp((T - .5) / 4.6, 0, 1)) * .4 + clamp((T - .5) / 4.6, 0, 1) * .6); if (T > 5.95) CM.led.emissiveIntensity = 1.9;
+  if (T > 5.1 && !A.crank) { A.crank = 1; crank(); } if (T >= FILM) endFilm();
+}
+const revs = T => T < 5.95 ? 0 : .75 * exp(-(((T - 6.2) / .28) ** 2)) + .5 * exp(-(((T - 7.4) / .3) ** 2)); // due colpi di gas
 let last = 0, slow = 0, seen = 0, shF = 0, wk = 0;
 function loop(ts) {
-  requestAnimationFrame(loop); const raw = (ts - last) / 1000; last = ts; if (S.hold) { sound(); return; } const dt = clamp(raw, .001, .15), w0 = wk; { const u = nextReg(S.d, .42, 0); wk = 0; if (!work(S.d, u ? 26 : S.on ? 2 + S.rate * 2.5 : 10) || workMs > 1) wk = workMs; } if (shF % 90 === 0) release(S.d); for (const q of SPIN) q.o.rotation.z += dt * q.v; const p = advance(dt);
+  requestAnimationFrame(loop); const raw = (ts - last) / 1000; last = ts; if (S.hold) { sound(); return; } const dt = clamp(raw, .001, .15), w0 = wk; { const u = nextReg(S.d, .42, 0); wk = 0; if (!work(S.d, u ? 26 : S.on ? 2 + S.rate * 2.5 : 10) || workMs > 1) wk = workMs; } if (shF % 90 === 0) release(S.d); for (const q of SPIN) q.o.rotation.z += dt * q.v; if (S.film >= 0 && !S.pause) film(dt); const p = advance(dt);
   moveCamera(p, dt); cull(S.d); light(dt); shF++; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = shF % (S.low ? 3 : 2) === 0 || shotT < .1; hud(); sound(); composer ? composer.render(dt) : renderer.render(scene, camera);
   // se il computer fatica, abbassa da solo la risoluzione
   if (raw < .4 && !document.hidden && w0 < 1.5 && wk < 1.5) { seen++; slow = lerp(slow, raw, .03); if (seen > 160 && slow > .036) { seen = 60; if (prK > .62) { prK *= .85; size(); } else if (!S.low) { quality(true); labels(); } } }
@@ -1652,6 +1782,7 @@ const noSun = m => { // materiali dentro la galleria: niente sole né cielo, sol
     window.claude?.hot?.snapshot?.(() => ({ d: S.d }));
   } catch (e) { console.error(e.stack || e); fatal('Qualcosa non si è caricato: ricarica la pagina'); }
 })();
-goBtn.onclick = () => { initAudio(); S.on = true; $('start').style.opacity = 0; setTimeout(() => { $('start').hidden = true; }, 700); $('bar').hidden = $('top').hidden = $('mini').hidden = false; labels(); };
-if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') window.__v = { nextReg, sg: () => [sgI, cdI], B, Q, REG, renderInfo: () => renderer.info, go: async (d, v = 0, t = 0) => { S.hold = true; await ensure(d); S.hold = false; S.on = true; S.pause = true; S.view = v; S.d = d; S.v = vMax(d); shot = ''; envAt = -1e9; cull(d); $('start').hidden = true; $('bar').hidden = $('top').hidden = $('mini').hidden = false; release(d); }, S, STOPD, camera_: camera, jump, scene, renderer, camera, SIGHTS, CART, step, advance, traffic, shot: () => shot };
+goBtn.onclick = () => { initAudio(); S.on = true; $('start').style.opacity = 0; setTimeout(() => { $('start').hidden = true; }, 700); startFilm(); labels(); };
+$('skip').onclick = () => { if (S.film >= 0) { shot = ''; endFilm(); } };
+if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') window.__v = { tune: () => [tune, A.step, ac && ac.state], TUNES, beat, initAudio, setAC: x => { const o = ac; ac = x; return o; }, A, film: () => S.film, setRoof: t => setRoof(t), startFilm, endFilm, nextReg, sg: () => [sgI, cdI], B, Q, REG, renderInfo: () => renderer.info, go: async (d, v = 0, t = 0) => { if (S.film >= 0) endFilm(); setRoof(1); S.hold = true; await ensure(d); S.hold = false; S.on = true; S.pause = true; S.view = v; S.d = d; S.v = vMax(d); shot = ''; envAt = -1e9; cull(d); $('start').hidden = true; $('bar').hidden = $('top').hidden = $('mini').hidden = false; release(d); }, S, STOPD, camera_: camera, jump, scene, renderer, camera, SIGHTS, CART, step, advance, traffic, shot: () => shot };
 </script></body></html>

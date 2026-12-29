@@ -1,4 +1,8 @@
-# Torino – Gent in cabrio
+# Estate 2026
+
+**Torino – Gent in cabrio** · [guarda il viaggio](https://mikeflower.github.io/estate2026/)
+
+![La cabrio rossa davanti al Monte Bianco](anteprima.jpg)
 
 Viaggio panoramico in 3D dell'estate 2026 su una cabrio sportiva: si parte da Torino,
 l'auto esce dall'autostrada a ogni tappa, passa davanti ai monumenti e poi rientra.
@@ -10,12 +14,14 @@ Dinant → Ieper → Leuven → Bruxelles → Bruges → Sluis (mulino a vento) 
 
 Apri `index.html` con un browser recente e premi **Parti**. Serve la connessione a internet,
 perché la libreria 3D e il carattere delle scritte si caricano dalla rete.
-Il viaggio parte a 4× e tiene sempre la velocità scelta: dura circa 7 minuti (circa 27 a 1×).
+Il viaggio parte a 4× e tiene sempre la velocità scelta: dura circa 7 minuti
+(circa 27 a 1×, 4 e mezzo a 6×). Si parte da Torino di notte e si arriva a Gent all'alba.
 I cartelli stradali compaiono anche in grande sullo schermo, così si leggono a ogni velocità. I nomi in basso portano direttamente alle tappe.
 Il bottone con i tre puntini apre le opzioni; la cartina mostra il percorso reale e i chilometri (circa 1.520, stimati).
 
 ## Come si modifica
 
 La pagina è composta dai file in `src/`. Dopo una modifica, `python build.py` ricrea `index.html`.
+`anteprima.jpg` è l'immagine che compare quando si condivide il link.
 
 Realizzato con [three.js](https://threejs.org/).

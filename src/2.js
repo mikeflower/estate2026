@@ -188,6 +188,19 @@ function tunnel() {
     for (let i = -5; i <= 5; i++) if (abs(i) !== 1 || 1) K.box('concrete', 1.3, H - 1, 1.2, i * 8.6 + (i ? 0 : 0), i % 2 === 0 ? 0 : 10, .5);
     K.build(G); const it = s > 0; panel(signTex(it ? [['TRAFORO DEL MONTE BIANCO', .3], ['Italia – Francia  ·  11,6 km', .2]] : [['TUNNEL DU MONT-BLANC', .32], ['France – Italie  ·  11,6 km', .2]], '#0a4a9c', '#fff', 2048, 380), 21, 3.9, 0, y + 14, -d + s * 1.9, s > 0 ? 0 : PI, G); addChunk(G, d, d, 1500);
   });
+  // il Monte Bianco: un massiccio innevato che riempie la valle all'uscita
+  region(b, 4400, 560, function* () {
+    const p0 = pathAt(b + 60, zero), nx = 150, nz = 60, W = 5600, D = 2300, pos = [], idx = [], col = [], hz = [];
+    const top = x => 1330 * exp(-(((x + 60) / 560) ** 2)) + 1010 * exp(-(((x + 900) / 520) ** 2)) + 930 * exp(-(((x - 820) / 330) ** 2)) + 760 * exp(-(((x - 1500) / 480) ** 2)) + 640 * exp(-(((x + 1750) / 520) ** 2));
+    const H = (x, z) => { const v = clamp(1 - abs(z) / (D * .5), 0, 1), rg = 1 - abs(2 * fbm(x / 420 + 30, z / 420 + 30, BIG, 5, 141) - 1), r2 = 1 - abs(2 * fbm(x / 130 + 9, z / 130 + 9, BIG, 4, 147) - 1); return top(x) * v ** 1.05 * (.70 + .30 * rg) * (1 - .10 * (1 - r2) * (1 - v * .6)) + (r2 - .5) * 90 * v + (rg - .5) * 150 * v * (1 - v) * 2 - 60; };
+    for (let j = 0; j <= nz; j++) { for (let i = 0; i <= nx; i++) { const x = (i / nx - .5) * W, z = (j / nz - .62) * D, y = H(x, z); pos.push(x, y, z); } if (j % 6 === 5) yield; }
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i; idx.push(a, a + nx + 1, a + 1, a + 1, a + nx + 1, a + nx + 2); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); const N = g.attributes.normal; yield;
+    for (let i = 0; i < N.count; i++) { const y = pos[i * 3 + 1], x = pos[i * 3], z = pos[i * 3 + 2], n = fbm(x / 70 + 3, z / 70 + 3, BIG, 3, 151), rock = (1 - ss(.50, .68, N.getY(i) + (n - .5) * .25)) * (1 - ss(900, 1150, y) * .75), low = 1 - ss(220, 420, y + (n - .5) * 160); c1.setRGB(.88, .92, .98).lerp(c2.setRGB(.27, .26, .29), rock).lerp(c2.setRGB(.10, .16, .12), low); col.push(c1.r, c1.g, c1.b); hz.push(.20 + .42 * (1 - ss(0, 1100, y))); }
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('hz', new THREE.Float32BufferAttribute(hz, 1));
+    const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85, fog: false, transparent: true, envMapIntensity: .7 }); m.onBeforeCompile = s => { s.uniforms.air = { value: scene.fog.color }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float hz;varying float vHz;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHz=hz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 air;varying float vHz;').replace('#include <opaque_fragment>', 'outgoingLight=mix(outgoingLight,air,vHz);\n#include <opaque_fragment>'); };
+    const M = new THREE.Mesh(g, m); M.position.set(p0.x + p0.fx * 3300, roadY(b) - 40, p0.z + p0.fz * 3300); M.rotation.y = Math.atan2(-p0.fx, -p0.fz); M.frustumCulled = false; M.renderOrder = -.5; M.onBeforeRender = () => { m.opacity = 1 - ss(4250, 4780, S.d); }; addChunk(new THREE.Group().add(M), b, 4400, 560);
+  });
   // confine a metà galleria
   region((a + b) / 2, (a + b) / 2, 600, function* () {
   const m = (a + b) / 2, G2 = new THREE.Group(), y = roadY(m); const fl = (cols, u) => { const c = mkC(300, 200), g = c.getContext('2d'); cols.forEach((q, i) => { g.fillStyle = q; g.fillRect(i * 100, 0, 100, 200); }); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; panel(new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .7 }), 1.8, 1.2, CX + u, y + 6, -m, 0, G2); };

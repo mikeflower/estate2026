@@ -127,6 +127,39 @@ function carMaterials() {
     glass: new THREE.MeshPhysicalMaterial({ color: 0xdcebf0, roughness: .02, metalness: 0, transparent: true, opacity: .07, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1, specularIntensity: .45 }), plate: null, tglass: mm(0x0d1216, .05, .3) });
   CM.strand.onBeforeCompile = wind; CM.plate = signTex([['MIED', .72]], '#f4f4f0', '#15181c', 512, 116);
 }
+// ---------- capote in tela: tre archi snodati che si ripiegano dietro i sedili ----------
+let setRoof = () => {}, roofK = 1; const rollB = new THREE.Group(); // roll bar: escono quando la capote è aperta
+function makeRoof(Y) {
+  const NU = 12, NS = 5, NV = NS * 3 + 1, geo = new THREE.BufferGeometry(), pos = new Float32Array(NV * (NU + 1) * 3), idx = [];
+  for (let j = 0; j < NV - 1; j++) for (let i = 0; i < NU; i++) { const a = j * (NU + 1) + i; idx.push(a, a + NU + 1, a + 1, a + 1, a + NU + 1, a + NU + 2); }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setIndex(idx);
+  CM.cloth = mm(0x15171c, .96, 0, { side: THREE.DoubleSide }); const R = add(chassis, geo, CM.cloth); R.frustumCulled = false;
+  const pt = (o, z, y) => [o[0] + z, o[1] + y], P0 = [1.10, .945], M2 = [.70, 1.325], M1 = [.24, 1.378], H0 = [-.225, 1.268];
+  const L = (a, b) => hypot(b[0] - a[0], b[1] - a[1]), an = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]), lC = L(P0, M2), lB = L(M2, M1), lA = L(M1, H0), aC = an(P0, M2), aB = an(M2, M1), aA = (an(M1, H0) + 2 * PI) % (2 * PI);
+  const W = [.70, .635, .655, .605], DR = [.02, .105, .085, .030]; // mezza larghezza e caduta laterale: base, arco dietro, arco in mezzo, bordo del parabrezza
+  // lunotto
+  const wg = new THREE.PlaneGeometry(1, 1, 8, 4), rw = add(chassis, wg, CM.lens2 || (CM.lens2 = new THREE.MeshPhysicalMaterial({ color: 0x0a0d10, roughness: .06, clearcoat: 1, side: THREE.DoubleSide }))); rw.frustumCulled = false;
+  // vetri laterali
+  const side = [-1, 1].map(s => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(7 * 2 * 3), 3)); const ix = []; for (let i = 0; i < 6; i++) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); g.setIndex(ix); const m = add(chassis, g, CM.glass); m.castShadow = false; m.frustumCulled = false; m.renderOrder = 5; return [s, g, m]; });
+  // sportello dietro i sedili, nel colore della carrozzeria
+  const patch = (z0, z1, w, dy) => { const p = [], ix = [], n = 12, m = 10; for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) { const x = lerp(-w, w, i / n), z = lerp(z0, z1, j / m); p.push(x, Y(x, z, dy), z); } for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i; ix.push(a, a + n + 1, a + 1, a + 1, a + n + 1, a + n + 2); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); return g; };
+  const LZ = 1.70, LY = Y(0, LZ), hole = add(chassis, patch(1.0, 1.66, .66, .004), CM.tub), LG = new THREE.Group(); LG.position.set(0, LY, LZ); chassis.add(LG); const lid = add(LG, patch(1.0, LZ, .70, .010).translate(0, -LY, -LZ), CM.mir); CM.mir.side = THREE.DoubleSide;
+  const bu = [], by = []; for (let i = 0; i <= NU; i++) { const u = i / NU * 2 - 1, x = u * .70, z = 1.10 - .32 * u ** 4; bu.push(z - 1.10); by.push(Y(x, z, -.004) - .945); }
+  const xy = (j, u, t) => { // punto della tela: j stazione (0 = base dietro, NV-1 = parabrezza), u da -1 a 1
+    const f = j / NS, k = min(2, floor(f)), q = f - k, a = lerp(aC, .02, ss(.22, .80, t)), b = lerp(aB, PI, ss(.10, .55, t)), sink = ss(.70, .92, t);
+    const o0 = [P0[0], P0[1] - sink * .16], o1 = pt(o0, cos(a) * lC, sin(a) * lC), o2 = pt(o1, cos(b) * lB, sin(b) * lB); const cc = lerp(aA, .06, ss(.02, .52, t)), o3 = pt(o2, cos(cc) * lA, sin(cc) * lA), Q = [o0, o1, o2, o3], A = Q[k], B = Q[k + 1];
+    const op = 1 - ss(.05, .6, t), bow = sin(PI * q) * .012 * op, dr = lerp(DR[k], DR[k + 1], q) * lerp(.35, 1, op) * abs(u) ** 2.8, base = max(0, 1 - f), hd = max(0, f - 2);
+    return [u * lerp(W[k], W[k + 1], q), lerp(A[1], B[1], q) + bow - dr + (base ? by[Math.round((u + 1) / 2 * NU)] * base * (1 - sink) : 0), lerp(A[0], B[0], q) + (base ? bu[Math.round((u + 1) / 2 * NU)] * base * op : 0) + hd * .125 * u * u * op]; };
+  const sideBase = z => [.715 - max(0, z - .55) * .10, Y(.70, min(z, .80), -.01), z];
+  setRoof = t => {
+    roofK = t; rollB.position.y = -.17 * (1 - ss(.72, .98, t)); const on = t < .999; R.visible = rw.visible = on && t < .93; hole.visible = lid.visible = on && t > .001; if (!on) { for (const q of side) q[2].visible = false; return; }
+    for (let j = 0, n = 0; j < NV; j++) for (let i = 0; i <= NU; i++) { const p = xy(j, i / NU * 2 - 1, t); pos[n++] = p[0]; pos[n++] = p[1]; pos[n++] = p[2]; } geo.attributes.position.needsUpdate = true; geo.computeVertexNormals();
+    const wp = wg.attributes.position; for (let j = 0, n = 0; j <= 4; j++) for (let i = 0; i <= 8; i++, n++) { const u = (i / 8 * 2 - 1) * .56, f = lerp(4.0, 1.6, j / 4), i0 = (u + 1) / 2 * NU, a = xy(floor(f), floor(i0) / NU * 2 - 1, t), b = xy(floor(f), Math.ceil(i0) / NU * 2 - 1, t), a1 = xy(floor(f) + 1, floor(i0) / NU * 2 - 1, t), b1 = xy(floor(f) + 1, Math.ceil(i0) / NU * 2 - 1, t), h = i0 % 1, v = f % 1; const p = [0, 1, 2].map(q => lerp(lerp(a[q], b[q], h), lerp(a1[q], b1[q], h), v)); wp.setXYZ(n, p[0], p[1] + .006 * cos(aC) * -1, p[2] + .006); } wp.needsUpdate = true; wg.computeVertexNormals();
+    const dn = ss(0, .16, t); for (const [s, g, m] of side) { m.visible = dn < .98; if (!m.visible) continue; const p = g.attributes.position; for (let i = 0; i < 7; i++) { const q = i / 6, zb = lerp(-.56, .78, q), B = sideBase(zb), T = i === 0 ? [.62, 1.225, -.11] : (() => { const f = lerp(15, 5, q), a = xy(floor(f), 1, 0), b = xy(min(NV - 1, floor(f) + 1), 1, 0), h = f % 1; return [lerp(a[0], b[0], h), lerp(a[1], b[1], h) + .004, lerp(a[2], b[2], h)]; })(); p.setXYZ(i * 2, s * B[0], B[1], B[2]); p.setXYZ(i * 2 + 1, s * lerp(T[0], B[0], dn), lerp(T[1], B[1], dn), lerp(T[2], B[2], dn)); } p.needsUpdate = true; g.computeVertexNormals(); }
+    LG.rotation.x = -1.05 * ss(.0, .16, t) * (1 - ss(.86, .995, t));
+  };
+  setRoof(0);
+}
 function makeCar() {
   carMaterials(); const g = loftBody(KEYS, 150, .10, .055); bodyMat = bodyMaterial(PAINT[0][1], { open: 1 }); const B = add(chassis, g, bodyMat);
   const ray = new THREE.Raycaster(), Y = (x, z, dy = 0) => { ray.set(new THREE.Vector3(x, 3, z), new THREE.Vector3(0, -1, 0)); const h = ray.intersectObject(B, false)[0]; return (h ? h.point.y : .9) + dy; }; B.updateMatrixWorld();
@@ -142,7 +175,7 @@ function makeCar() {
   // tunnel centrale e sedili
   add(chassis, rbx(.20, .26, 1.15, .06), CM.dash, 0, .46, .25); add(chassis, rbx(.17, .05, .34, .02), CM.leather, 0, .60, .42); limb(chassis, CM.steel, [0, .59, .02], [0, .70, .0], .009, .009); add(chassis, new THREE.SphereGeometry(.026, 14, 10), CM.black, 0, .71, 0);
   for (const s of [-1, 1]) { const S = new THREE.Group(); S.position.set(s * .36, 0, .30); chassis.add(S); add(S, rbx(.46, .15, .54, .06), CM.leather, 0, .415, .02); for (const q of [-1, 1]) { add(S, rbx(.08, .17, .50, .04), CM.leather2, q * .215, .44, .02); add(S, rbx(.085, .50, .13, .04), CM.leather2, q * .205, .72, .285, .2); } add(S, rbx(.42, .60, .13, .06), CM.leather, 0, .72, .325, .2); for (let i = 0; i < 4; i++) add(S, rbx(.27, .10, .03, .014), CM.leather2, 0, .54 + i * .115, .235 + i * .023, .2); add(S, rbx(.25, .19, .10, .045), CM.leather, 0, 1.085, .405, .14);
-    add(chassis, tube([[s * .36 - .17, .90, .80], [s * .36 - .165, 1.06, .815], [s * .36 - .10, 1.15, .825], [s * .36 + .10, 1.15, .825], [s * .36 + .165, 1.06, .815], [s * .36 + .17, .90, .80]], .021, 40), CM.steel); }
+    add(rollB, tube([[s * .36 - .17, .90, .80], [s * .36 - .165, 1.06, .815], [s * .36 - .10, 1.15, .825], [s * .36 + .10, 1.15, .825], [s * .36 + .165, 1.06, .815], [s * .36 + .17, .90, .80]], .021, 40), CM.steel); }
   // parabrezza curvo con cornice
   { const pos = [], idx = [], nu = 24, nv = 8, P = (u, v) => { const x0 = u * .735, z0 = -.80 + .20 * u * u, y0 = Y(x0, z0, -.005), x1 = u * .615, z1 = -.235 + .13 * u * u, y1 = 1.255 - .028 * u * u; return [lerp(x0, x1, v), lerp(y0, y1, v) + sin(v * PI) * .018, lerp(z0, z1, v)]; }; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) pos.push(...P(i / nu * 2 - 1, j / nv)); for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i; idx.push(a, a + 1, a + nu + 1, a + 1, a + nu + 2, a + nu + 1); }
     const w = new THREE.BufferGeometry(); w.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); w.setIndex(idx); w.computeVertexNormals(); const W = add(chassis, w, CM.glass); W.castShadow = false; W.renderOrder = 5;
@@ -163,8 +196,8 @@ function makeCar() {
   for (const z of [ZF, ZR]) for (const s of [-1, 1]) { const h = new THREE.Group(), w = makeWheel(); h.position.set(s * (z < 0 ? .805 : .85), RWH, z); w.scale.x = s; h.add(w); car.add(h); wheels.push(w); if (z < 0) steerW.push(h); }
   person(chassis, -.36, .22, false); person(chassis, .36, .22, true);
   headSpot = new THREE.SpotLight(0xfff0d8, 0, 90, .5, .6, 1.2); headSpot.position.set(0, .62, -2.2); headSpot.target.position.set(0, -.6, -26); chassis.add(headSpot, headSpot.target);
-  bake(ladyHead, ladyHead.children.filter(o => o.material === CM.strand)); bake(manHead); bake(wheelRim); wheels.forEach(w => bake(w)); bake(chassis, [ladyHead, manHead, wheelRim]);
-  scene.add(car);
+  bake(ladyHead, ladyHead.children.filter(o => o.material === CM.strand)); bake(manHead); bake(wheelRim); wheels.forEach(w => bake(w)); chassis.add(rollB); bake(chassis, [ladyHead, manHead, wheelRim, rollB]);
+  makeRoof(Y); scene.add(car);
 }
 // ---------- traffico ----------
 const traffic = [];
