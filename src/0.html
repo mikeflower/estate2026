@@ -55,6 +55,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #fade{position:fixed;inset:0;background:#0a1018;opacity:0;pointer-events:none;transition:opacity .35s;display:grid;place-items:center;font-weight:600;font-size:18px}
 #flash{position:fixed;inset:0;background:#fffdf6;opacity:0;pointer-events:none}
 #skip{position:fixed;right:16px;bottom:16px}
+#cred{position:fixed;left:0;top:0;bottom:0;width:min(620px,100vw);padding:44px 24px 24px max(24px,4vw);display:flex;flex-direction:column;align-items:flex-start;background:linear-gradient(90deg,rgba(8,14,22,.78),rgba(8,14,22,.62) 38%,rgba(8,14,22,.22) 72%,transparent);pointer-events:none}
+#cred h2{margin:0;font-size:clamp(34px,5vw,46px);line-height:1;font-weight:800}#cred>p{margin:8px 0 18px;font-size:19px;font-weight:600}
+#credW{flex:1;width:100%;max-width:300px;overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
+#credR h3{margin:34px 0 8px;font-size:21px;font-weight:800}#credR p{display:flex;justify-content:space-between;gap:16px;margin:0;padding:5px 0;font-size:17px}#credR b{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+#cred.end{bottom:auto;background:none;text-shadow:0 2px 14px rgba(0,0,0,.6);top:112px;padding-top:0}#cred.end #credW{display:none}
+#again{pointer-events:auto;background:#d3121f;font-size:18px;font-weight:800;min-height:50px;padding:4px 24px 0}#again:hover{background:#ea1f2d}
 #mini{position:fixed;right:16px;top:16px;padding:6px 6px 0;width:132px;border-radius:10px;line-height:1}
 #mini svg{display:block;width:100%;border-radius:6px}#mini span{display:block;padding:9px 0 7px;font-size:15px;font-variant-numeric:tabular-nums}
 #mapD{border:0;padding:0;background:#10181f;color:#fff;border-radius:12px;width:min(1080px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto}
@@ -104,6 +110,7 @@ svg text{font-family:Overpass,Arial,sans-serif}.nat{font-size:17px;font-weight:6
 <h2>Torino – Gent in cabrio</h2>
 <p>Il tunnel del Monte Bianco, Digione e Nancy, poi il Lussemburgo e il Belgio: Dinant, Ieper, Leuven, Bruxelles, Bruges. Un salto in Olanda, a Sluis e al faro di Breskens, e arrivo a Gent. L'auto va da sola, tu guarda il panorama.</p>
 <button id="go" disabled>Preparo la strada…</button></div>
+<div id="cred" hidden><h2>Estate 2026</h2><p>Torino – Gent in cabrio</p><div id="credW"><div id="credR"></div></div><button id="again" hidden>Rivedi il viaggio</button></div>
 <button id="skip" hidden>Salta</button>
 <div id="flash"></div>
 <div id="fade"></div>

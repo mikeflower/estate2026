@@ -38,15 +38,15 @@ const ST = {
 const LAMPS = []; // lampioni delle città che si attraversano all'alba, di sera e di notte
 function waterGlow(d0, d1, u0, u1, face, mode = 0) { // luci riflesse sull'acqua: il raggio riflesso incontra le facciate e i lampioni della riva
   region(d0, d1, 700, function* () { const g = new THREE.Group(), geo = new THREE.PlaneGeometry(abs(u1 - u0) - .8, d1 - d0 - .8).rotateX(-PI / 2);
-    const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { nz: skyU.nz, t: skyU.t, k: EVE, nt: NIGHT, X: { value: roadX((d0 + d1) / 2) + OFF + face }, md: { value: mode } },
+    const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { fw: FW.col, nz: skyU.nz, t: skyU.t, k: EVE, nt: NIGHT, X: { value: roadX((d0 + d1) / 2) + OFF + face }, md: { value: mode } },
       vertexShader: 'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
-      fragmentShader: `varying vec3 w;uniform sampler2D nz;uniform float t,k,nt,X,md;float n(vec2 p){return texture2D(nz,p).r-.5;}
+      fragmentShader: `varying vec3 w;uniform sampler2D nz;uniform float t,k,nt,X,md;uniform vec3 fw;float n(vec2 p){return texture2D(nz,p).r-.5;}
       vec3 facade(vec2 q){ if(q.y<0.)return vec3(0.); vec3 c=vec3(0.); if(md>.5){c=vec3(1.,.55,.22)*.42*nt*smoothstep(24.,4.,q.y);} else if(q.y<13.){vec2 g=vec2(q.x/3.,q.y/3.4),i=floor(g),f=fract(g);float h=fract(sin(dot(i,vec2(127.1,311.7)))*43758.5453);float w=smoothstep(.22,.34,f.x)*smoothstep(.8,.68,f.x)*smoothstep(.12,.3,f.y)*smoothstep(.95,.8,f.y);c+=mix(vec3(1.,.36,.09),vec3(1.,.52,.18),fract(h*7.3))*w*(i.y<1.?1.:step(h,.55))*1.1;}
         float z=abs(fract(q.x/22.)-.5)*22.;c+=vec3(1.,.45,.13)*4.5*exp(-z*z*1.6)*exp(-pow(q.y-4.6,2.)*.16);return c;}
-      void main(){vec3 v=normalize(w-cameraPosition),s=vec3(0.);float F=.06+.94*pow(1.-abs(v.y),4.);for(int i=0;i<9;i++){float a=float(i);vec2 p=w.xz*(.05+.013*a);vec3 N=normalize(vec3(n(p+vec2(t*.013,a*.37))*.36,1.,n(p*1.7+vec2(a*.21,-t*.017))*.07));vec3 r=reflect(v,N);float h=(X-w.x)/r.x;if(h>0.)s+=facade(vec2(w.z+r.z*h,w.y+r.y*h));}gl_FragColor=vec4(s/9.*F*2.1*k,1.);}` });
+      void main(){vec3 v=normalize(w-cameraPosition),s=vec3(0.);float F=.06+.94*pow(1.-abs(v.y),4.);for(int i=0;i<9;i++){float a=float(i);vec2 p=w.xz*(.05+.013*a);vec3 N=normalize(vec3(n(p+vec2(t*.013,a*.37))*.36,1.,n(p*1.7+vec2(a*.21,-t*.017))*.07));vec3 r=reflect(v,N);float h=(X-w.x)/r.x;if(h>0.)s+=facade(vec2(w.z+r.z*h,w.y+r.y*h));s+=fw*2.2*smoothstep(.16,.42,r.y);}gl_FragColor=vec4(s/9.*F*2.1*k,1.);}` });
     const q = new THREE.Mesh(geo, m); q.position.set(roadX((d0 + d1) / 2) + OFF + (u0 + u1) / 2, -1.58, -(d0 + d1) / 2); q.renderOrder = 2; q.onBeforeRender = () => {}; g.add(q); yield; addChunk(g, d0, d1, 700); });
 }
-function street(d0, d1, st, gaps, o) { if (['torino', 'bruges', 'sluis', 'gent'].includes(st)) bruggeLights(d0, d1, gaps); region(d0, d1, 1250, () => streetG(d0, d1, st, gaps, o)); }
+function street(d0, d1, st, gaps, o) { if (['torino', 'leuven', 'bruges', 'sluis', 'gent'].includes(st)) bruggeLights(d0, d1, gaps); region(d0, d1, 1250, () => streetG(d0, d1, st, gaps, o)); }
 function* streetG(d0, d1, st, gaps, { near = 900, back = {}, lawn } = {}) {
   const S = ST[st], X = d => roadX(d) + OFF;
   for (let d = d0; d < d1; d += 50) { const e = min(d1, d + 50);

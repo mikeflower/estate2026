@@ -185,6 +185,7 @@ function buildNorth() {
   }
   { const b = B.leuven, c = Q.leuven.c; // --- Leuven
   street(b - 20, c + 20, 'leuven', [[-1, b + 86, b + 172, 104], [1, b + 304, b + 368, 60], [-1, b + 304, b + 368, 70]]);
+  wetStreet(b - 20, c + 20, [b + 86, b + 172, b + 304, b + 368], [b + 304, b + 368, 0, 0]);
   one(b + 84, b + 174, 1200, K => { sq(K, b + 86, b + 172, -96, -HALF - WALK); at(K, b + 129, -52, PI / 2, biblioteca); K.push(OFF, 0, 0); totem(K, -23, -(b + 114)); K.pop(); });
   one(b + 302, b + 370, 1100, function* (K) { sq(K, b + 304, b + 368, HALF + WALK, 50); sq(K, b + 304, b + 368, -60, -HALF - WALK); at(K, b + 336, 21, -PI / 2, stadhuisLeuven); yield; at(K, b + 336, -18, PI / 2, k => chiesaGotica(k, { L: 50 })); });
   people(crowd(b + 129, -24, 24, 34, 11)); people(crowd(b + 336, 14.5, 13, 28, 3)); people(crowd(b + 236, 8.6, 10, 50, .8));
@@ -243,7 +244,7 @@ function buildNorth() {
     let i = 0; for (let d = b + 376; d < b + 622; ) { const g = i % 3 === 1, w = g ? 7.6 : i % 2 ? 8 : 12; if (g) guild(K, w, -49, -(d + w / 2), PI / 2, i); else { K.push(-49, 0, -(d + w / 2), PI / 2); house(K, ST.gent, w, 2 + i % 2, { step: 1, brick: i % 4 !== 0, fac: i % 4 ? 'fBr' : 'fPl', tint: [0xf2e4c4, 0xffffff, 0xf0d4b4, 0xe4cfc4][i % 4] }); K.pop(); } d += w + .1; i++; if (i % 3 === 0) yield; } K.pop(); });
   one(b + 556, b + 644, 1300, function* (K) { sq(K, b + 560, b + 640, HALF + WALK, 60); at(K, b + 600, 32, -PI / 2, belfortGent); });
   one(b + 730, b + 800, 1500, K => at(K, b + 770, 58, -PI / 2, k => { torre(k, { w: 17, H: 80, c: 0xd2cabb, sp: 0, flr: 4, cl: 0 }); chiesaGotica(k, { L: 60, H: 28, c: 0xd2cabb }); }));
-  people(crowd(b + 140, -10, 8, 40, 1)); people(crowd(b + 320, 13, 8, 28, 1.6)); people(crowd(b + 500, -44, 26, 110, 2.4)); people(crowd(b + 500, -9, 12, 70, .8)); people(crowd(b + 600, 18, 14, 34, 5)); people(crowd(b + 440, 8.6, 8, 50, .8));
+  people(crowd(b + 140, -10, 8, 40, 1)); people(crowd(b + 320, 13, 8, 28, 1.6)); people(crowd(b + 500, -44, 26, 110, 2.4)); people(crowd(b + 500, -9, 12, 70, .8).filter(p => p[0] < b + 478 || p[0] > b + 530)); people(crowd(b + 600, 18, 14, 34, 5)); people(crowd(b + 440, 8.6, 8, 50, .8));
   }
 }
 // cartelli delle tappe nuove

@@ -1,6 +1,6 @@
 
 // ===================== stato del viaggio =====================
-const S = { film: -1, d: START, hold: false, v: 0, lane: 0, laneV: 0, on: false, pause: false, rate: 6, eff: 1, view: 0, end: false, t: 0, brake: 0, roll: 0, pitch: 0, inT: 0, snd: true, low: false, yaw: .6, tilt: .22, dist: 7 };
+const S = { film: -1, fin: -1, d: START, hold: false, v: 0, lane: 0, laneV: 0, on: false, pause: false, rate: 6, eff: 1, view: 0, end: false, t: 0, brake: 0, roll: 0, pitch: 0, inT: 0, snd: true, low: false, yaw: .6, tilt: .22, dist: 7 };
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const envMats = [];                                              // materiali dell'auto: riflessi regolabili a parte in galleria
 
@@ -13,6 +13,7 @@ function vMax(d) { // velocità consigliata in ogni punto (m/s)
 }
 // ===================== inquadrature =====================
 const VIEWS = ['regia', 'dietro', 'davanti', 'fianco', 'drone', 'libera'];
+const VOLO = [['digione', -230, 48], ['nancy', -230, 66], ['dinant', -370, -140], ['ieper', -230, 30], ['leuven', -50, 92], ['bruxelles', -200, 90], ['bruges', -230, 90], ['sluis', -230, 60], ['breskens', -230, 60], ['bruges2', -230, 70], ['gent', -230, 90]]; // arrivo dall'alto: tappa, inizio e fine rispetto alla città
 const PLAN = [ // [metro, inquadratura] della regia automatica
   [-1e9, 'hero'], [START + 45, 'chase'], [700, 'drone'], [1010, 'chase'], [1210, 'side'], [1400, 'chase'], [1590, 'hero'], [1665, 'bard'], [1885, 'chase'], [2150, 'via'], [2420, 'chase'], [2660, 'front'], [2800, 'chase'],
   [3190, 'side'], [3290, 'low'], [3400, 'front'], [3480, 'chase'], [3535, 'blanc'], [4000, 'hero'], [4030, 'via'], [4290, 'chase'], [4560, 'side'], [4720, 'chase'], [5040, 'vines'], [5230, 'vinesR'], [5385, 'front'], [5480, 'chase'], [5900, 'drone'], [6360, 'chase'], [6500, 'low'], [6562, 'front'], [6610, 'chase'], [6745, 'front'], [6775, 'chase'], [6985, 'low'], [7060, 'chase'], [7160, 'front'], [7215, 'chase'], [7290, 'drone'], [7600, 'chase'],
@@ -20,9 +21,11 @@ const PLAN = [ // [metro, inquadratura] della regia automatica
 ];
 for (const q of DET.slice(3)) { PLAN.push([q.a - 100, 'drone'], [q.b - 90, 'chase']); if (q.c < END) { const nx = DET[DET.indexOf(q) + 1].a, L = nx - q.e; PLAN.push([q.c + 40, 'drone'], [q.e - 110, 'chase'], [q.e + L * .16, DET.indexOf(q) % 2 ? 'front' : 'hero'], [q.e + L * .34, 'chase'], [q.e + L * .52, 'side'], [q.e + L * .72, 'chase']); } }
 for (const s of SIGHTS) if (s.gate && s.d > 9900) PLAN.push([s.d - 48, 'low'], [s.d + 22, 'front'], [s.d + 58, 'chase']);
-PLAN.push([B.dinant - 180, 'chase'], [B.breskens + 60, 'sea'], [B.breskens + 200, 'chase'], [B.breskens + 300, 'sea'], [B.breskens + 380, 'chase'], [STOPD - 90, 'chase'], [STOPD - 34, 'fin']); PLAN.sort((a, b) => a[0] - b[0]);
+PLAN.push([B.dinant - 180, 'chase'], [B.breskens + 60, 'sea'], [B.breskens + 200, 'chase'], [B.breskens + 300, 'sea'], [B.breskens + 380, 'chase'], [STOPD - 90, 'chase'], [STOPD - 34, 'fin']); for (const [k, a, z] of VOLO) { const d0 = B[k] + a, d1 = B[k] + z; for (let i = PLAN.length - 1; i >= 0; i--) if (PLAN[i][0] >= d0 && PLAN[i][0] < d1) PLAN.splice(i, 1); PLAN.push([d0, 'volo:' + k], [d1, 'chase']); }
+for (let i = PLAN.length - 1; i >= 0; i--) if (PLAN[i][0] >= Q.leuven.e - 170 && PLAN[i][0] < Q.bruxelles.a - 100) PLAN.splice(i, 1);
+PLAN.push([Q.leuven.e - 170, 'arco'], [Q.bruxelles.a - 100, 'drone'], [B.leuven + 196, 'front'], [B.leuven + 286, 'chase']); PLAN.sort((a, b) => a[0] - b[0]);
 function shotName(d) {
-  if (S.film >= 0) return 'film'; if (!S.on) return 'intro'; const v = VIEWS[S.view]; if (v === 'regia' && roofMv > 0) return 'capote';
+  if (S.film >= 0) return 'film'; if (S.fin >= 0 && !(S.fin > FT.end && S.view === 5)) return S.fin < FT.out ? 'fin' : S.fin < FT.dawn ? 'passeggio' : 'alba'; if (!S.on) return 'intro'; const v = VIEWS[S.view]; if (v === 'regia' && roofMv > 0 && RAIN.value > .3) return 'capote';
   if (v === 'dietro') return 'chase'; if (v === 'davanti') return 'front'; if (v === 'fianco') return 'side'; if (v === 'drone') return d > TUN[0] - 20 && d < TUN[1] + 12 ? 'chase' : 'drone'; if (v === 'libera') return 'free';
   for (const s of SIGHTS) if (s.side && !s.road && d > s.d - 34 && d < s.d + 20) return 'sight:' + SIGHTS.indexOf(s);
   let r = 'chase'; for (const p of PLAN) if (d >= p[0]) r = p[1]; return r;
@@ -33,7 +36,12 @@ const along = (o, d, r, u) => { const p = pathAt(d); return V3(o, p, 0, S.lane +
 function frame(name, p, t) { // p = posizione dell'auto; riempie wantP / wantT / wantF
   wantF = 50; const asp = camera.aspect < 1 ? 1.3 : 1;
   if (name.startsWith('sight')) { const s = SIGHTS[+name.slice(6)], b = -s.side, k = ss(s.d - 34, s.d + 20, S.d); V3(wantP, p, lerp(-6.5, 2.5, k), b * 6.1, lerp(1.15, 2.6, k) + (s.up || 0)); const m = pathAt(s.d); wantT.set(m.x + s.u * .8, m.y + s.h * .5, m.z); const cT = V3(new THREE.Vector3(), p, 1.5, 0, 1.0), dir = wantT.clone().sub(wantP).normalize(), dc = cT.sub(wantP).normalize(); dir.lerp(dc, s.h > 60 ? .33 : .42).normalize(); wantT.copy(wantP).addScaledVector(dir, 20); wantF = s.h > 60 ? 74 : 62; }
+  else if (name.startsWith('volo')) { const v = VOLO.find(q => q[0] === name.slice(5)), k = clamp((S.d - B[v[0]] - v[1]) / (v[2] - v[1]), 0, 1), e = k * k * (3 - 2 * k), f = 1 - (1 - k) ** 3 * (1 - e); // dal cielo sopra i tetti fin dietro l'auto
+    along(wantP, S.d - lerp(46, 7.0 * asp, e), lerp(-15, .25, e), lerp(60, 2.2, e)); along(_w, max(S.d + 60, B[v[0]] + v[2] + 90), 0, 6); along(wantT, S.d + 10, 0, .95); wantT.lerp(_w, (1 - f) * .9); wantF = lerp(58, 52, e); }
   else switch (name) {
+    case 'arco': along(wantP, S.d - 6.6 * asp, -.7, 1.45); along(wantT, S.d + 30, 1.2, 7.4); wantF = 66; break;
+    case 'passeggio': { const X = roadX(STOPD) + OFF, q = clamp((S.fin - FT.out) / (FT.dawn - FT.out), 0, 1); wantP.set(X - 13.6 - q * .5, 1.55 + q * .15, -(STOPD + lerp(6.4, 7.6, q))); wantT.set(X + lerp(-3.6, -9.2, q), lerp(1.0, 1.15, q), -(STOPD + lerp(.8, 3.0, q))); wantF = lerp(40, 38, q) * asp; break; }
+    case 'alba': { const X = roadX(STOPD) + OFF, s = min(S.fin - FT.dawn, 40), e = 1 - exp(-s / 9); wantP.set(X - 9.2 + e * .5, 1.62 + e * 1.5, -(STOPD + 6.6 + e * 3.4)); wantT.set(X - 11.0 + (camera.aspect < 1 ? 0 : 1.2) , 1.75 + e * .75, -(STOPD - 6)); wantF = 44; break; }
     case 'low': along(wantP, S.d - 5.4, -.5, 1.0); along(wantT, S.d + 14, 0, 2.2); wantF = 58; break;
     case 'front': along(wantP, S.d + 4.3 * asp, -.6 + sin(t * .25) * .35, 1.62); V3(wantT, p, .1, 0, .96); wantF = 33; break;
     case 'hero': along(wantP, S.d + 5.6 * asp, 2.7, .92); V3(wantT, p, .2, -.2, .82); wantF = 44; break;
@@ -94,16 +102,16 @@ function tunnelLights() {
   const g = new THREE.BoxGeometry(44, 20, TUN[1] - TUN[0] - 2); roofCaster = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide })); roofCaster.position.set(0, roadY(3200) + 9, -(TUN[0] + TUN[1]) / 2); roofCaster.castShadow = true; scene.add(roofCaster);
 }
 function light(dt) {
-  setDay(S.d); const cd = -camera.position.z, inside = ss(TUN[0], TUN[0] + 26, S.d) * (1 - ss(TUN[1] - 16, TUN[1] + 4, S.d)); S.inT = inside;
+  if (S.fin >= FT.dawn) { SUNF[0] = 1; SUNF[1] = lerp(5.2, 9.5, ss(0, 16, S.fin - FT.dawn)); SUNF[2] = -10; } else SUNF[0] = 0; setDay(S.d); fireworks(dt); const cd = -camera.position.z, inside = ss(TUN[0], TUN[0] + 26, S.d) * (1 - ss(TUN[1] - 16, TUN[1] + 4, S.d)); S.inT = inside;
   sun.intensity = sun.userData.base; const p = car.position, R = sun.userData.R; // l'ombra segue l'auto a passi, così non sfarfalla
-  const st = R * 2 / sun.shadow.mapSize.x * 8, f = shot === 'orbit' || shot === 'fin' || shot.startsWith('sight') ? 10 : 34, sp = pathAt(S.d + f); sun.target.position.set(Math.round(sp.x / st) * st, Math.round(sp.y / st) * st, Math.round(sp.z / st) * st); sun.position.copy(sun.target.position).addScaledVector(sunDir, 330); sun.target.updateMatrixWorld();
+  const st = R * 2 / sun.shadow.mapSize.x * 8, f = shot === 'orbit' || shot === 'fin' || S.fin >= 0 || shot.startsWith('sight') ? 10 : 34, sp = pathAt(S.d + f); sun.target.position.set(Math.round(sp.x / st) * st, Math.round(sp.y / st) * st, Math.round(sp.z / st) * st); sun.position.copy(sun.target.position).addScaledVector(sunDir, 330); sun.target.updateMatrixWorld();
   if (flD < TUN[1] - 10 && S.d >= TUN[1] - 10 && S.d - flD < 80) { flT = 0; renderer.toneMappingExposure = 1.9; } flD = S.d; // uscita dalla galleria: la luce abbaglia per un attimo
   if (flT < 2) { flT += dt; const e = $('flash'); e.style.opacity = flT < .14 ? flT / .14 * flM : flM * (1 - ss(.24, 1.7, flT)); if (flT >= 2) e.style.opacity = 0; }
   roofCaster.visible = S.d > TUN[0] - 200 && S.d < TUN[1] + 100;
   const i0 = floor((S.d - TUN[0] - 6) / 12); tubeL.forEach((l, k) => { const q = TUN[0] + 6 + (i0 + k) * 12, ok = q > TUN[0] && q < TUN[1]; l.position.set(roadX(q) + 8.9, roadY(q) + 6.2, -q); l.intensity = ok ? 95 * (1 - ss(7, 24, abs(q - S.d))) : 0; });
   if (EVE.value > .01 && !inside) { const N = LAMPS.map(q => [abs(q[0] - S.d - 3), q]).sort((a, b) => a[0] - b[0]); tubeL.forEach((l, k) => { const [w, q] = N[k]; l.position.set(roadX(q[0]) + q[1], 4.5, -q[0]); l.intensity = EVE.value * 85 * (1 - ss(9, 21, w)); }); }
   rainUpdate();
-  headSpot.intensity = max(inside, EVE.value * .55 + NIGHT.value * .35, RAIN.value * .25) * 160; bodyMat.userData.brake.value = lerp(bodyMat.userData.brake.value, S.brake, .15);
+  headSpot.intensity = finOn() ? 0 : max(inside, EVE.value * .55 + NIGHT.value * .35, RAIN.value * .25) * 160; bodyMat.userData.brake.value = lerp(bodyMat.userData.brake.value, S.brake, .15);
   const inCam = cd > TUN[0] + 2 && cd < TUN[1] - 2; const e = inCam ? 1.35 : .86; renderer.toneMappingExposure = lerp(renderer.toneMappingExposure, e, 1 - exp(-dt * (inCam ? 1.6 : 1.1)));
   for (const m of envMats) {  if (m.envMap !== envRT.texture) { m.envMap = envRT.texture; } m.envMapIntensity = lerp(1.15, .07, inside); }
   sky.position.copy(camera.position); skyU.t.value = S.t;
@@ -119,7 +127,7 @@ function makeRain() { // strisce che cadono attorno alla camera e schizzi sulla 
   const s = [], h = []; for (let i = 0; i < 420; i++) { s.push(rnd() * 24, 0, rnd() * 24); h.push(rnd()); } const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(s, 3)); G.setAttribute('h', new THREE.Float32BufferAttribute(h, 1));
   rainP = new THREE.Points(G, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: rainU, vertexShader: 'attribute float h;uniform float t,k,gy;uniform vec3 cam;varying float a;void main(){float c=t*2.6+h*9.,f=fract(c),n=floor(c);vec2 o=fract(sin(vec2(n*12.9+h*78.2,n*39.3+h*11.1))*4375.5)*24.;vec2 q=mod(position.xz+o-cam.xz,24.)-12.;vec4 m=viewMatrix*vec4(cam.x+q.x,gy+.05,cam.z+q.y,1.);a=(1.-f)*k*.55;gl_PointSize=min(14.,(.03+.09*f)*900./max(1.,-m.z));gl_Position=projectionMatrix*m;}', fragmentShader: 'varying float a;void main(){vec2 p=(gl_PointCoord-.5)*vec2(2.,3.4);float d=length(p);gl_FragColor=vec4(vec3(.85,.9,.95),a*smoothstep(1.,.85,d)*smoothstep(.45,.8,d));}' })); rainP.frustumCulled = false; rainP.renderOrder = 5; scene.add(rainP);
 }
-function rainUpdate() { const on = RAIN.value > .01; rainL.visible = rainP.visible = on; if (on) { rainU.cam.value.copy(camera.position); rainU.gy.value = car.position.y; } }
+function rainUpdate() { const on = RAIN.value > .01; wetTail.visible = on; wetTail.material.uniforms.br.value = S.brake; if (dropPass) { dropPass.enabled = RAIN.value > .03 && !reduced; dropPass.uniforms.t.value = S.t; dropPass.uniforms.k.value = RAIN.value; dropPass.uniforms.asp.value = camera.aspect; } rainL.visible = rainP.visible = on; if (on) { rainU.cam.value.copy(camera.position); rainU.gy.value = car.position.y; } }
 
 // ===================== suono =====================
 let ac = null, A = {};
@@ -127,7 +135,7 @@ function initAudio() {
   if (ac) return; try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
   const mast = ac.createGain(); mast.gain.value = .9; mast.connect(ac.destination); A.mast = mast;
   const N = ac.sampleRate * 2, b = ac.createBuffer(1, N, ac.sampleRate), q = b.getChannelData(0); let l = 0; for (let i = 0; i < N; i++) { l = l * .97 + (Math.random() * 2 - 1) * .03; q[i] = l * 6; }
-  const ns = ac.createBufferSource(); ns.buffer = b; ns.loop = true; A.wf = ac.createBiquadFilter(); A.wf.type = 'bandpass'; A.wf.Q.value = .4; A.wg = ac.createGain(); A.wg.gain.value = 0; ns.connect(A.wf).connect(A.wg).connect(mast); { const h = A.rh = ac.createBiquadFilter(); h.type = 'highpass'; h.frequency.value = 1400; A.rg = ac.createGain(); A.rg.gain.value = 0; ns.connect(h).connect(A.rg).connect(mast); } ns.start();
+  const ns = ac.createBufferSource(); ns.buffer = A.nb = b; ns.loop = true; A.wf = ac.createBiquadFilter(); A.wf.type = 'bandpass'; A.wf.Q.value = .4; A.wg = ac.createGain(); A.wg.gain.value = 0; ns.connect(A.wf).connect(A.wg).connect(mast); { const h = A.rh = ac.createBiquadFilter(); h.type = 'highpass'; h.frequency.value = 1400; A.rg = ac.createGain(); A.rg.gain.value = 0; ns.connect(h).connect(A.rg).connect(mast); } ns.start();
   A.eg = ac.createGain(); A.eg.gain.value = 0; A.ef = ac.createBiquadFilter(); A.ef.type = 'lowpass'; A.ef.frequency.value = 300; A.ef.connect(A.eg).connect(mast); A.os = [1, 2, 3, .5].map((m, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = i === 0 ? 'sawtooth' : 'triangle'; g.gain.value = [.3, .22, .1, .32][i]; o.connect(g).connect(A.ef); o.start(); o._m = m; return o; });
   const ir = ac.createBuffer(2, ac.sampleRate * 2.6, ac.sampleRate); for (let c = 0; c < 2; c++) { const x = ir.getChannelData(c); for (let i = 0; i < x.length; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / x.length) ** 2.6; } A.rev = ac.createConvolver(); A.rev.buffer = ir; A.mg = ac.createGain(); A.mg.gain.value = .5; const w = ac.createGain(); w.gain.value = .4; A.mg.connect(mast); A.mg.connect(A.rev); A.rev.connect(w).connect(mast); A.next = ac.currentTime + .2; A.step = 0;
 }
@@ -165,7 +173,7 @@ function beat(tn, s, t, night = 0) { // suona l'ottavo numero s del tema
 let gear = 0;
 function sound() {
   if (!ac) return; const t = ac.currentTime, live = S.on && !S.pause && S.snd; A.mast.gain.setTargetAtTime(S.snd ? .9 : 0, t, .08);
-  const v = S.v, G = [0, 9, 15, 22, 29, 60]; gear = 0; while (v > G[gear + 1]) gear++; const r = .32 + .62 * (v - G[gear]) / (G[gear + 1] - G[gear]), f = 48 + (r + (S.film >= 0 ? revs(S.film) : 0)) * 92; A.os.forEach(o => o.frequency.setTargetAtTime(f * o._m, t, .12)); A.ef.frequency.setTargetAtTime(240 + r * 520 + S.inT * 500, t, .15); A.eg.gain.setTargetAtTime(live && !(S.film >= 0 && S.film < 5.95) ? .05 + r * .035 + S.inT * .05 : 0, t, .2); A.wf.frequency.setTargetAtTime(260 + v * 22, t, .3);
+  const v = S.v, G = [0, 9, 15, 22, 29, 60]; gear = 0; while (v > G[gear + 1]) gear++; const r = .32 + .62 * (v - G[gear]) / (G[gear + 1] - G[gear]), f = 48 + (r + (S.film >= 0 ? revs(S.film) : 0)) * 92; A.os.forEach(o => o.frequency.setTargetAtTime(f * o._m, t, .12)); A.ef.frequency.setTargetAtTime(240 + r * 520 + S.inT * 500, t, .15); A.eg.gain.setTargetAtTime(live && !(S.film >= 0 && S.film < 5.95) && S.fin < 2.2 ? .05 + r * .035 + S.inT * .05 : 0, t, .2); A.wf.frequency.setTargetAtTime(260 + v * 22, t, .3);
   A.rh.frequency.setTargetAtTime(lerp(520, 1400, roofK), t, .3); A.wg.gain.setTargetAtTime(live ? (.02 + (v / 36) ** 2 * .30) * lerp(.45, 1, S.film >= 0 ? 1 : roofK) + S.inT * .12 : 0, t, .3); // con la capote chiusa meno vento e pioggia che batte sulla tela
   A.rg.gain.setTargetAtTime(live ? RAIN.value * .5 : 0, t, .4);
   A.mg.gain.setTargetAtTime(live || S.end && S.snd ? .5 : 0, t, .4); if (A.next < t - .3) A.next = t + .1;
@@ -187,12 +195,12 @@ let lineX = -1;
 let plI = -1, cdI = -2;
 // schede e cartelli restano a schermo un tempo minimo reale, qualunque sia la velocità del viaggio
 let cdT = 0, sgQ = [], sgI = -1, sgT = 0, sgD = -1e9;
-function cards() {
+function cards() { if (finOn()) return;
   const now = performance.now() / 1000, ah = S.pause ? 0 : S.v * (S.eff - 1) * .7; let c = -1; if (S.on) SIGHTS.forEach((s, k) => { if (S.d > s.d - s.r - ah && S.d < cardEnd(s)) c = k; });
   if (c === cdI) return; const far = cdI >= 0 && abs(S.d - SIGHTS[cdI].d) > 700; if (cdI >= 0 && !far && now - cdT < (c < 0 ? 4.5 : 2.8)) return;
   cdI = c; cdT = now; const e = $('card'); if (c >= 0) { e.children[0].textContent = SIGHTS[c].t; e.children[1].textContent = SIGHTS[c].x; e.classList.add('on'); } else e.classList.remove('on');
 }
-function bigSigns() { // il cartello che sta arrivando compare in grande in alto e ci resta il tempo di leggerlo
+function bigSigns() { if (finOn()) return; // il cartello che sta arrivando compare in grande in alto e ci resta il tempo di leggerlo
   if (!S.on || S.pause) return; const now = performance.now() / 1000, look = d => max(60, S.v * S.eff * 1.6), e = $('road');
   const f = S.d + look(S.d); if (abs(f - sgD) > 600) { sgQ = []; sgI = -1; sgD = f - 1; e.classList.remove('on'); }
   CART.forEach((c, k) => { if (c.d > sgD && c.d <= f) sgQ.push(k); }); sgD = max(sgD, f);
@@ -210,7 +218,7 @@ function hud() {
 }
 function jump(d, name) { // si cambia zona a schermo scuro, mentre il paesaggio nuovo si prepara
   if (S.hold) return; S.hold = true; const F = $('fade'), say = p => { F.textContent = 'Preparo ' + (name || 'la strada') + '… ' + Math.round(p * 100) + '%'; }; F.textContent = ''; F.style.opacity = 1;
-  setTimeout(async () => { await ensure(d, say); S.d = d; S.v = vMax(d) * .9; S.lane = S.laneV = 0; S.end = false; S.pause = false; roofSnap = true; if (d === START) startFilm(); else if (S.film >= 0) endFilm(); labels(); for (const t of traffic) { t.on = false; t.g.visible = false; } shot = ''; envAt = -1e9; S.hold = false; setTimeout(() => { F.style.opacity = 0; }, 120); }, 380);
+  setTimeout(async () => { await ensure(d, say); S.d = d; S.v = vMax(d) * .9; S.lane = S.laneV = 0; S.end = false; S.pause = false; roofSnap = true; finStop(); if (d === START) startFilm(); else if (S.film >= 0) endFilm(); labels(); for (const t of traffic) { t.on = false; t.g.visible = false; } shot = ''; envAt = -1e9; S.hold = false; setTimeout(() => { F.style.opacity = 0; }, 120); }, 380);
 }
 function labels() { $('pause').textContent = S.end ? 'Rivedi il viaggio' : S.pause ? 'Riprendi' : 'Pausa'; $('rate').textContent = 'Velocità ' + S.rate + '×'; $('cam').textContent = 'Vista: ' + VIEWS[S.view]; $('snd').textContent = 'Audio: ' + (S.snd ? 'sì' : 'no'); $('qual').textContent = 'Grafica: ' + (S.low ? 'leggera' : 'alta'); }
 { const L = $('line'); STOPS.forEach(([n, d, to, k], i) => { const b = document.createElement('button'); b.id = 'stop-' + k; b.textContent = n; b.style.left = LP[i][1] + '%'; b.setAttribute('aria-label', 'Vai a ' + n + (k === 'bruges2' ? ', secondo passaggio' : '')); b.onclick = () => jump(to, n); L.append(b); const u = document.createElement('u'); u.style.left = LP[i][1] + '%'; L.append(u); });
@@ -231,15 +239,15 @@ $('cam').onclick = () => { S.view = (S.view + 1) % VIEWS.length; labels(); };
 $('snd').onclick = () => { S.snd = !S.snd; initAudio(); labels(); };
 $('color').onclick = () => { colI = (colI + 1) % PAINT.length; bodyMat.color.set(PAINT[colI][1]); CM.mir.color.set(PAINT[colI][1]); };
 $('qual').onclick = () => { quality(!S.low); labels(); };
-addEventListener('keydown', e => { if (!S.on || $('mapD').open || e.target.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return; if (e.key === ' ') { e.preventDefault(); $('pause').click(); } if (e.key === 'v' || e.key === 'c') $('cam').click(); if (e.key === 'm') $('snd').click(); });
-{ let dr = null; const v = $('view'); v.addEventListener('pointerdown', e => { if (!S.on) return; dr = [e.clientX, e.clientY]; v.setPointerCapture(e.pointerId); }); v.addEventListener('pointermove', e => { if (!dr) return; const dx = e.clientX - dr[0], dy = e.clientY - dr[1]; if (S.view !== 5) { if (hypot(dx, dy) < 8) return; S.view = 5; S.yaw = 0; S.tilt = .2; labels(); } S.yaw -= dx * .006; S.tilt = clamp(S.tilt + dy * .004, .02, 1.3); dr = [e.clientX, e.clientY]; }); v.addEventListener('pointerup', () => { dr = null; }); v.addEventListener('wheel', e => { S.dist = clamp(S.dist * (1 + e.deltaY * .001), 4, 22); }, { passive: true }); }
+addEventListener('keydown', e => { if (!S.on || S.fin >= 0 && S.fin < FT.end || $('mapD').open || e.target.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return; if (e.key === ' ') { e.preventDefault(); $('pause').click(); } if (e.key === 'v' || e.key === 'c') $('cam').click(); if (e.key === 'm') $('snd').click(); });
+{ let dr = null; const v = $('view'); v.addEventListener('pointerdown', e => { if (!S.on || S.fin >= 0 && S.fin < FT.end) return; dr = [e.clientX, e.clientY]; v.setPointerCapture(e.pointerId); }); v.addEventListener('pointermove', e => { if (!dr) return; const dx = e.clientX - dr[0], dy = e.clientY - dr[1]; if (S.view !== 5) { if (hypot(dx, dy) < 8) return; S.view = 5; S.yaw = 0; S.tilt = .2; labels(); } S.yaw -= dx * .006; S.tilt = clamp(S.tilt + dy * .004, .02, 1.3); dr = [e.clientX, e.clientY]; }); v.addEventListener('pointerup', () => { dr = null; }); v.addEventListener('wheel', e => { S.dist = clamp(S.dist * (1 + e.deltaY * .001), 4, 22); }, { passive: true }); }
 
 // ===================== immagine finale =====================
 let composer, bloom, prK = 1;
 function quality(low) { S.low = low; prK = low ? .8 : 1; setShadow(low ? 1536 : 2560, low ? 50 : 72); size(); }
 function size() {
   const w = innerWidth, h = innerHeight, pr = min(devicePixelRatio || 1, S.low ? 1 : 1.75) * prK; renderer.setPixelRatio(pr); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
-  if (composer) composer.dispose(); composer = null; if (S.low) return; const rt = new THREE.WebGLRenderTarget(w * pr, h * pr, { type: THREE.HalfFloatType, samples: 4 }); composer = new EffectComposer(renderer, rt); composer.setPixelRatio(pr); composer.setSize(w, h); composer.addPass(new RenderPass(scene, camera)); bloom = new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), .12, .5, 2.4); composer.addPass(bloom); composer.addPass(new OutputPass());
+  if (composer) composer.dispose(); composer = dropPass = null; if (S.low) return; const rt = new THREE.WebGLRenderTarget(w * pr, h * pr, { type: THREE.HalfFloatType, samples: 4 }); composer = new EffectComposer(renderer, rt); composer.setPixelRatio(pr); composer.setSize(w, h); composer.addPass(new RenderPass(scene, camera)); bloom = new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), .12, .5, 2.4); composer.addPass(bloom); composer.addPass(new OutputPass()); dropPass = new ShaderPass(dropU()); dropPass.enabled = false; composer.addPass(dropPass);
 }
 addEventListener('resize', size);
 
@@ -251,7 +259,7 @@ function advance(dt) { // manda avanti il viaggio alla velocità scelta, a passi
 }
 function step(dt, rt = dt) { // dt = tempo del viaggio, rt = tempo vero (vento, vibrazioni)
   S.t += rt; const run = S.on && !S.pause && !S.hold && S.film < 0; if (run) {
-    let t = min(vMax(S.d), vMax(S.d + S.v * 1.1), vMax(S.d + S.v * 2)); const left = STOPD - S.d; t = min(t, sqrt(max(0, 2 * 1.5 * (left - .1)))); if (left < .4) { t = 0; if (!S.end) { S.end = true; S.d = STOPD; labels(); } }
+    let t = min(vMax(S.d), vMax(S.d + S.v * 1.1), vMax(S.d + S.v * 2)); const left = STOPD - S.d; t = min(t, sqrt(max(0, 2 * 1.5 * (left - .1)))); if (left < .4) { t = 0; if (!S.end) { S.end = true; S.d = STOPD; S.fin = 0; labels(); } }
     const a = clamp((t - S.v) * 1.4, -4.5, 3.2); S.v = max(0, S.v + a * dt); if (S.end) S.v = 0; S.brake = a < -.6 || S.end ? 1 : 0; S.pitch = lerp(S.pitch, clamp(a * .006, -.022, .016), 1 - exp(-dt * 4));
     S.d += S.v * dt / pathAt(S.d).L; moveTraffic(dt);
   }
@@ -276,9 +284,17 @@ function film(dt) {
   if (T > 5.1 && !A.crank) { A.crank = 1; crank(); } if (T >= FILM) endFilm();
 }
 const revs = T => T < 5.95 ? 0 : .75 * exp(-(((T - 6.2) / .28) ** 2)) + .5 * exp(-(((T - 7.4) / .3) ** 2)); // due colpi di gas
+// tiene acceso lo schermo del telefono mentre il viaggio va; in pausa e alla fine lo lascia spegnere
+let wl = null, wlBusy = false, wlNext = 0;
+function keepAwake() {
+  const want = S.on && !S.pause && !(S.fin >= FT.end) && !document.hidden; if (wl && wl.released) wl = null;
+  if (want === !!wl || wlBusy || !navigator.wakeLock) return; if (!want) { wl.release().catch(() => {}); wl = null; return; }
+  const n = performance.now(); if (n < wlNext) return; wlBusy = true; navigator.wakeLock.request('screen').then(q => { wl = q; }, () => { wlNext = performance.now() + 10000; }).finally(() => { wlBusy = false; });
+}
+setInterval(keepAwake, 1000); document.addEventListener('visibilitychange', keepAwake);
 let last = 0, slow = 0, seen = 0, shF = 0, wk = 0;
 function loop(ts) {
-  requestAnimationFrame(loop); const raw = (ts - last) / 1000; last = ts; if (S.hold) { sound(); return; } const dt = clamp(raw, .001, .15), w0 = wk; { const u = nextReg(S.d, .42, 0); wk = 0; if (!work(S.d, u ? 26 : S.on ? 2 + S.rate * 2.5 : 10) || workMs > 1) wk = workMs; } if (shF % 90 === 0) release(S.d); for (const q of SPIN) q.o.rotation.z += dt * q.v; if (!S.pause) { if (S.film >= 0) film(dt); else if (S.on) roofTick(dt); } const p = advance(dt);
+  requestAnimationFrame(loop); const raw = (ts - last) / 1000; last = ts; if (S.hold) { sound(); return; } const dt = clamp(raw, .001, .15), w0 = wk; { const u = nextReg(S.d, .42, 0); wk = 0; if (!work(S.d, u ? 26 : S.on ? 2 + S.rate * 2.5 : 10) || workMs > 1) wk = workMs; } if (shF % 90 === 0) release(S.d); for (const q of SPIN) q.o.rotation.z += dt * q.v; if (!S.pause) { if (S.film >= 0) film(dt); else if (S.on) roofTick(dt); finTick(dt); wipeTick(dt); } const p = advance(dt);
   moveCamera(p, dt); cull(S.d); light(dt); shF++; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = shF % (S.low ? 3 : 2) === 0 || shotT < .1; hud(); sound(); composer ? composer.render(dt) : renderer.render(scene, camera);
   // la grafica resta quella scelta; se il computer fatica davvero la risoluzione cala una volta sola, di poco
   if (raw < .4 && !document.hidden && w0 < 1.5 && wk < 1.5) { seen++; slow = lerp(slow, raw, .03); if (seen > 160 && slow > .048 && prK > .95) { seen = 60; prK *= .88; size(); } }
@@ -290,7 +306,7 @@ const noSun = m => { // materiali dentro la galleria: niente sole né cielo, sol
   try {
     await document.fonts.load('800 40px Overpass').catch(() => {}); setShadow(2048, 72); setDay(S.d, true);
     await tick('Preparo l’asfalto…'); await makeMaterials(); for (const k of ['road', 'concrete']) MAT[k + 'T'] = noSun(MAT[k].clone());
-    await tick('Lucido la cabrio…'); makeCar(); makeTraffic(); buildWorld(); signsNorth(); buildCities(); tunnelLights(); makeRain();
+    await tick('Lucido la cabrio…'); makeCar(); makeTraffic(); buildWorld(); signsNorth(); buildCities(); tunnelLights(); makeRain(); makeFireworks();
     await ensure(START, p => { goBtn.textContent = 'Costruisco Torino e la strada… ' + Math.round(p * 100) + '%'; });
     gatherEnv(car); traffic.forEach(t => gatherEnv(t.g)); envMats.splice(0, envMats.length, ...envMats.filter(m => m !== CM.plate));
     for (const t of traffic) t.g.visible = false; quality(false); labels(); cull(S.d); step(.016); await tick('Accendo il motore…');
@@ -299,6 +315,7 @@ const noSun = m => { // materiali dentro la galleria: niente sole né cielo, sol
   } catch (e) { console.error(e.stack || e); fatal('Qualcosa non si è caricato: ricarica la pagina'); }
 })();
 goBtn.onclick = () => { initAudio(); S.on = true; $('start').style.opacity = 0; setTimeout(() => { $('start').hidden = true; }, 700); startFilm(); labels(); };
-$('skip').onclick = () => { if (S.film >= 0) { shot = ''; endFilm(); } };
-if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') window.__v = { tune: () => [tune, A.step, ac && ac.state], TUNES, beat, initAudio, setAC: x => { const o = ac; ac = x; return o; }, A, film: () => S.film, setRoof: t => setRoof(t), startFilm, endFilm, nextReg, sg: () => [sgI, cdI], B, Q, REG, renderInfo: () => renderer.info, go: async (d, v = 0, t = 0) => { if (S.film >= 0) endFilm(); setDay(d); roofMv = 0; setRoof(RAIN.value > .3 ? 0 : 1); S.hold = true; await ensure(d); S.hold = false; S.on = true; S.pause = true; S.view = v; S.d = d; S.v = vMax(d); shot = ''; envAt = -1e9; cull(d); $('start').hidden = true; $('bar').hidden = $('top').hidden = $('mini').hidden = false; release(d); }, S, STOPD, camera_: camera, jump, scene, renderer, camera, SIGHTS, CART, step, advance, traffic, shot: () => shot };
+$('skip').onclick = () => { if (S.film >= 0) { shot = ''; endFilm(); } else if (S.fin >= 0 && S.fin < FT.end) S.fin = max(S.fin < FT.dawn ? FT.dawn - .01 : FT.end, S.fin); };
+$('again').onclick = () => jump(START, 'Torino');
+if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') window.__v = { awake: () => [!!wl, wlBusy, !!navigator.wakeLock], FT, FW, duo: () => duo, RAIN, setWipe, tune: () => [tune, A.step, ac && ac.state], TUNES, beat, initAudio, setAC: x => { const o = ac; ac = x; return o; }, A, film: () => S.film, setRoof: t => setRoof(t), startFilm, endFilm, nextReg, sg: () => [sgI, cdI], B, Q, REG, renderInfo: () => renderer.info, go: async (d, v = 0, t = 0) => { if (S.film >= 0) endFilm(); finStop(); S.end = false; setDay(d); roofMv = 0; setRoof(RAIN.value > .3 ? 0 : 1); S.hold = true; await ensure(d); S.hold = false; S.on = true; S.pause = true; S.view = v; S.d = d; S.v = vMax(d); shot = ''; envAt = -1e9; cull(d); $('start').hidden = true; $('bar').hidden = $('top').hidden = $('mini').hidden = false; release(d); }, S, STOPD, camera_: camera, jump, scene, renderer, camera, SIGHTS, CART, step, advance, traffic, shot: () => shot };
 </script></body></html>

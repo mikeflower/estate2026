@@ -180,7 +180,7 @@ function makeCar() {
   { const pos = [], idx = [], nu = 24, nv = 8, P = (u, v) => { const x0 = u * .735, z0 = -.80 + .20 * u * u, y0 = Y(x0, z0, -.005), x1 = u * .615, z1 = -.235 + .13 * u * u, y1 = 1.255 - .028 * u * u; return [lerp(x0, x1, v), lerp(y0, y1, v) + sin(v * PI) * .018, lerp(z0, z1, v)]; }; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) pos.push(...P(i / nu * 2 - 1, j / nv)); for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i; idx.push(a, a + 1, a + nu + 1, a + 1, a + nu + 2, a + nu + 1); }
     const w = new THREE.BufferGeometry(); w.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); w.setIndex(idx); w.computeVertexNormals(); const W = add(chassis, w, CM.glass); W.castShadow = false; W.renderOrder = 5;
     const F = []; for (let v = 0; v <= 6; v++) F.push(P(-1, v / 6)); for (let u = 1; u < 12; u++) F.push(P(-1 + u / 6, 1)); for (let v = 6; v >= 0; v--) F.push(P(1, v / 6)); add(chassis, tube(F, .0165, 90), CM.black); const Bm = []; for (let u = 0; u <= 12; u++) Bm.push(P(-1 + u / 6, 0)); add(chassis, tube(Bm, .012, 50), CM.trim);
-    add(chassis, rbx(.22, .06, .03, .014), CM.black, 0, 1.185, -.235, .1); for (const s of [-1, 1]) limb(chassis, CM.black, [s * .12 - .22, Y(.2, -.86, .012), -.86 + abs(s * .12 - .22) * .1], [s * .12 + .28, Y(.4, -.80, .02), -.80], .007, .005); }
+    add(chassis, rbx(.22, .06, .03, .014), CM.black, 0, 1.185, -.235, .1); glassP = P; }
   // specchietti
   for (const s of [-1, 1]) { add(chassis, new THREE.SphereGeometry(1, 24, 16), CM.mir || (CM.mir = new THREE.MeshPhysicalMaterial({ color: PAINT[0][1], roughness: .42, metalness: .12, clearcoat: 1, clearcoatRoughness: .04 })), s * 1.0, .985, -.50, 0, s * .12, 0, .115, .068, .07); add(chassis, new THREE.CircleGeometry(1, 24), CM.steel, s * 1.0, .985, -.437, 0, s * .1, 0, .092, .052, 1); limb(chassis, CM.black, [s * .86, .90, -.50], [s * .95, .96, -.50], .016, .014); }
   // coda: targa, scarichi, estrattore, spoiler
@@ -194,10 +194,10 @@ function makeCar() {
     for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) add(H, new THREE.SphereGeometry(1, 16, 10), CM.led, x * .043, y * .043, -.103, 0, 0, 0, .021, .021, .01); }
   // ruote
   for (const z of [ZF, ZR]) for (const s of [-1, 1]) { const h = new THREE.Group(), w = makeWheel(); h.position.set(s * (z < 0 ? .805 : .85), RWH, z); w.scale.x = s; h.add(w); car.add(h); wheels.push(w); if (z < 0) steerW.push(h); }
-  person(chassis, -.36, .22, false); person(chassis, .36, .22, true);
+  chassis.add(seatG); person(seatG, -.36, .22, false); person(seatG, .36, .22, true);
   headSpot = new THREE.SpotLight(0xfff0d8, 0, 90, .5, .6, 1.2); headSpot.position.set(0, .62, -2.2); headSpot.target.position.set(0, -.6, -26); chassis.add(headSpot, headSpot.target);
-  bake(ladyHead, ladyHead.children.filter(o => o.material === CM.strand)); bake(manHead); bake(wheelRim); wheels.forEach(w => bake(w)); chassis.add(rollB); bake(chassis, [ladyHead, manHead, wheelRim, rollB]);
-  makeRoof(Y); scene.add(car);
+  bake(ladyHead, ladyHead.children.filter(o => o.material === CM.strand)); bake(manHead); bake(wheelRim); wheels.forEach(w => bake(w)); chassis.add(rollB); bake(seatG, [ladyHead, manHead]); bake(chassis, [wheelRim, rollB, seatG]);
+  makeRoof(Y); makeWipers(); makeWetTail(); makeDuo(); scene.add(car);
 }
 // ---------- traffico ----------
 const traffic = [];

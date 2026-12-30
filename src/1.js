@@ -4,6 +4,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const $ = id => document.getElementById(id);
@@ -120,7 +121,7 @@ const setShadow = (N, R) => { const c = sun.shadow.camera; c.left = c.bottom = -
 
 // cielo: sfumatura, sole e nuvole calcolate
 const EVE = { value: 0 }, RAIN = { value: 0 }, NIGHT = { value: 0 }; // quanto è sera, quanto piove e quanto è notte, da 0 a 1
-const skyU = { cl: { value: new THREE.Color(1.12, 1.12, 1.12) }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, glow: { value: new THREE.Color() }, cover: { value: .5 }, t: { value: 0 }, disc: { value: 1 }, nz: { value: null }, night: NIGHT };
+const skyU = { cl: { value: new THREE.Color(1.12, 1.12, 1.12) }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, glow: { value: new THREE.Color() }, cover: { value: .5 }, t: { value: 0 }, disc: { value: 1 }, nz: { value: null }, night: NIGHT, bow: { value: 0 } };
 { // rumore delle nuvole precalcolato, molto più leggero che calcolarlo a ogni fotogramma
   const N = 512, a = new Uint16Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) a[y * N + x] = THREE.DataUtils.toHalfFloat(fbm(x / N * 8, y / N * 8, 8, 6, 101));
   const t = new THREE.DataTexture(a, N, N, THREE.RedFormat, THREE.HalfFloatType); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true; skyU.nz.value = t;
@@ -128,7 +129,7 @@ const skyU = { cl: { value: new THREE.Color(1.12, 1.12, 1.12) }, sunDir: { value
 const skyMat = new THREE.ShaderMaterial({
   uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
   vertexShader: 'varying vec3 vD;void main(){vD=normalize(position);vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;}',
-  fragmentShader: `varying vec3 vD;uniform vec3 sunDir,top,hor,glow,cl;uniform float cover,t,disc,night;uniform sampler2D nz;
+  fragmentShader: `varying vec3 vD;uniform vec3 sunDir,top,hor,glow,cl;uniform float cover,t,disc,night,bow;uniform sampler2D nz;
   float fb(vec2 p){return texture2D(nz,p/8.).r*.82+texture2D(nz,p/1.7+.37).r*.18;}
   void main(){vec3 d=normalize(vD);float y=max(d.y,0.);float s=max(dot(d,sunDir),0.);
   vec3 c=mix(hor,top,pow(smoothstep(0.,.75,y),.62));c+=glow*(pow(s,6.)*.16+pow(s,48.)*.35);
@@ -136,6 +137,7 @@ const skyMat = new THREE.ShaderMaterial({
   if(d.y>.015){vec2 p=d.xz/(d.y+.13)*1.15+vec2(t*.004,0.);float f=fb(p+fb(p*.7)*.6);float f2=fb(p+sunDir.xz*.13+fb((p+sunDir.xz*.13)*.7)*.6);
     float m=smoothstep(1.-cover,1.-cover+.28,f)*smoothstep(.015,.16,d.y);float lit=clamp(.62+(f-f2)*3.2,.25,1.15);
     vec3 cc=mix(mix(top,hor,.6)*.82,cl*(1.+glow*.31),lit);c=mix(c,cc,m*.92);}
+  if(bow>.004){float a=degrees(acos(clamp(-dot(d,sunDir),-1.,1.))),q=(a-39.6)/3.4,q2=(54.5-a)/4.6;vec3 r=vec3(0.);if(q>-.3&&q<1.3)r+=clamp(vec3(1.5-abs(q-1.)*3.6,1.35-abs(q-.52)*3.6,1.4-abs(q-.12)*3.8),0.,1.)*smoothstep(-.3,.1,q)*smoothstep(1.3,.95,q);if(q2>0.&&q2<1.)r+=clamp(vec3(1.4-abs(q2-1.)*3.6,1.2-abs(q2-.5)*3.6,1.3-abs(q2-.05)*3.6),0.,1.)*.22*smoothstep(0.,.1,q2)*smoothstep(1.,.9,q2);c=mix(c,c*.86,bow*step(41.,a));c+=r*bow*.8*smoothstep(-.02,.06,d.y);c+=vec3(.07)*bow*smoothstep(39.8,37.,a);}
   c+=glow*disc*smoothstep(.99955,.9998,s)*24.;
   gl_FragColor=vec4(c,1.);}`
 });
@@ -163,10 +165,11 @@ const DAY = [   // d, altezza sole, azimut (0 = dietro l'auto, + = da destra), c
   [B.dinant + 300, 42, -38, 0x2f6cbc, 0xcbdbe8, 0xffe8c6, .46, .00060, 3.6, 0, 0],
   [B.ieper + 200, 40, -34, 0x3270bb, 0xcfdde6, 0xffeac6, .54, .00066, 3.5, 0, 0],
   [Q.leuven.a - 320, 38, -20, 0x2d6cbf, 0xc9dbe8, 0xffecca, .54, .00066, 3.5, 0, 0],
-  [Q.leuven.a + 120, 38, -20, 0x5f7286, 0xa3aeb7, 0xdfe6ec, .97, .00130, .9, 0, 0],         // pioggia a Leuven
-  [Q.leuven.c + 60, 36, -14, 0x5f7286, 0xa3aeb7, 0xdfe6ec, .97, .00130, .9, 0, 0],
-  [Q.leuven.e + 260, 32, 0, 0x316dba, 0xd6dcda, 0xffe0b0, .58, .00066, 3.4, 0, 0],
-  [B.bruxelles + 300, 26, 34, 0x35649f, 0xe9d2b0, 0xffce96, .46, .00066, 3.5, 0, 0],
+  [Q.leuven.a + 120, 34, -20, 0x55677a, 0x95a1ab, 0xdfe6ec, .97, .00130, .8, .5, 0],         // pioggia a Leuven
+  [Q.leuven.c + 60, 24, -6, 0x55677a, 0x95a1ab, 0xdfe6ec, .97, .00130, .8, .5, 0],
+  [Q.leuven.e + 60, 19, -4, 0x4a76ac, 0xc3ccd2, 0xffdcae, .70, .00070, 3.0, 0, 0],            // smette di piovere: sole basso alle spalle e arcobaleno davanti
+  [Q.bruxelles.a, 19, 4, 0x316dba, 0xd6dcda, 0xffe0b0, .58, .00066, 3.4, 0, 0],
+  [B.bruxelles + 300, 20, 34, 0x35649f, 0xe9d2b0, 0xffce96, .46, .00066, 3.5, 0, 0],
   [Q.bruges.a - 520, 18, 20, 0x35609c, 0xf0c49a, 0xffb876, .48, .00070, 3.1, 0, 0],
   [Q.bruges.a - 100, 14, -20, 0x31568f, 0xf0b88c, 0xffac68, .50, .00074, 2.6, 0, 0],
   [B.bruges - 40, 10, -62, 0x2c4884, 0xf0a878, 0xff9c5c, .52, .00080, 1.7, .85, 0],         // sera a Bruges
@@ -186,14 +189,15 @@ const DAY = [   // d, altezza sole, azimut (0 = dietro l'auto, + = da destra), c
 ];
 const c1 = new THREE.Color(), c2 = new THREE.Color();
 const mixC = (out, a, b, t) => out.copy(c1.set(a)).lerp(c2.set(b), t);
-const sunDir = new THREE.Vector3();
+const sunDir = new THREE.Vector3(), SUNF = [0, 0, 0]; // SUNF = sole del finale: quanto vale, altezza, azimut
+const bowK = d => ss(Q.leuven.c + 160, Q.leuven.e - 60, d) * (1 - ss(Q.bruxelles.a - 60, Q.bruxelles.a + 260, d));
 function wetAndLit() { // lampioni e vetri accesi di sera, asfalto e pavé lucidi quando piove
   MAT.warm.emissiveIntensity = 1.6 + EVE.value * 7; MAT.water.specularIntensity = 1 - EVE.value * .5; MAT.glass.emissiveIntensity = EVE.value * .42; const wet = RAIN.value;
-  for (const k of ['road', 'roadExit', 'ramp', 'pave', 'slab']) { MAT[k].roughness = 1 - wet * .66; MAT[k].color.setScalar(1 - wet * .52); MAT[k].normalScale.setScalar(1 - wet * .55); }
+  for (const k of ['road', 'roadExit', 'ramp', 'pave', 'slab']) { MAT[k].roughness = 1 - wet * .74; MAT[k].color.setScalar(1 - wet * .56); MAT[k].normalScale.setScalar(1 - wet * .55); }
 }
 function setDay(d, force) {
   let i = 0; while (i < DAY.length - 2 && d > DAY[i + 1][0]) i++;
-  const A = DAY[i], B = DAY[i + 1], t = ss(A[0], B[0], d), el = lerp(A[1], B[1], t) * PI / 180, az = lerp(A[2], B[2], t) * PI / 180;
+  const A = DAY[i], B = DAY[i + 1], t = ss(A[0], B[0], d), el = (SUNF[0] ? SUNF[1] : lerp(A[1], B[1], t)) * PI / 180, az = (SUNF[0] ? SUNF[2] : lerp(A[2], B[2], t)) * PI / 180; skyU.bow.value = bowK(d);
   sunDir.set(sin(az) * cos(el), sin(el), cos(az) * cos(el));
   skyU.sunDir.value.copy(sunDir); mixC(skyU.top.value, A[3], B[3], t); skyU.top.value.lerp(c1.set(0xa9c8ea), .16); mixC(skyU.hor.value, A[4], B[4], t); mixC(skyU.glow.value, A[5], B[5], t); skyU.cover.value = lerp(A[6], B[6], t);
   sun.color.copy(skyU.glow.value); sun.userData.base = lerp(A[8], B[8], t);
