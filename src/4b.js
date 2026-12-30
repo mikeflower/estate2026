@@ -155,7 +155,7 @@ s9('bruges', 330, { side: -1, u: -30, h: 26, r: 56, t: 'Municipio di Bruges', x:
 s9('sluis', 110, { side: 1, u: 17, h: 26, r: 50, t: 'Belfort di Sluis', x: 'Olanda: l’unico campanile civico medievale del paese.' });
 s9('sluis', 250, { side: -1, u: -32, h: 30, r: 64, t: 'Mulino De Brak', x: 'Il mulino a vento di Sluis, con la galleria in legno e le pale in movimento.' });
 s9('breskens', 262, { side: 1, u: 33, h: 22, r: 90, t: 'Faro di Breskens', x: 'Il faro in ghisa bianco e nero di Nieuwe Sluis, sulla foce della Schelda.' });
-s9('bruges2', 165, { up: 3.0, side: 1, u: 44, h: 30, r: 80, t: 'I canali di Bruges', x: 'Il Rozenhoedkaai con le barche e, dietro, la torre di Nostra Signora.' });
+s9('bruges2', 165, { up: 3.0, side: 1, u: 44, h: 30, r: 80, t: 'I canali di Bruges', x: 'Il Rozenhoedkaai con le barche, i cigni e, dietro, la torre di Nostra Signora.' });
 s9('bruges2', 340, { side: 0, u: 0, h: 16, gate: 1, t: 'Gentpoort', x: 'L’antica porta di Bruges sulla strada per Gent.' });
 s9('gent', 140, { up: 2.2, side: -1, u: -44, h: 34, r: 80, t: 'Gravensteen', x: 'Gent: il castello dei Conti di Fiandra, circondato dall’acqua.' });
 s9('gent', 320, { side: 1, u: 34, h: 50, r: 60, t: 'Chiesa di San Nicola', x: 'La prima delle tre torri che disegnano il profilo di Gent.' });

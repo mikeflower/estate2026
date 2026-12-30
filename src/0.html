@@ -1,6 +1,22 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <title>Estate 2026</title>
+<script>
+// Il link resta sempre lo stesso: se sul sito c'è una versione più nuova di quella in memoria, la pagina si ricarica da sola.
+(function () {
+  if (!/(\.github\.io|^localhost)$/.test(location.hostname)) return;
+  var mia = '@@VER@@', u = new URL(location.href), provata = u.searchParams.get('agg');
+  if (provata) { u.searchParams.delete('agg'); history.replaceState(null, '', u); }
+  function guarda() {
+    if (window.__partito || !window.fetch) return;
+    fetch('versione.txt?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
+      v = v.trim(); if (!/^[0-9a-f]{12}$/.test(v) || v === mia || v === provata || window.__partito) return;
+      u.searchParams.set('agg', v); location.replace(u);
+    }).catch(function () {});
+  }
+  guarda(); document.addEventListener('visibilitychange', function () { if (!document.hidden) guarda(); });
+})();
+</script>
 <meta name="description" content="Il nostro viaggio da Torino a Gent, in cabrio.">
 <meta property="og:type" content="website"><meta property="og:locale" content="it_IT">
 <meta property="og:title" content="Estate 2026"><meta property="og:description" content="Il nostro viaggio da Torino a Gent, in cabrio.">

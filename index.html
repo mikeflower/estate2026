@@ -1,6 +1,22 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <title>Estate 2026</title>
+<script>
+// Il link resta sempre lo stesso: se sul sito c'è una versione più nuova di quella in memoria, la pagina si ricarica da sola.
+(function () {
+  if (!/(\.github\.io|^localhost)$/.test(location.hostname)) return;
+  var mia = '1d2cc99ed281', u = new URL(location.href), provata = u.searchParams.get('agg');
+  if (provata) { u.searchParams.delete('agg'); history.replaceState(null, '', u); }
+  function guarda() {
+    if (window.__partito || !window.fetch) return;
+    fetch('versione.txt?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
+      v = v.trim(); if (!/^[0-9a-f]{12}$/.test(v) || v === mia || v === provata || window.__partito) return;
+      u.searchParams.set('agg', v); location.replace(u);
+    }).catch(function () {});
+  }
+  guarda(); document.addEventListener('visibilitychange', function () { if (!document.hidden) guarda(); });
+})();
+</script>
 <meta name="description" content="Il nostro viaggio da Torino a Gent, in cabrio.">
 <meta property="og:type" content="website"><meta property="og:locale" content="it_IT">
 <meta property="og:title" content="Estate 2026"><meta property="og:description" content="Il nostro viaggio da Torino a Gent, in cabrio.">
@@ -192,6 +208,7 @@ const seaK = d => ss(B.breskens - 330, B.breskens - 130, d) * (1 - ss(Q.breskens
 const CUTS = [ // d0, d1, u0, u1
   [B.gent + 80, B.gent + 200, OFF - 27, OFF - 13.5], [B.gent + 380, B.gent + 620, OFF - 40, OFF - 11.5], [B.bruges2 + 80, B.bruges2 + 250, OFF + 11.5, OFF + 34]
 ];
+const RAILU = -44, RAILD = [4560, 7400]; // la ferrovia del TGV: distanza dall'autostrada, inizio e fine
 const inCut = (u, d) => CUTS.some(c => d >= c[0] - .01 && d <= c[1] + .01 && u >= c[2] - .01 && u <= c[3] + .01);
 const rollA = d => d < 10300 ? lerp(12, 34, ss(4900, 5300, d) * (1 - ss(7000, 9000, d))) : lerp(lerp(12, 62, ss(10300, 10700, d)), 2.6, ss(Q.dinant.e - 100, Q.dinant.e + 500, d));
 
@@ -219,6 +236,7 @@ function terrain(u, d) {
   if (hasR(d)) { const cl = ss(B.dinant + 20, B.dinant + 130, d) * (1 - ss(Q.dinant.c - 60, Q.dinant.c + 110, d)); if (u > 0 && cl) h += cl * (ss(288, 320, u) * (76 + 16 * fbm(wx / 40, d / 40, BIG, 3, 29)) + ss(286, 300, u) * 10 * fbm(wx / 12, d / 12, BIG, 3, 31)); // la rupe di Dinant
     const r = abs(u - uR(d)); h = y0 - .15 + (h - y0 + .15) * (u > uR(d) && cl > .01 ? lerp(ss(40, 150, r), 1, cl) : ss(40, 150, r)); h = lerp(y0 - 6, h, ss(32.2, 34, r)); }
   if (u > 0) { const k2 = seaK(d); if (k2) h = lerp(h, y0 - .15 - ss(286, 345, u) * 3.9 + ss(262, 274, u) * (1 - ss(280, 296, u)) * 1.1 * fbm(wx / 9, d / 9, BIG, 3, 33), k2); }
+  if (u < -10 && d > 4400 && d < 7520) { const q = abs(u - RAILU); h = lerp(h, y0 - .7, (1 - ss(8, 18, q)) * ss(RAILD[0] - 8, RAILD[0], d) * (1 - ss(RAILD[1], 7500, d))); h = max(h, h + (y0 + 12 - h) * (1 - ss(9, 23, q)) * ss(4420, 4490, d) * (1 - ss(RAILD[0] - 10, RAILD[0], d))); }
   if (inCut(u, d)) h = y0 - 3.6;
   return h;
 }
@@ -607,7 +625,7 @@ function scatter(kind, list, parent, cast = true) { // list: [x, y, z, scala, ti
   if (!list.length) return; const [leaf, trunk] = GEO[kind];
   for (const [g, m] of [[leaf, MAT[FOL[kind] || 'leaf']], [trunk, MAT.bark]]) { if (!g) continue; const im = new THREE.InstancedMesh(g, m, list.length); list.forEach(([x, y, z, s, t], i) => { im.setMatrixAt(i, _m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(0, x * 7.13 + z, 0)), _s.set(s, s * (.9 + h2(i, 3, 5) * .25), s))); if (m !== MAT.bark) im.setColorAt(i, c1.setHSL(.24 + (h2(i, 7, 2) - .5) * .06, .16, t || .8)); }); im.castShadow = cast; im.receiveShadow = kind !== 'far'; parent.add(im); }
 }
-const freeSpot = (u, d) => { if (abs(u) < 21) return false; if (viaK(d) > .1 && abs(u) < 60) return false; if (hypot(u - 185, d - 1950) < 46) return false; if (hasR(d) && abs(u - uR(d)) < 45) return false; if (u > 262 && seaK(d) > .02) return false; if (d > TUN[0] - 25 && d < TUN[1] + 25 && abs(u) < 60) return false; const q = detAt(d); if (!q) return true; if (inCity(d)) return u < 105 || u > 390; return abs(u - offAt(d)) > 15 && !(u > 0 && u < offAt(d) && offAt(d) < 40); };
+const freeSpot = (u, d) => { if (abs(u) < 21) return false; if (abs(u - RAILU) < 11 && d > 4540 && d < 7420) return false; if (viaK(d) > .1 && abs(u) < 60) return false; if (hypot(u - 185, d - 1950) < 46) return false; if (hasR(d) && abs(u - uR(d)) < 45) return false; if (u > 262 && seaK(d) > .02) return false; if (d > TUN[0] - 25 && d < TUN[1] + 25 && abs(u) < 60) return false; const q = detAt(d); if (!q) return true; if (inCity(d)) return u < 105 || u > 390; return abs(u - offAt(d)) > 15 && !(u > 0 && u < offAt(d) && offAt(d) < 40); };
 
 const COLS = [0, 5, 10, 17, 21, 26, 32, 40, 50, 62, 76, 92, 110, 132, 156, 182, 210, 240, 275, 312, 352, 395, 440, 490, 545, 605, 670, 740, 820, 910, 1010, 1130, 1300, 1550, 1900];
 const US = [...COLS.slice(1).reverse().map(v => -v), ...COLS];
@@ -638,7 +656,7 @@ function* vegetation(d0, d1) {
   for (let i = 0; i < 34; i++) { const s = side(); put('bush', s * rr(21.5, 34), dd(), rr(.6, 1.4), rr(.62, .9)); }
   yield; for (let i = 0; i < 900; i++) { if (i % 300 === 299) yield; put('tuft', side() * (21 + rnd() * rnd() * 26), dd(), rr(.6, 1.25), rr(.55, .8)); }
   if (mid > 4900 && mid < 7600) { // vigneti: filari ai due lati dell'autostrada, a riquadri con orientamento diverso
-    const V = (u, d, r) => { const y = terrain(u, d); L.vine.push([roadX(d) + u, y, -d, 1.22, r]); }, B0 = 118, near = mid < 5920;
+    const V = (u, d, r) => { if (abs(u - RAILU) < 7.5 && d < 7420) return; const y = terrain(u, d); L.vine.push([roadX(d) + u, y, -d, 1.22, r]); }, B0 = 118, near = mid < 5920;
     for (const [s, a, b] of near ? [[-1, 25, 122], [1, 24, 84]] : [[-1, 52, 122]]) for (let k = floor(d0 / B0); k * B0 < d1; k++) { const e0 = max(d0, k * B0 + 5), e1 = min(d1, (k + 1) * B0 - 3), cross = (k + (s > 0 ? 1 : 0)) % 2;
       if (cross) { for (let d = Math.ceil(e0 / 2.9) * 2.9; d < e1; d += 2.9) for (let u = a; u < b; u += 4.3) if (u % 62 > 5) V(s * u, d, 0); } else for (let u = a; u < b; u += 2.9) if (u % 62 > 5) for (let d = e0; d < e1; d += 4.3) V(s * u, d, 1); } }
   yield; const nearG = new THREE.Group(), farG = new THREE.Group();
@@ -1143,7 +1161,7 @@ function stanislas(K) { // statua al centro della piazza
 const SIGHTS = [
   { d: 1950, side: 1, u: 185, h: 40, r: 300, key: 'bard', t: 'Forte di Bard', x: 'La fortezza che chiude la Valle d’Aosta, lungo l’autostrada Torino–Aosta.', road: 1 },
   { d: 3850, side: 1, u: 0, h: 60, r: 215, t: 'Monte Bianco', x: 'Oltre 4.800 metri di neve: la montagna più alta delle Alpi, appena usciti dal tunnel.', road: 1 },
-  { d: 5260, side: -1, u: -120, h: 8, r: 230, t: 'Vigneti di Borgogna', x: 'La Côte d’Or, i filari dei grandi vini a sud di Digione.', road: 1 },
+  { d: 5260, side: -1, u: -120, h: 8, r: 230, t: 'Vigneti di Borgogna', x: 'La Côte d’Or, i filari dei grandi vini a sud di Digione. Accanto sfila il TGV.', road: 1 },
   { d: 6545, side: 0, u: 0, h: 13, r: 55, t: 'Porte Guillaume', x: 'Digione: l’arco del Settecento all’ingresso del centro storico.', gate: 1 },
   { d: 6705, side: -1, u: -42, h: 31, r: 58, t: 'Notre-Dame di Digione', x: 'Tre file di doccioni, l’orologio del Jacquemart e, su un fianco, la civetta portafortuna da toccare con la mano sinistra.' },
   { d: 6930, side: 1, u: 68, h: 34, r: 75, t: 'Palazzo dei Duchi di Borgogna', x: 'Digione, Place de la Libération, con la torre di Filippo il Buono alta 46 metri.' },
@@ -1336,7 +1354,7 @@ s9('bruges', 330, { side: -1, u: -30, h: 26, r: 56, t: 'Municipio di Bruges', x:
 s9('sluis', 110, { side: 1, u: 17, h: 26, r: 50, t: 'Belfort di Sluis', x: 'Olanda: l’unico campanile civico medievale del paese.' });
 s9('sluis', 250, { side: -1, u: -32, h: 30, r: 64, t: 'Mulino De Brak', x: 'Il mulino a vento di Sluis, con la galleria in legno e le pale in movimento.' });
 s9('breskens', 262, { side: 1, u: 33, h: 22, r: 90, t: 'Faro di Breskens', x: 'Il faro in ghisa bianco e nero di Nieuwe Sluis, sulla foce della Schelda.' });
-s9('bruges2', 165, { up: 3.0, side: 1, u: 44, h: 30, r: 80, t: 'I canali di Bruges', x: 'Il Rozenhoedkaai con le barche e, dietro, la torre di Nostra Signora.' });
+s9('bruges2', 165, { up: 3.0, side: 1, u: 44, h: 30, r: 80, t: 'I canali di Bruges', x: 'Il Rozenhoedkaai con le barche, i cigni e, dietro, la torre di Nostra Signora.' });
 s9('bruges2', 340, { side: 0, u: 0, h: 16, gate: 1, t: 'Gentpoort', x: 'L’antica porta di Bruges sulla strada per Gent.' });
 s9('gent', 140, { up: 2.2, side: -1, u: -44, h: 34, r: 80, t: 'Gravensteen', x: 'Gent: il castello dei Conti di Fiandra, circondato dall’acqua.' });
 s9('gent', 320, { side: 1, u: 34, h: 50, r: 60, t: 'Chiesa di San Nicola', x: 'La prima delle tre torri che disegnano il profilo di Gent.' });
@@ -1610,6 +1628,57 @@ function credits(T) {
   if (reduced) { R.style.transform = 'none'; } else R.style.transform = `translateY(${h - q * (h + R.offsetHeight)}px)`;
   if (end && $('again').hidden) { $('again').hidden = false; panels(true); $('card').classList.remove('on'); }
 }
+// ===================== il TGV in Borgogna =====================
+const TG = { len: 200, cars: [], a: 4960, g: null, y: .74 }; // il muso raggiunge l'auto al metro TG.a, poi la sorpassa
+const trackU = () => RAILU;
+function tgvGeo(power) { // sezione arrotondata della cassa; la motrice ha il muso affusolato. Il muso guarda verso -z
+  const HL = power ? 11 : 9.2, P = [[.92, .32], [1.34, .42], [1.44, .80], [1.455, 1.30], [1.455, 1.78], [1.44, 2.20], [1.40, 2.62], [1.30, 2.98], [1.12, 3.32], [.82, 3.60], [.44, 3.74], [0, 3.78]], n = P.length, sec = [...P, ...P.slice(0, -1).reverse().map(p => [-p[0], p[1]])];
+  const rows = []; if (power) for (let i = 0; i <= 26; i++) { const s = i / 26, q = sqrt(max(0, 1 - (1 - s) ** 2)); rows.push([-HL + s * s * 7.2, .10 + .90 * min(1, q * 1.02) ** .8, .10 + .90 * ss(-.12, 1, s) ** .82]); } else rows.push([-HL, 1, 1]); for (const z of power ? [-2.2, 3.4, 5.2, HL] : [-HL + 1.1, HL - 1.1, HL]) rows.push([z, 1, 1]);
+  const pt = (r, p) => [p[0] * r[1], .32 + (p[1] - .32) * r[2], r[0]], pos = [], col = [], SIL = [.60, .63, .67], BLU = [.018, .055, .20], DRK = [.012, .014, .018], GRY = [.20, .21, .23], WHT = [.80, .82, .84];
+  const colour = (j, z) => { const k = j < n - 1 ? j : 2 * n - 3 - j, y = (P[k][1] + P[k + 1][1]) / 2; if (k < 1) return GRY; if (power) { if (z > -8.7 && z < -6.5 && k >= 6) return DRK; if (z > 3.4 && z < 5.2 && k >= 4 && k < 6) return DRK; if (z < -9.9 && k < 3) return DRK; return y < 1.3 ? SIL : y < 1.9 ? WHT : BLU; } if (k === 4 || k === 5) return abs(z) < HL - 1.1 ? DRK : BLU; return y < 1.0 ? SIL : y < 1.8 ? WHT : BLU; };
+  for (let i = 0; i < rows.length - 1; i++) for (let j = 0; j < sec.length - 1; j++) { const a = pt(rows[i], sec[j]), b = pt(rows[i], sec[j + 1]), c = pt(rows[i + 1], sec[j]), d = pt(rows[i + 1], sec[j + 1]), q = colour(j, (rows[i][0] + rows[i + 1][0]) / 2); for (const v of [a, b, c, b, d, c]) { pos.push(...v); col.push(...q); } }
+  for (const r of [rows[0], rows[rows.length - 1]]) for (let j = 0; j < sec.length - 1; j++) { const f = r[0] < 0, a = pt(r, sec[j]), b = pt(r, sec[j + 1]), c = [0, .32 + 1.6 * r[2], r[0]]; for (const v of f ? [a, c, b] : [a, b, c]) { pos.push(...v); col.push(...(f && power ? SIL : DRK)); } }
+  const sm = new THREE.BufferGeometry(); sm.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); sm.computeVertexNormals(); const N = sm.attributes.normal, M = new Map(), key = i => Math.round(pos[i * 3] * 500) + ',' + Math.round(pos[i * 3 + 1] * 500) + ',' + Math.round(pos[i * 3 + 2] * 500);
+  for (let i = 0; i < N.count; i++) { const k = key(i); if (!M.has(k)) M.set(k, []); M.get(k).push(i); } const nor = new Float32Array(N.count * 3); for (const L of M.values()) for (const i of L) { let x = 0, y = 0, z = 0; for (const j of L) { const d = N.getX(i) * N.getX(j) + N.getY(i) * N.getY(j) + N.getZ(i) * N.getZ(j); if (d > .55) { x += N.getX(j); y += N.getY(j); z += N.getZ(j); } } const l = hypot(x, y, z) || 1; nor.set([x / l, y / l, z / l], i * 3); }
+  sm.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); sm.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  const bx = (w, h, d, x, y, z, c) => { const g = new THREE.BoxGeometry(w, h, d).toNonIndexed(); g.deleteAttribute('uv'); g.translate(x, y, z); g.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: g.attributes.position.count }, () => c).flat(), 3)); return g; }, L = [sm];
+  for (const z of power ? [-5.2, 6.8] : [HL]) L.push(bx(2.1, .62, 3.0, 0, .30, z, DRK)); L.push(bx(2.3, 2.9, .7, 0, 2.0, HL + .15, DRK)); if (power) { for (const s of [-1, 1]) L.push(bx(.34, .13, .10, s * .62, 1.02, -HL + .86, [3, 2.8, 2.4])); L.push(bx(.07, .07, 2.0, 0, 4.25, 6.2, DRK), bx(1.5, .06, .16, 0, 4.72, 5.3, DRK), bx(.07, 1.0, .07, 0, 4.25, 5.35, DRK)); }
+  return mergeGeometries(L);
+}
+function trackX(d) { return roadX(d) + RAILU; }
+function makeTgv() {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .32, metalness: .15, side: THREE.DoubleSide }), gp = tgvGeo(true), gc = tgvGeo(false); TG.g = new THREE.Group(); TG.g.visible = false; scene.add(TG.g); let s = 0;
+  for (let i = 0; i < 11; i++) { const p = i === 0 || i === 10, L = p ? 22 : 18.7, q = new THREE.Mesh(p ? gp : gc, m); q.castShadow = true; q.receiveShadow = true; q.rotation.order = 'YXZ'; TG.g.add(q); TG.cars.push([q, s + L / 2, i === 10 ? PI : 0]); s += L; } TG.len = s;
+  // rilevato, binario, pali e linea elettrica
+  const bal = MAT.concrete.clone(); bal.color.set(0x8d8478); bal.roughness = 1; bal.side = THREE.DoubleSide; const [R0, R1] = RAILD;
+  for (let d0 = R0; d0 < R1; d0 += 400) { const d1 = min(R1, d0 + 400); region(d0, d1, 1500, function* () {
+    ribbon(d0, d1, 10, [[-6.2, -1.5, 0], [-2.5, .56, .3], [2.5, .56, .7], [6.2, -1.5, 1]], trackU, 5, bal, 1500); yield;
+    for (const s of [-.72, .72]) ribbon(d0, d1, 10, [[s - .045, .56, 0], [s - .04, .74, .3], [s + .04, .74, .6], [s + .045, .56, 1]], trackU, 4, MAT.rail, 700); ribbon(d0, d1, 10, [[-.02, 5.55, 0], [.02, 5.55, 1]], trackU, 4, MAT.rail, 500); ribbon(d0, d1, 10, [[-.02, 6.5, 0], [.02, 6.5, 1]], trackU, 4, MAT.rail, 500); yield;
+    const K = new Kit(); for (let d = d0 + 20; d < d1; d += 50) { K.push(trackX(d), roadY(d), -d); K.cyl('steel', .16, .12, 7.4, -3.1, 0, 0, 8); K.box('steel', 3.3, .09, .09, -1.5, 6.55, 0); K.box('steel', 3.0, .06, .06, -1.6, 5.95, 0, { rz: .22 }); K.pop(); } for (let d = d0 + 3; d < d1; d += 1.6) K.box('concrete', 2.5, .10, .30, trackX(d), roadY(d) + .53, -d); yield; addChunk(yield* K.gen(), d0, d1, 700); }); }
+  region(R0 - 20, R0, 900, function* () { const K = new Kit(), d = R0 - 2; K.push(trackX(d), roadY(d), -d, PI); K.box('ashlar', 17, 10.4, 3, 0, -1, 0); K.box('stone', 18, .7, 3.6, 0, 9.4, 0); K.ext('plain', new THREE.Shape(archHole(0, 0, 6.4, 7.2).getPoints(16)), .12, 0, .3, 1.46, { c: 0x050506 }); K.pop(); yield; addChunk(yield* K.gen(), R0 - 20, R0, 900); });
+}
+const tgvNose = d => TG.a + (d - TG.a) * 1.62;
+function tgvTick() {
+  const n = tgvNose(S.d), on = S.on && n > RAILD[0] && n < RAILD[1] - 5; TG.g.visible = on; if (!on) return;
+  for (const [q, s, r] of TG.cars) { const d = n - s; q.visible = d > RAILD[0] - 6; if (!q.visible) continue; const x0 = trackX(d - 5), x1 = trackX(d + 5), y0 = roadY(d - 5), y1 = roadY(d + 5); q.position.set((x0 + x1) / 2, (y0 + y1) / 2 + TG.y - .02, -d); q.rotation.set((r ? -1 : 1) * Math.atan((y1 - y0) / 10), Math.atan2(-(x1 - x0), 10) + r, 0); }
+}
+function tgvNear() { const n = tgvNose(S.d); if (!S.on || n < RAILD[0] || n > RAILD[1]) return 0; const g = max(0, S.d - n, n - TG.len - S.d); return exp(-g / 70); } // quanto è vicino, per il suono
+
+// ===================== cigni sui canali di Bruges =====================
+const SWANS = [];
+function swanGeo() {
+  const W = [.92, .92, .90], O = [.85, .28, .03], N = [.02, .02, .02], L = [], put = (g, c) => { g = indexed(g).toNonIndexed(); for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k); g.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: g.attributes.position.count }, () => c).flat(), 3)); L.push(g); };
+  const sp = (rx, ry, rz, x, y, z, a = 0, b = 0) => new THREE.SphereGeometry(1, 20, 14).scale(rx, ry, rz).rotateX(a).rotateY(b).translate(x, y, z);
+  put(sp(.25, .20, .50, 0, .10, .06), W); put(sp(.10, .09, .26, 0, .22, .52, .55), W); for (const s of [-1, 1]) { put(sp(.09, .19, .44, s * .19, .22, .14, .20, s * .10), W); put(sp(.05, .10, .30, s * .13, .34, .38, .42, s * -.12), W); }
+  put(tube([[0, .12, -.34], [0, .24, -.50], [0, .44, -.50], [0, .64, -.42], [0, .80, -.42], [0, .87, -.50], [0, .85, -.58]], .048, 28), W); put(sp(.058, .058, .095, 0, .855, -.60, -.15), W); put(new THREE.ConeGeometry(.032, .15, 10).rotateX(-PI / 2 - .25).translate(0, .825, -.73), O); put(sp(.03, .026, .035, 0, .875, -.675), N); return mergeGeometries(L);
+}
+function makeSwans() {
+  const b = B.bruges2; region(b + 120, b + 220, 420, function* () { const g = swanGeo(), G = new THREE.Group(), m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .75, emissive: 0xffe6c8, emissiveIntensity: .05 }); SWANS.length = 0;
+    const rg = new THREE.RingGeometry(.55, 1.15, 40).rotateX(-PI / 2), rm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { t: skyU.t }, vertexShader: 'varying vec2 p;void main(){p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 p;uniform float t;void main(){float r=length(p*vec2(1.25,.8));float a=pow(.5+.5*sin(r*26.-t*3.),3.)*smoothstep(1.1,.5,r)*(.35+.65*smoothstep(-.4,.7,p.y));gl_FragColor=vec4(vec3(.30,.30,.36)*a*.5,1.);}' });
+    for (const [d, u, a, ph, dir, s] of [[139, 22.2, 2.6, 0, 1, 1.4], [139, 22.2, 2.6, -.75, 1, 1.32], [150, 28.8, 2.2, 2, -1, 1.38], [172, 20.8, 2.4, 1, -1, 1.4], [172, 20.8, 2.4, 1.8, -1, 1.3], [188, 24.5, 3.0, 4, 1, 1.4], [188, 24.5, 3.0, 3.35, 1, 1.32]]) { const w = new THREE.Group(), q = new THREE.Mesh(g, m); q.scale.setScalar(s); q.castShadow = true; const r = new THREE.Mesh(rg, rm); r.scale.setScalar(s); r.position.y = .04; r.renderOrder = 3; w.add(q, r); G.add(w); SWANS.push([w, roadX(b + d) + OFF + u, -(b + d), a, ph, dir, q]); }
+    yield; swanTick(); addChunk(G, b + 120, b + 220, 420); });
+}
+function swanTick() { for (const [w, x, z, a, ph, dir, q] of SWANS) { const k = ph * dir + S.t * .16 * dir, vx = -sin(k) * a * .55 * dir, vz = cos(k) * a * 1.5 * dir; w.position.set(x + cos(k) * a * .55, -1.69 + sin(S.t * 1.3 + ph * 3) * .012, z + sin(k) * a * 1.5); w.rotation.y = Math.atan2(-vx, -vz); q.rotation.x = sin(S.t * 1.1 + ph * 5) * .018; } }
 
 // ===================== stato del viaggio =====================
 const S = { film: -1, fin: -1, d: START, hold: false, v: 0, lane: 0, laneV: 0, on: false, pause: false, rate: 6, eff: 1, view: 0, end: false, t: 0, brake: 0, roll: 0, pitch: 0, inT: 0, snd: true, low: false, yaw: .6, tilt: .22, dist: 7 };
@@ -1628,7 +1697,7 @@ const VIEWS = ['regia', 'dietro', 'davanti', 'fianco', 'drone', 'libera'];
 const VOLO = [['digione', -230, 48], ['nancy', -230, 66], ['dinant', -370, -140], ['ieper', -230, 30], ['leuven', -50, 92], ['bruxelles', -200, 90], ['bruges', -230, 90], ['sluis', -230, 60], ['breskens', -230, 60], ['bruges2', -230, 70], ['gent', -230, 90]]; // arrivo dall'alto: tappa, inizio e fine rispetto alla città
 const PLAN = [ // [metro, inquadratura] della regia automatica
   [-1e9, 'hero'], [START + 45, 'chase'], [700, 'drone'], [1010, 'chase'], [1210, 'side'], [1400, 'chase'], [1590, 'hero'], [1665, 'bard'], [1885, 'chase'], [2150, 'via'], [2420, 'chase'], [2660, 'front'], [2800, 'chase'],
-  [3190, 'side'], [3290, 'low'], [3400, 'front'], [3480, 'chase'], [3535, 'blanc'], [4000, 'hero'], [4030, 'via'], [4290, 'chase'], [4560, 'side'], [4720, 'chase'], [5040, 'vines'], [5230, 'vinesR'], [5385, 'front'], [5480, 'chase'], [5900, 'drone'], [6360, 'chase'], [6500, 'low'], [6562, 'front'], [6610, 'chase'], [6745, 'front'], [6775, 'chase'], [6985, 'low'], [7060, 'chase'], [7160, 'front'], [7215, 'chase'], [7290, 'drone'], [7600, 'chase'],
+  [3190, 'side'], [3290, 'low'], [3400, 'front'], [3480, 'chase'], [3535, 'blanc'], [4000, 'hero'], [4030, 'via'], [4290, 'chase'], [4560, 'side'], [4720, 'chase'], [4990, 'vines'], [5335, 'vinesR'], [5490, 'chase'], [5900, 'drone'], [6360, 'chase'], [6500, 'low'], [6562, 'front'], [6610, 'chase'], [6745, 'front'], [6775, 'chase'], [6985, 'low'], [7060, 'chase'], [7160, 'front'], [7215, 'chase'], [7290, 'drone'], [7600, 'chase'],
   [7800, 'hero'], [7960, 'chase'], [8160, 'side'], [8330, 'low'], [8520, 'chase'], [8800, 'drone'], [9260, 'chase'], [9420, 'low'], [9490, 'front'], [9530, 'chase'], [9640, 'low'], [9688, 'chase'], [9724, 'orbit'], [9808, 'chase'], [9900, 'drone'], [10200, 'chase'], [10440, 'hero'], [10600, 'chase'], [10900, 'front'], [11020, 'chase'], [11300, 'side'], [11480, 'chase']
 ];
 for (const q of DET.slice(3)) { PLAN.push([q.a - 100, 'drone'], [q.b - 90, 'chase']); if (q.c < END) { const nx = DET[DET.indexOf(q) + 1].a, L = nx - q.e; PLAN.push([q.c + 40, 'drone'], [q.e - 110, 'chase'], [q.e + L * .16, DET.indexOf(q) % 2 ? 'front' : 'hero'], [q.e + L * .34, 'chase'], [q.e + L * .52, 'side'], [q.e + L * .72, 'chase']); } }
@@ -1662,7 +1731,7 @@ function frame(name, p, t) { // p = posizione dell'auto; riempie wantP / wantT /
     case 'via': V3(wantP, p, 26, 34, 5 + t * .5); V3(wantT, p, 3, -3, .5); wantF = 40; break;
     case 'sea': V3(wantP, p, -9, -5.5, 3.6 + t * .12); V3(wantT, p, 12, 9, .8); wantF = 58; break;
     case 'bard': { const s = SIGHTS.find(q => q.key === 'bard'); along(wantP, S.d - 8, -1.6, 1.9); const a = pathAt(s.d, zero); wantT.set(a.x + s.u, a.y + 118, a.z); const dir = wantT.clone().sub(wantP).normalize(), dc = V3(new THREE.Vector3(), p, 4, 0, 1).sub(wantP).normalize(); dir.lerp(dc, .45); wantT.copy(wantP).addScaledVector(dir.normalize(), 20); wantF = 56; break; }
-    case 'vines': V3(wantP, p, -4, 5.0, 2.5); V3(wantT, p, 5, -8, 1.4); wantF = 56; break;
+    case 'vines': V3(wantP, p, -5.2, 5.2, 2.9); V3(wantT, p, 5.4, -8, 1.75); wantF = 58; break;
     case 'vinesR': V3(wantP, p, -5.5, -3.6, 3.1); V3(wantT, p, 7, 6, .9); wantF = 58; break;
     case 'fin': { const q = min(t, 40), a = 2.15 + q * .016; wantP.set(p.x + sin(a) * 5.6, p.y + 3.1 + q * .10, p.z - cos(a) * (6.6 + q * .05)); V3(wantT, p, 4.5, -7.5, .2 + q * .035); wantF = 60; break; }
     case 'orbit': { const a = -2.5 + t * .10, R = 7.4 + min(t, 26) * .10; wantP.set(p.x + sin(a) * R, p.y + 1.5 + min(t, 26) * .06, p.z - cos(a) * R); V3(wantT, p, 1, 0, 1.6); wantF = 52; break; }
@@ -1747,7 +1816,7 @@ function initAudio() {
   if (ac) return; try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
   const mast = ac.createGain(); mast.gain.value = .9; mast.connect(ac.destination); A.mast = mast;
   const N = ac.sampleRate * 2, b = ac.createBuffer(1, N, ac.sampleRate), q = b.getChannelData(0); let l = 0; for (let i = 0; i < N; i++) { l = l * .97 + (Math.random() * 2 - 1) * .03; q[i] = l * 6; }
-  const ns = ac.createBufferSource(); ns.buffer = A.nb = b; ns.loop = true; A.wf = ac.createBiquadFilter(); A.wf.type = 'bandpass'; A.wf.Q.value = .4; A.wg = ac.createGain(); A.wg.gain.value = 0; ns.connect(A.wf).connect(A.wg).connect(mast); { const h = A.rh = ac.createBiquadFilter(); h.type = 'highpass'; h.frequency.value = 1400; A.rg = ac.createGain(); A.rg.gain.value = 0; ns.connect(h).connect(A.rg).connect(mast); } ns.start();
+  const ns = ac.createBufferSource(); ns.buffer = A.nb = b; ns.loop = true; A.wf = ac.createBiquadFilter(); A.wf.type = 'bandpass'; A.wf.Q.value = .4; A.wg = ac.createGain(); A.wg.gain.value = 0; ns.connect(A.wf).connect(A.wg).connect(mast); { const h = A.rh = ac.createBiquadFilter(); h.type = 'highpass'; h.frequency.value = 1400; A.rg = ac.createGain(); A.rg.gain.value = 0; ns.connect(h).connect(A.rg).connect(mast); const w = ac.createBiquadFilter(); w.type = 'lowpass'; w.frequency.value = 520; A.tg = ac.createGain(); A.tg.gain.value = 0; ns.connect(w).connect(A.tg).connect(mast); } ns.start();
   A.eg = ac.createGain(); A.eg.gain.value = 0; A.ef = ac.createBiquadFilter(); A.ef.type = 'lowpass'; A.ef.frequency.value = 300; A.ef.connect(A.eg).connect(mast); A.os = [1, 2, 3, .5].map((m, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = i === 0 ? 'sawtooth' : 'triangle'; g.gain.value = [.3, .22, .1, .32][i]; o.connect(g).connect(A.ef); o.start(); o._m = m; return o; });
   const ir = ac.createBuffer(2, ac.sampleRate * 2.6, ac.sampleRate); for (let c = 0; c < 2; c++) { const x = ir.getChannelData(c); for (let i = 0; i < x.length; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / x.length) ** 2.6; } A.rev = ac.createConvolver(); A.rev.buffer = ir; A.mg = ac.createGain(); A.mg.gain.value = .5; const w = ac.createGain(); w.gain.value = .4; A.mg.connect(mast); A.mg.connect(A.rev); A.rev.connect(w).connect(mast); A.next = ac.currentTime + .2; A.step = 0;
 }
@@ -1787,6 +1856,7 @@ function sound() {
   if (!ac) return; const t = ac.currentTime, live = S.on && !S.pause && S.snd; A.mast.gain.setTargetAtTime(S.snd ? .9 : 0, t, .08);
   const v = S.v, G = [0, 9, 15, 22, 29, 60]; gear = 0; while (v > G[gear + 1]) gear++; const r = .32 + .62 * (v - G[gear]) / (G[gear + 1] - G[gear]), f = 48 + (r + (S.film >= 0 ? revs(S.film) : 0)) * 92; A.os.forEach(o => o.frequency.setTargetAtTime(f * o._m, t, .12)); A.ef.frequency.setTargetAtTime(240 + r * 520 + S.inT * 500, t, .15); A.eg.gain.setTargetAtTime(live && !(S.film >= 0 && S.film < 5.95) && S.fin < 2.2 ? .05 + r * .035 + S.inT * .05 : 0, t, .2); A.wf.frequency.setTargetAtTime(260 + v * 22, t, .3);
   A.rh.frequency.setTargetAtTime(lerp(520, 1400, roofK), t, .3); A.wg.gain.setTargetAtTime(live ? (.02 + (v / 36) ** 2 * .30) * lerp(.45, 1, S.film >= 0 ? 1 : roofK) + S.inT * .12 : 0, t, .3); // con la capote chiusa meno vento e pioggia che batte sulla tela
+  A.tg.gain.setTargetAtTime(live ? tgvNear() * .55 : 0, t, .12); // il TGV che passa
   A.rg.gain.setTargetAtTime(live ? RAIN.value * .5 : 0, t, .4);
   A.mg.gain.setTargetAtTime(live || S.end && S.snd ? .5 : 0, t, .4); if (A.next < t - .3) A.next = t + .1;
   while (A.next < t + .35) { // si cambia tema solo a fine battuta, con un respiro in mezzo
@@ -1906,8 +1976,8 @@ function keepAwake() {
 setInterval(keepAwake, 1000); document.addEventListener('visibilitychange', keepAwake);
 let last = 0, slow = 0, seen = 0, shF = 0, wk = 0;
 function loop(ts) {
-  requestAnimationFrame(loop); const raw = (ts - last) / 1000; last = ts; if (S.hold) { sound(); return; } const dt = clamp(raw, .001, .15), w0 = wk; { const u = nextReg(S.d, .42, 0); wk = 0; if (!work(S.d, u ? 26 : S.on ? 2 + S.rate * 2.5 : 10) || workMs > 1) wk = workMs; } if (shF % 90 === 0) release(S.d); for (const q of SPIN) q.o.rotation.z += dt * q.v; if (!S.pause) { if (S.film >= 0) film(dt); else if (S.on) roofTick(dt); finTick(dt); wipeTick(dt); } const p = advance(dt);
-  moveCamera(p, dt); cull(S.d); light(dt); shF++; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = shF % (S.low ? 3 : 2) === 0 || shotT < .1; hud(); sound(); composer ? composer.render(dt) : renderer.render(scene, camera);
+  requestAnimationFrame(loop); const raw = (ts - last) / 1000; last = ts; if (S.hold) { sound(); return; } const dt = clamp(raw, .001, .15), w0 = wk; { const u = nextReg(S.d, .42, 0); wk = 0; if (!work(S.d, u ? 26 : S.on ? 2 + S.rate * 2.5 : 10) || workMs > 1) wk = workMs; } if (shF % 90 === 0) release(S.d); for (const q of SPIN) q.o.rotation.z += dt * q.v; if (!S.pause) { if (S.film >= 0) film(dt); else if (S.on) roofTick(dt); finTick(dt); wipeTick(dt); swanTick(); } const p = advance(dt);
+  tgvTick(); moveCamera(p, dt); cull(S.d); light(dt); shF++; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = shF % (S.low ? 3 : 2) === 0 || shotT < .1; hud(); sound(); composer ? composer.render(dt) : renderer.render(scene, camera);
   // la grafica resta quella scelta; se il computer fatica davvero la risoluzione cala una volta sola, di poco
   if (raw < .4 && !document.hidden && w0 < 1.5 && wk < 1.5) { seen++; slow = lerp(slow, raw, .03); if (seen > 160 && slow > .048 && prK > .95) { seen = 60; prK *= .88; size(); } }
 }
@@ -1918,7 +1988,7 @@ const noSun = m => { // materiali dentro la galleria: niente sole né cielo, sol
   try {
     await document.fonts.load('800 40px Overpass').catch(() => {}); setShadow(2048, 72); setDay(S.d, true);
     await tick('Preparo l’asfalto…'); await makeMaterials(); for (const k of ['road', 'concrete']) MAT[k + 'T'] = noSun(MAT[k].clone());
-    await tick('Lucido la cabrio…'); makeCar(); makeTraffic(); buildWorld(); signsNorth(); buildCities(); tunnelLights(); makeRain(); makeFireworks();
+    await tick('Lucido la cabrio…'); makeCar(); makeTraffic(); buildWorld(); signsNorth(); buildCities(); tunnelLights(); makeRain(); makeFireworks(); makeTgv(); makeSwans();
     await ensure(START, p => { goBtn.textContent = 'Costruisco Torino e la strada… ' + Math.round(p * 100) + '%'; });
     gatherEnv(car); traffic.forEach(t => gatherEnv(t.g)); envMats.splice(0, envMats.length, ...envMats.filter(m => m !== CM.plate));
     for (const t of traffic) t.g.visible = false; quality(false); labels(); cull(S.d); step(.016); await tick('Accendo il motore…');
@@ -1926,8 +1996,8 @@ const noSun = m => { // materiali dentro la galleria: niente sole né cielo, sol
     window.claude?.hot?.snapshot?.(() => ({ d: S.d }));
   } catch (e) { console.error(e.stack || e); fatal('Qualcosa non si è caricato: ricarica la pagina'); }
 })();
-goBtn.onclick = () => { initAudio(); S.on = true; $('start').style.opacity = 0; setTimeout(() => { $('start').hidden = true; }, 700); startFilm(); labels(); };
+goBtn.onclick = () => { window.__partito = true; initAudio(); S.on = true; $('start').style.opacity = 0; setTimeout(() => { $('start').hidden = true; }, 700); startFilm(); labels(); };
 $('skip').onclick = () => { if (S.film >= 0) { shot = ''; endFilm(); } else if (S.fin >= 0 && S.fin < FT.end) S.fin = max(S.fin < FT.dawn ? FT.dawn - .01 : FT.end, S.fin); };
 $('again').onclick = () => jump(START, 'Torino');
-if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') window.__v = { awake: () => [!!wl, wlBusy, !!navigator.wakeLock], FT, FW, duo: () => duo, RAIN, setWipe, tune: () => [tune, A.step, ac && ac.state], TUNES, beat, initAudio, setAC: x => { const o = ac; ac = x; return o; }, A, film: () => S.film, setRoof: t => setRoof(t), startFilm, endFilm, nextReg, sg: () => [sgI, cdI], B, Q, REG, renderInfo: () => renderer.info, go: async (d, v = 0, t = 0) => { if (S.film >= 0) endFilm(); finStop(); S.end = false; setDay(d); roofMv = 0; setRoof(RAIN.value > .3 ? 0 : 1); S.hold = true; await ensure(d); S.hold = false; S.on = true; S.pause = true; S.view = v; S.d = d; S.v = vMax(d); shot = ''; envAt = -1e9; cull(d); $('start').hidden = true; $('bar').hidden = $('top').hidden = $('mini').hidden = false; release(d); }, S, STOPD, camera_: camera, jump, scene, renderer, camera, SIGHTS, CART, step, advance, traffic, shot: () => shot };
+if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') window.__v = { TG, SWANS, tgvNose, tgvNear, awake: () => [!!wl, wlBusy, !!navigator.wakeLock], FT, FW, duo: () => duo, RAIN, setWipe, tune: () => [tune, A.step, ac && ac.state], TUNES, beat, initAudio, setAC: x => { const o = ac; ac = x; return o; }, A, film: () => S.film, setRoof: t => setRoof(t), startFilm, endFilm, nextReg, sg: () => [sgI, cdI], B, Q, REG, renderInfo: () => renderer.info, go: async (d, v = 0, t = 0) => { if (S.film >= 0) endFilm(); finStop(); S.end = false; setDay(d); roofMv = 0; setRoof(RAIN.value > .3 ? 0 : 1); S.hold = true; await ensure(d); S.hold = false; S.on = true; S.pause = true; S.view = v; S.d = d; S.v = vMax(d); shot = ''; envAt = -1e9; cull(d); $('start').hidden = true; $('bar').hidden = $('top').hidden = $('mini').hidden = false; release(d); }, S, STOPD, camera_: camera, jump, scene, renderer, camera, SIGHTS, CART, step, advance, traffic, shot: () => shot };
 </script></body></html>

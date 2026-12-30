@@ -75,6 +75,7 @@ const seaK = d => ss(B.breskens - 330, B.breskens - 130, d) * (1 - ss(Q.breskens
 const CUTS = [ // d0, d1, u0, u1
   [B.gent + 80, B.gent + 200, OFF - 27, OFF - 13.5], [B.gent + 380, B.gent + 620, OFF - 40, OFF - 11.5], [B.bruges2 + 80, B.bruges2 + 250, OFF + 11.5, OFF + 34]
 ];
+const RAILU = -44, RAILD = [4560, 7400]; // la ferrovia del TGV: distanza dall'autostrada, inizio e fine
 const inCut = (u, d) => CUTS.some(c => d >= c[0] - .01 && d <= c[1] + .01 && u >= c[2] - .01 && u <= c[3] + .01);
 const rollA = d => d < 10300 ? lerp(12, 34, ss(4900, 5300, d) * (1 - ss(7000, 9000, d))) : lerp(lerp(12, 62, ss(10300, 10700, d)), 2.6, ss(Q.dinant.e - 100, Q.dinant.e + 500, d));
 
@@ -102,6 +103,7 @@ function terrain(u, d) {
   if (hasR(d)) { const cl = ss(B.dinant + 20, B.dinant + 130, d) * (1 - ss(Q.dinant.c - 60, Q.dinant.c + 110, d)); if (u > 0 && cl) h += cl * (ss(288, 320, u) * (76 + 16 * fbm(wx / 40, d / 40, BIG, 3, 29)) + ss(286, 300, u) * 10 * fbm(wx / 12, d / 12, BIG, 3, 31)); // la rupe di Dinant
     const r = abs(u - uR(d)); h = y0 - .15 + (h - y0 + .15) * (u > uR(d) && cl > .01 ? lerp(ss(40, 150, r), 1, cl) : ss(40, 150, r)); h = lerp(y0 - 6, h, ss(32.2, 34, r)); }
   if (u > 0) { const k2 = seaK(d); if (k2) h = lerp(h, y0 - .15 - ss(286, 345, u) * 3.9 + ss(262, 274, u) * (1 - ss(280, 296, u)) * 1.1 * fbm(wx / 9, d / 9, BIG, 3, 33), k2); }
+  if (u < -10 && d > 4400 && d < 7520) { const q = abs(u - RAILU); h = lerp(h, y0 - .7, (1 - ss(8, 18, q)) * ss(RAILD[0] - 8, RAILD[0], d) * (1 - ss(RAILD[1], 7500, d))); h = max(h, h + (y0 + 12 - h) * (1 - ss(9, 23, q)) * ss(4420, 4490, d) * (1 - ss(RAILD[0] - 10, RAILD[0], d))); }
   if (inCut(u, d)) h = y0 - 3.6;
   return h;
 }

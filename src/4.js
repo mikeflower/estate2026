@@ -178,7 +178,7 @@ function stanislas(K) { // statua al centro della piazza
 const SIGHTS = [
   { d: 1950, side: 1, u: 185, h: 40, r: 300, key: 'bard', t: 'Forte di Bard', x: 'La fortezza che chiude la Valle d’Aosta, lungo l’autostrada Torino–Aosta.', road: 1 },
   { d: 3850, side: 1, u: 0, h: 60, r: 215, t: 'Monte Bianco', x: 'Oltre 4.800 metri di neve: la montagna più alta delle Alpi, appena usciti dal tunnel.', road: 1 },
-  { d: 5260, side: -1, u: -120, h: 8, r: 230, t: 'Vigneti di Borgogna', x: 'La Côte d’Or, i filari dei grandi vini a sud di Digione.', road: 1 },
+  { d: 5260, side: -1, u: -120, h: 8, r: 230, t: 'Vigneti di Borgogna', x: 'La Côte d’Or, i filari dei grandi vini a sud di Digione. Accanto sfila il TGV.', road: 1 },
   { d: 6545, side: 0, u: 0, h: 13, r: 55, t: 'Porte Guillaume', x: 'Digione: l’arco del Settecento all’ingresso del centro storico.', gate: 1 },
   { d: 6705, side: -1, u: -42, h: 31, r: 58, t: 'Notre-Dame di Digione', x: 'Tre file di doccioni, l’orologio del Jacquemart e, su un fianco, la civetta portafortuna da toccare con la mano sinistra.' },
   { d: 6930, side: 1, u: 68, h: 34, r: 75, t: 'Palazzo dei Duchi di Borgogna', x: 'Digione, Place de la Libération, con la torre di Filippo il Buono alta 46 metri.' },

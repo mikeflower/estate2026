@@ -76,7 +76,7 @@ function scatter(kind, list, parent, cast = true) { // list: [x, y, z, scala, ti
   if (!list.length) return; const [leaf, trunk] = GEO[kind];
   for (const [g, m] of [[leaf, MAT[FOL[kind] || 'leaf']], [trunk, MAT.bark]]) { if (!g) continue; const im = new THREE.InstancedMesh(g, m, list.length); list.forEach(([x, y, z, s, t], i) => { im.setMatrixAt(i, _m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(0, x * 7.13 + z, 0)), _s.set(s, s * (.9 + h2(i, 3, 5) * .25), s))); if (m !== MAT.bark) im.setColorAt(i, c1.setHSL(.24 + (h2(i, 7, 2) - .5) * .06, .16, t || .8)); }); im.castShadow = cast; im.receiveShadow = kind !== 'far'; parent.add(im); }
 }
-const freeSpot = (u, d) => { if (abs(u) < 21) return false; if (viaK(d) > .1 && abs(u) < 60) return false; if (hypot(u - 185, d - 1950) < 46) return false; if (hasR(d) && abs(u - uR(d)) < 45) return false; if (u > 262 && seaK(d) > .02) return false; if (d > TUN[0] - 25 && d < TUN[1] + 25 && abs(u) < 60) return false; const q = detAt(d); if (!q) return true; if (inCity(d)) return u < 105 || u > 390; return abs(u - offAt(d)) > 15 && !(u > 0 && u < offAt(d) && offAt(d) < 40); };
+const freeSpot = (u, d) => { if (abs(u) < 21) return false; if (abs(u - RAILU) < 11 && d > 4540 && d < 7420) return false; if (viaK(d) > .1 && abs(u) < 60) return false; if (hypot(u - 185, d - 1950) < 46) return false; if (hasR(d) && abs(u - uR(d)) < 45) return false; if (u > 262 && seaK(d) > .02) return false; if (d > TUN[0] - 25 && d < TUN[1] + 25 && abs(u) < 60) return false; const q = detAt(d); if (!q) return true; if (inCity(d)) return u < 105 || u > 390; return abs(u - offAt(d)) > 15 && !(u > 0 && u < offAt(d) && offAt(d) < 40); };
 
 const COLS = [0, 5, 10, 17, 21, 26, 32, 40, 50, 62, 76, 92, 110, 132, 156, 182, 210, 240, 275, 312, 352, 395, 440, 490, 545, 605, 670, 740, 820, 910, 1010, 1130, 1300, 1550, 1900];
 const US = [...COLS.slice(1).reverse().map(v => -v), ...COLS];
@@ -107,7 +107,7 @@ function* vegetation(d0, d1) {
   for (let i = 0; i < 34; i++) { const s = side(); put('bush', s * rr(21.5, 34), dd(), rr(.6, 1.4), rr(.62, .9)); }
   yield; for (let i = 0; i < 900; i++) { if (i % 300 === 299) yield; put('tuft', side() * (21 + rnd() * rnd() * 26), dd(), rr(.6, 1.25), rr(.55, .8)); }
   if (mid > 4900 && mid < 7600) { // vigneti: filari ai due lati dell'autostrada, a riquadri con orientamento diverso
-    const V = (u, d, r) => { const y = terrain(u, d); L.vine.push([roadX(d) + u, y, -d, 1.22, r]); }, B0 = 118, near = mid < 5920;
+    const V = (u, d, r) => { if (abs(u - RAILU) < 7.5 && d < 7420) return; const y = terrain(u, d); L.vine.push([roadX(d) + u, y, -d, 1.22, r]); }, B0 = 118, near = mid < 5920;
     for (const [s, a, b] of near ? [[-1, 25, 122], [1, 24, 84]] : [[-1, 52, 122]]) for (let k = floor(d0 / B0); k * B0 < d1; k++) { const e0 = max(d0, k * B0 + 5), e1 = min(d1, (k + 1) * B0 - 3), cross = (k + (s > 0 ? 1 : 0)) % 2;
       if (cross) { for (let d = Math.ceil(e0 / 2.9) * 2.9; d < e1; d += 2.9) for (let u = a; u < b; u += 4.3) if (u % 62 > 5) V(s * u, d, 0); } else for (let u = a; u < b; u += 2.9) if (u % 62 > 5) for (let d = e0; d < e1; d += 4.3) V(s * u, d, 1); } }
   yield; const nearG = new THREE.Group(), farG = new THREE.Group();
