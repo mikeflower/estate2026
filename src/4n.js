@@ -24,6 +24,24 @@ const VICINO = ['w2', 'w3', 'w4', 'w5', 'w8', 'wd', 'wf'];
 for (const s of SOS) if (VICINO.includes(s.k)) { const w = s.w; w.pt = 1; w.p = 0; SHOTS[w.k + 'b'] = () => { const x = w.mix, y = w.f; w.mix = w.fr ? .10 : lerp(x, 1, .72); w.f = y * (w.fr ? .52 : .64); wkShot(); w.mix = x; w.f = y; }; s.shot = () => w.p ? w.k + 'b' : w.k; }
 function wkVicino(T) { const w = SOS[S.sk].w; if (!w.pt) return; if (T < .6) w.p = 0; else if (!w.p && T > 1.7 && T < 3.1 && BEAT.hit) w.p = 1; }
 
+// ---- il buio sotto le auto: le tiene attaccate all'asfalto anche in galleria e quando l'ombra del sole cade lontano
+function makeAppoggio() {
+  const W = 128, H = 240, c = mkC(W, H), x = c.getContext('2d'), I = x.createImageData(W, H), bx = (X, Y, a, b, r) => { const p = max(abs(X) - a + r, 0), q = max(abs(Y) - b + r, 0); return hypot(p, q) - r; };
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const X = (i + .5) / W * 3.2 - 1.6, Y = (j + .5) / H * 6 - 3, q = bx(X, Y, .90, 2.12, .4), w = max(...[-1.32, 1.3].map(z => 1 - ss(.06, .40, hypot(max(abs(abs(X) - .82) - .12, 0), max(abs(Y - z) - .08, 0))))); I.data[(j * W + i) * 4 + 3] = 255 * (1 - (1 - .92 * (1 - ss(-.02, .58, q))) * (1 - .6 * w)); }
+  x.putImageData(I, 0, 0); const t = new THREE.CanvasTexture(c), g = new THREE.PlaneGeometry(3.2, 6).rotateX(-PI / 2), m = new THREE.MeshBasicMaterial({ map: t, color: 0x000000, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+  const metti = (G, sx, sz, z = 0) => { const q = new THREE.Mesh(g, m); q.scale.set(sx, 1, sz); q.position.set(0, .012, z); q.renderOrder = 2; q.castShadow = q.receiveShadow = false; G.add(q); return q; };
+  metti(car, 1, 1); for (const t of traffic) { const b = new THREE.Box3().setFromObject(t.g), s = b.getSize(new THREE.Vector3()); metti(t.g, s.x / 2.05, s.z / 4.6, (b.min.z + b.max.z) / 2 - t.g.position.z); }
+}
+
+// ---- le ruote sull'asfalto vero: si misura il piano sotto i due assi (strada, rampa, piazza)
+const TERRA = { o: [0, 0], ok: [false, false], d: -1e9, R: new THREE.Raycaster(), giu: new THREE.Vector3(0, -1, 0), v: new THREE.Vector3() };
+function piani(d) { const L = [], M = [MAT.road, MAT.roadT, MAT.roadExit, MAT.ramp, MAT.lane, MAT.pave, MAT.slab, MAT.concrete]; for (const c of chunks) if (c.g.visible && c.d1 > d - 12 && c.d0 < d + 12 + (c.d1 === c.d0 ? 60 : 0)) c.g.traverse(m => { if (m.isMesh && M.includes(m.material)) L.push(m); }); return L; }
+function posa(p) {
+  const T = TERRA, dd = abs(S.d - T.d); T.d = S.d; let L = null; if (dd > 0 || !T.ok[0] || !T.ok[1]) { L = piani(S.d); T.R.near = 0; T.R.far = 1.1; }
+  if (L) [1.32, -1.3].forEach((a, i) => { const y0 = p.y + a * Math.tan(p.pitch); T.R.set(T.v.set(p.x + p.fx * a, y0 + .6, p.z + p.fz * a), T.giu); const h = T.R.intersectObjects(L, false)[0], o = h ? h.point.y - y0 : 0; T.o[i] = !T.ok[i] || dd > 12 ? o : lerp(T.o[i], o, 1 - exp(-dd / .7)); T.ok[i] = !!h; });
+  car.position.set(p.x, p.y + (T.o[0] + T.o[1]) / 2 + .003, p.z); return p.pitch + Math.atan((T.o[0] - T.o[1]) / 2.62);
+}
+
 // ---- strade vuote: arrivati a un punto si stacca e si riprende più avanti. Velocità e strada restano le stesse
 const SALTI = [[1022, 1540], [2440, 2660], [4310, 4640], [5580, 5870], [7520, 8390], [10060, 10320], [11300, 11720], [12062, 12190], [Q.dinant.c + 250, Q.ieper.a - 230], [Q.ieper.c + 250, Q.leuven.a - 230], [LV1 + 240, BXD - 800], [BXD + 400, LV3 - 800], [Q.leuven2.c + 250, Q.bruges.a - 230],
   [Q.bruges.c + 70, DBR - 210], [DBR + 110, B.sluis - 290], [Q.sluis.c + 70, Q.cadzand.a - 260], [Q.cadzand.c + 70, Q.breskens.a - 260], [Q.breskens.c + 70, Q.bruges2.a - 260], [ST1 + 240, B.gent - 430], [STOPD + 290, ST3 - 370], [Q.bruges3.c + 90, HY0 - 150]];
@@ -66,8 +84,8 @@ function regia(n, dt) {
   staccoG = false; if (n === shot) attesa = 0; else if (STRADA.has(n) && STRADA.has(shot) && !(BEAT.hit && shotT > .9) && (attesa += dt) < .7) return shot; return n;
 }
 Object.assign(SHOTS, {
-  ruota(p) { V3(wantP, p, -4.1, 1.72, .66); V3(wantT, p, 5.2, -.25, .76); wantF = 60; }, // rasoterra, accanto alla ruota posteriore
-  muso(p, t) { V3(wantP, p, 4.3, 1.75 - t * .06, .58); V3(wantT, p, -.6, -.15, .72); wantF = camera.aspect < 1 ? 50 : 46; },
+  ruota(p) { const P = camera.aspect < 1; V3(wantP, p, P ? -7.4 : -5.1, P ? 1.7 : 2.05, P ? 1.55 : 1.15); V3(wantT, p, P ? 3 : 4, P ? -.75 : -.3, P ? .55 : .5); wantF = P ? 54 : 58; }, // bassa, accanto alla ruota posteriore
+  muso(p, t) { const P = camera.aspect < 1; V3(wantP, p, P ? 8.4 : 5.6, (P ? 2.1 : 2.2) - t * .06, P ? 1.6 : 1.1); V3(wantT, p, -.2, 0, P ? .45 : .5); wantF = P ? 48 : 46; },
   sorvolo(p, t) { const k = clamp(t / 2.3, 0, 1), e = k * k * (3 - 2 * k); V3(wantP, p, lerp(-21, 7.2, e), lerp(-5.5, -2.5, e) - 2.4 * sin(PI * e), lerp(9.5, 1.55, ss(.08, 1, k))); V3(wantT, p, lerp(5, 0, e), 0, .85); wantF = lerp(56, 46, e); }, // il drone scende, sorpassa la cabrio e si gira a guardarla
-  sorpasso(p, t) { const P = camera.aspect < 1; V3(wantP, p, -6.8 + t * .5, P ? 1.0 : 1.35, 1.75); V3(wantT, p, 9, P ? 1.5 : 1.9, .6); wantF = 60; } // l'altra auto si avvicina e sfila sulla destra
+  sorpasso(p, t) { const P = camera.aspect < 1; V3(wantP, p, (P ? -8.6 : -6.8) + t * .5, P ? .95 : 1.35, P ? 2.1 : 1.75); V3(wantT, p, 9, P ? .95 : 1.9, .6); wantF = 60; } // l'altra auto si avvicina e sfila sulla destra
 });
