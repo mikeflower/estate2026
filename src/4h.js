@@ -58,8 +58,8 @@ const SOS = [
 const nextSos = () => SOS.find(s => !s.done && S.d < s.d), sosK = () => S.so >= 0 ? SOS[S.sk].k : '';
 function sosTick(dt) { if (!(S.so >= 0)) return; const s = SOS[S.sk], o = S.so; S.so += dt; if (S.so >= s.end) return sosStop(true); s.tick(S.so, o); }
 function sosStop(done) {
-  if (S.so >= 0) { seatG.visible = true; for (const p of [duo.m, duo.w]) { p.G.visible = false; p.G.rotation.set(0, 0, 0); still(p); } cones.forEach(c => { c.visible = false; }); fryG.forEach(f => { f.visible = false; }); propsOff(); envAt = -1e9; if (done) SOS[S.sk].done = true; }
-  S.so = -1; $('pola').classList.remove('on'); document.body.classList.remove('foto'); if (!done) SOS.forEach(s => { s.done = S.d > s.d - .5; });
+  if (S.so >= 0) { seatG.visible = true; for (const p of [duo.m, duo.w]) { p.G.visible = false; p.G.rotation.set(0, 0, 0); still(p); } cones.forEach(c => { c.visible = false; }); fryG.forEach(f => { f.visible = false; }); propsOff(); VAL.visible = VAL2.visible = false; envAt = -1e9; if (done) SOS[S.sk].done = true; }
+  S.day = S.cap = null; HTL.v = 0; if (umbr) umbr.visible = false; S.so = -1; $('pola').classList.remove('on'); document.body.classList.remove('foto'); if (!done) SOS.forEach(s => { s.done = S.d > s.d - .5; });
 }
 function click() { if (!ac || !A.nb || !S.snd) return; const t = ac.currentTime; for (const q of [0, .07]) { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = A.nb; f.type = 'bandpass'; f.frequency.value = q ? 2600 : 3800; g.gain.setValueAtTime(.35, t + q); g.gain.exponentialRampToValueAtTime(.0005, t + q + .04); s.connect(f).connect(g).connect(A.mast); s.start(t + q, .3); s.stop(t + q + .05); } }
 function ting() { if (!ac || !S.snd) return; const t = ac.currentTime; for (const [f, v] of [[2350, .05], [3720, .035], [5480, .018]]) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0002, t + 1.1); o.connect(g).connect(A.mast); o.start(t); o.stop(t + 1.15); } }
@@ -87,7 +87,7 @@ function battTick() { const on = shot === 'battello'; if (BATT.r) BATT.r.visible
 
 // ===================== Bruges, terza volta: Kruispoort e i mulini sui bastioni =====================
 function makeBruges3() {
-  const b = B.bruges3 + 130, c = Q.bruges3.c; street(B.bruges3 - 20, c + 20, 'bruges', [[1, ST3 - 50, ST3 + 50, 80], [0, b + 62, b + 98, 0], [-1, b + 128, b + 346, 999]]);
+  const b = B.bruges3 + 130, c = Q.bruges3.c; street(B.bruges3 - 20, c + 20, 'bruges', [[1, ST3 - 14, ST3 + 14, 40], [0, b + 62, b + 98, 0], [-1, b + 128, b + 346, 999]]);
   one(b + 60, b + 100, 900, K => { sq(K, b + 62, b + 98, -30, -HALF - WALK); sq(K, b + 62, b + 98, HALF + WALK, 30); at(K, b + 80, 0, 0, gentpoort); });
   one(b + 130, b + 344, 1200, function* (K) { K.push(OFF, 0, 0); canal(K, b + 140, b + 336, -27, -13.5); rail(K, b + 140, b + 336, -13); K.pop(); });
   for (const [d, u, a] of [[b + 192, -45, .3], [b + 286, -46, .25]]) region(d - 30, d + 30, 1200, function* () { const K = new Kit(), ry = PI / 2 - a; at(K, d, u, ry, mulino, .8); yield; const G = yield* K.gen(), R = new THREE.Group(), P = pale(); R.position.set(roadX(d) + OFF + u, 20.2, -d); R.rotation.y = ry; R.scale.setScalar(.8); P.position.z = 6; R.add(P); G.add(R); SPIN.push({ o: P, v: .7 }); addChunk(G, d - 30, d + 30, 1200); });

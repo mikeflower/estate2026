@@ -61,7 +61,7 @@ function makeFireworks() {
   const L = new THREE.LineSegments(g, mk('varying vec4 C;void main(){gl_FragColor=vec4(C.rgb*C.a*.9,1.);}')), D = new THREE.Points(g, mk('varying vec4 C;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(C.rgb*C.a*smoothstep(.5,.1,d),1.);}')); FW.g = new THREE.Group(); FW.g.add(L, D); FW.g.traverse(o => { o.frustumCulled = false; o.renderOrder = 4; }); FW.g.visible = false; scene.add(FW.g);
 }
 function fireworks(dt) { // lampi colorati su cielo e acqua, e un botto per ogni scoppio
-  const k = FW.k.value = fwK(S.d); FW.g.visible = k > .004; FW.col.value.setRGB(0, 0, 0); if (k <= .004) return; const o = FW.t.value; if (!S.pause) FW.t.value += dt; const t = FW.t.value; FW.px.value = innerHeight * renderer.getPixelRatio();
+  const k = FW.k.value = fwK(S.d) * ss(.45, .7, NIGHT.value); FW.g.visible = k > .004; FW.col.value.setRGB(0, 0, 0); if (k <= .004) return; const o = FW.t.value; if (!S.pause) FW.t.value += dt; const t = FW.t.value; FW.px.value = innerHeight * renderer.getPixelRatio();
   for (const b of FW.L) { const c = ((t / FW.TP + b.ph) % 1) * FW.TP - FW.UP, was = ((o / FW.TP + b.ph) % 1) * FW.TP - FW.UP; if (c >= 0) FW.col.value.add(c1.copy(b.c).multiplyScalar(exp(-c * 3.2) * k * .55)); if (was < 0 && c >= 0 && k > .3) boom(hypot(b.x - camera.position.x, b.z - camera.position.z)); }
   scene.environmentIntensity *= 1 + min(.55, (FW.col.value.r + FW.col.value.g + FW.col.value.b) * .22);
 }
@@ -83,7 +83,7 @@ function pose(p, ph, w, o) { // ph = passo, w = quanto cammina
 }
 const num = n => String(Math.round(n)).replace(/\B(?=\d{3}$)/, '.');
 { const e = $('credR'), row = (a, b) => { const p = document.createElement('p'), i = document.createElement('span'), j = document.createElement('b'); i.textContent = a; j.textContent = b; p.append(i, j); e.append(p); }, hd = t => { const h = document.createElement('h3'); h.textContent = t; e.append(h); };
-  hd('Le tappe'); row('Torino', 'partenza'); for (const [, n, k] of LEGS) { row({ bruges2: 'Bruges, i canali', gent: 'Gent, in treno', bruges3: 'Bruges, i mulini', torino2: 'Torino, a casa' }[k] || n, num(MARK[k]) + ' km'); }
+  hd('Le tappe'); row('Torino', 'partenza'); for (const [, n, k] of LEGS) { row({ bruxelles: 'Bruxelles, in treno', leuven2: 'Leuven, la sera', bruges2: 'Bruges, i canali', gent: 'Gent, in treno', bruges3: 'Bruges, i mulini', torino2: 'Torino, a casa' }[k] || n, num(MARK[k]) + ' km'); }
   hd('Di passaggio'); for (const t of ['Tunnel del Monte Bianco', 'Vigneti di Borgogna', 'Lussemburgo']) { const p = document.createElement('p'); p.textContent = t; e.append(p); }
   hd('Il viaggio'); row('Strada', 'circa ' + num(KM) + ' km'); row('Paesi', '5'); { const p = document.createElement('p'); p.textContent = 'Italia, Francia, Lussemburgo, Belgio, Paesi Bassi'; e.append(p); } }
 function credits(T) {

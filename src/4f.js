@@ -44,7 +44,7 @@ function ferryTick() { const o = FERRY.o; if (!o) return; const d = GULL.d + 330
 
 // ===================== Bruxelles: la Grand-Place si accende =====================
 const SHOW = { k: { value: 0 }, z: { value: new THREE.Vector2(-(B.bruxelles + 542), -(B.bruxelles + 412)) }, x: { value: 0 }, g: null };
-const showK = d => ss(B.bruxelles + 384, B.bruxelles + 430, d) * (1 - ss(B.bruxelles + 536, B.bruxelles + 590, d));
+const showK = d => railOn() ? 0 : ss(B.bruxelles + 384, B.bruxelles + 430, d) * (1 - ss(B.bruxelles + 536, B.bruxelles + 590, d));
 const HUE = 'vec3 hueC(float h){return clamp(abs(fract(h+vec3(0.,.6667,.3333))*6.-3.)-1.,0.,1.);}';
 function showMats() { // fasci colorati che salgono sulle facciate e scivolano da una casa all'altra
   SHOW.x.value = roadX(B.bruxelles + 477) + OFF; for (const [k, a] of [['ashlar', 1], ['stone', 1], ['slate', .8], ['gold', 1.2], ['plain', .5], ['pave', .20]]) { const m = MAT[k], old = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey.call(m) : ''; m.onBeforeCompile = (s, r) => { if (old) old.call(m, s, r); Object.assign(s.uniforms, { shK: SHOW.k, shZ: SHOW.z, shX: SHOW.x, shT: skyU.t });

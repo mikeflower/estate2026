@@ -49,9 +49,9 @@ const DET = [
   { key: 'nancy', a: 8900, b: 9350, c: 9880, e: 10300, w: d => -49.5 * ss(9722, 9822, d) }
 ];
 // tappe nuove: [chiave, metri di autostrada prima dell'uscita, metri di città]
-for (const [key, gap, len] of [['dinant', 1500, 640], ['ieper', 800, 480], ['leuven', 780, 480], ['bruxelles', 780, 700], ['bruges', 780, 480], ['sluis', 660, 360], ['cadzand', 660, 330], ['breskens', 640, 440], ['bruges2', 660, 540], ['gent', 780, 840], ['bruges3', 700, 550]]) { const a = DET[DET.length - 1].e + gap; DET.push({ key, a, b: a + 400, c: a + 400 + len, e: a + 820 + len }); }
+for (const [key, gap, len] of [['dinant', 1500, 640], ['ieper', 800, 480], ['leuven', 780, 500], ['bruxelles', 780, 700], ['leuven2', 780, 240], ['bruges', 780, 480], ['sluis', 660, 360], ['cadzand', 660, 330], ['breskens', 640, 440], ['bruges2', 660, 540], ['gent', 780, 840], ['bruges3', 700, 550]]) { const a = DET[DET.length - 1].e + gap; DET.push({ key, a, b: a + 400, c: a + 400 + len, e: a + 820 + len }); }
 const B = Object.fromEntries(DET.map(q => [q.key, q.b])), Q = Object.fromEntries(DET.map(q => [q.key, q]));
-const ST1 = B.bruges2 + 452, ST3 = B.bruges3 + 42, STOPD = B.gent + 500, HY0 = Q.bruges3.e + 160, HE = HY0 + 1000, END = Math.ceil((HY0 + 2400) / 200) * 200, LUX = [10460, 11160];
+const LV1 = B.leuven + 424, BXD = B.bruxelles + 340, LV3 = B.leuven2 + 42, ST1 = B.bruges2 + 444, ST3 = B.bruges3 + 42, STOPD = B.gent + 500, HY0 = Q.bruges3.e + 160, HE = HY0 + 1000, END = Math.ceil((HY0 + 2400) / 200) * 200, LUX = [10460, 11160];
 const PX = [[0, 0], [1150, 0], [1500, 60], [1900, -40], [2300, 40], [2700, -10], [3000, 0], [3560, 0], [3900, -70], [4300, 50], [4700, -30], [5200, 40], [5700, 0], [6000, 0], [7700, 0], [8100, 70], [8500, -20], [8900, 0], [10300, 0], [10700, 60], [11200, -40], [Q.dinant.a, 0]];
 const PY = [[0, 0], [1150, 0], [1500, 6], [2000, 22], [2600, 40], [3000, 46], [3560, 46], [4000, 34], [4700, 10], [5300, 4], [5600, 12], [6000, 0], [7700, 0], [8000, 8], [8400, 0], [8700, 5], [8900, 0], [10300, 0], [10650, 15], [10950, 7], [11250, 13], [Q.dinant.a - 100, 0]];
 for (let i = 3; i < DET.length; i++) { const e = DET[i].e, a = i + 1 < DET.length ? DET[i + 1].a : END; if (e > END) break; const m = (e + a) / 2; PX.push([e, 0], [m, i % 2 ? 46 : -46], [a, 0]); PY.push([e, 0], [m, 4], [a, 0]); }
@@ -78,7 +78,8 @@ const CUTS = [ // d0, d1, u0, u1
   [B.gent + 80, B.gent + 200, OFF - 27, OFF - 13.5], [B.gent + 380, B.gent + 620, OFF - 40, OFF - 11.5], [B.bruges3 + 270, B.bruges3 + 466, OFF - 27, OFF - 13.5], [B.bruges2 + 80, B.bruges2 + 250, OFF + 11.5, OFF + 34]
 ];
 const RAILU = -44, RAILD = [4560, 7400]; // la ferrovia del TGV: distanza dall'autostrada, inizio e fine
-const RAILB = [B.bruges2 - 100, END - 200], nearSt = d => max(...[ST1, STOPD, ST3].map(s => 1 - ss(74, 96, abs(d - s)))); // quella tra Bruges e Gent
+const HOTD = [LV1, LV3, ST1, ST3], LEGR = [[LV1, BXD, LV3], [ST1, STOPD, ST3]]; // hotel; gite in treno: partenza, meta, ritorno
+const RAILB = [[B.leuven - 60, Q.leuven2.e], [B.bruges2 - 100, END - 200]], nearSt = d => max(...LEGR.flat().map(s => 1 - ss(74, 96, abs(d - s)))), railK = d => max(...RAILB.map(([a, b]) => ss(a - 100, a, d) * (1 - ss(b, b + 100, d))));
 const inCut = (u, d) => CUTS.some(c => d >= c[0] - .01 && d <= c[1] + .01 && u >= c[2] - .01 && u <= c[3] + .01);
 const rollA = d => d < 10300 ? lerp(12, 34, ss(4900, 5300, d) * (1 - ss(7000, 9000, d))) : lerp(lerp(12, 62, ss(10300, 10700, d)), 2.6, ss(Q.dinant.e - 100, Q.dinant.e + 500, d));
 
@@ -107,7 +108,7 @@ function terrain(u, d) {
     const r = abs(u - uR(d)); h = y0 - .15 + (h - y0 + .15) * (u > uR(d) && cl > .01 ? lerp(ss(40, 150, r), 1, cl) : ss(40, 150, r)); h = lerp(y0 - 6, h, ss(32.2, 34, r)); }
   if (u > 0) { const k2 = seaK(d); if (k2) h = lerp(h, y0 - .15 - ss(286, 345, u) * 3.9 + ss(262, 274, u) * (1 - ss(280, 296, u)) * 1.1 * fbm(wx / 9, d / 9, BIG, 3, 33), k2) + duneY(u, d); }
   if (u < -10 && d > 4400 && d < 7520) { const q = abs(u - RAILU); h = lerp(h, y0 - .7, (1 - ss(8, 18, q)) * ss(RAILD[0] - 8, RAILD[0], d) * (1 - ss(RAILD[1], 7500, d))); h = max(h, h + (y0 + 12 - h) * (1 - ss(9, 23, q)) * ss(4420, 4490, d) * (1 - ss(RAILD[0] - 10, RAILD[0], d))); }
-  if (u < -10 && d > RAILB[0] - 120) { const q = abs(u - RAILU), n = nearSt(d), k = n && u < RAILU ? 60 : 8; h = lerp(h, y0 - .7, (1 - ss(k, k + 12, q)) * ss(RAILB[0] - 100, RAILB[0], d)); }
+  if (u < -10 && d > RAILB[0][0] - 120 && railK(d)) { const q = abs(u - RAILU), n = nearSt(d), k = n && u < RAILU ? 60 : 8; h = lerp(h, y0 - .7, (1 - ss(k, k + 12, q)) * railK(d)); }
   if (inCut(u, d)) h = y0 - 3.6;
   return h;
 }
@@ -153,8 +154,9 @@ const envGround = new THREE.Mesh(new THREE.CircleGeometry(99, 32).rotateX(-PI / 
 const pmrem = new THREE.PMREMGenerator(renderer); let envRT = null, envAt = -1e9;
 // luce del viaggio: mattina a Torino, mezzogiorno sulle Alpi, tramonto a Nancy
 const C = h => new THREE.Color(h);
+const N0 = 1e6; // da qui in poi le righe della notte in hotel: notte, alba, mattina
 const DAY = [   // d, altezza sole, azimut (0 = dietro l'auto, + = da destra), cielo alto, orizzonte, luce, copertura nuvole, foschia, forza, sera, notte
-  // si parte da Torino di notte, sole di mezzogiorno in Borgogna, pioggia a Leuven, tramonto sul mare, notte sui canali e arrivo a Gent all'alba
+  // si parte da Torino di notte, sole di mezzogiorno in Borgogna, pioggia a Leuven, tramonto sul mare, notte sui canali; a Leuven e Bruges si dorme e la mattina dopo si va in treno
   [0, 34, -52, 0x070f26, 0x1e2846, 0xa9bfe8, .36, .00070, .6, 1, 1],
   [START + 60, 34, -52, 0x070f26, 0x1e2846, 0xa9bfe8, .36, .00070, .6, 1, 1],
   [980, 34, -52, 0x101c42, 0x4a4664, 0x0a0a0c, .38, .00070, 0, .8, .7],
@@ -169,13 +171,21 @@ const DAY = [   // d, altezza sole, azimut (0 = dietro l'auto, + = da destra), c
   [9300, 50, 22, 0x2d6cbf, 0xc9dbe8, 0xffeed4, .48, .00066, 3.6, 0, 0],
   [10900, 47, -20, 0x2c69bd, 0xc4d8ea, 0xffecd0, .46, .00062, 3.5, 0, 0],
   [B.dinant + 300, 42, -38, 0x2f6cbc, 0xcbdbe8, 0xffe8c6, .46, .00060, 3.6, 0, 0],
-  [B.ieper + 200, 40, -34, 0x3270bb, 0xcfdde6, 0xffeac6, .54, .00066, 3.5, 0, 0],
-  [Q.leuven.a - 320, 38, -20, 0x2d6cbf, 0xc9dbe8, 0xffecca, .54, .00066, 3.5, 0, 0],
-  [Q.leuven.a + 120, 34, -20, 0x55677a, 0x95a1ab, 0xdfe6ec, .97, .00130, .8, .5, 0],         // pioggia a Leuven
-  [Q.leuven.c + 60, 24, -6, 0x55677a, 0x95a1ab, 0xdfe6ec, .97, .00130, .8, .5, 0],
-  [Q.leuven.e + 60, 19, -4, 0x4a76ac, 0xc3ccd2, 0xffdcae, .70, .00070, 3.0, 0, 0],            // smette di piovere: sole basso alle spalle e arcobaleno davanti
-  [Q.bruxelles.a, 19, 4, 0x316dba, 0xd6dcda, 0xffe0b0, .58, .00066, 3.4, 0, 0],
-  [B.bruxelles + 300, 20, 34, 0x35649f, 0xe9d2b0, 0xffce96, .46, .00066, 3.5, 0, 0],
+  [B.ieper + 200, 32, -34, 0x3270bb, 0xd6dcda, 0xffe4b8, .54, .00066, 3.5, 0, 0],
+  [Q.leuven.a - 320, 19, -20, 0x35649f, 0xe2d2ba, 0xffd49c, .58, .00066, 3.2, 0, 0],
+  [Q.leuven.a + 120, 14, -20, 0x42526a, 0x7f8a98, 0xc8d0dc, .97, .00130, .7, .7, 0],         // pioggia la sera a Leuven
+  [LV1 + 1, 8, -20, 0x26324a, 0x56607a, 0x9aa6bc, .97, .00130, .4, 1, .35],
+  [LV1 + 1.01, 11, -8, 0x3a6aa8, 0xe6d6c0, 0xffdcae, .55, .00060, 2.9, 0, 0],                // la mattina dopo: sole basso alle spalle e arcobaleno davanti al treno
+  [LV1 + 500, 17, -4, 0x3570b8, 0xd6dcda, 0xffe4bc, .50, .00062, 3.3, 0, 0],
+  [Q.bruxelles.a, 26, 12, 0x2d6cbf, 0xc9dbe8, 0xffeccc, .48, .00060, 3.5, 0, 0],
+  [BXD + 1, 44, 34, 0x2866bd, 0xc4d8ea, 0xfff2dc, .46, .00060, 3.7, 0, 0],                   // la giornata a Bruxelles
+  [BXD + 1.01, 4, -70, 0x2c4884, 0xf0a070, 0xff9458, .50, .00075, 1.6, .7, .1],              // la sera si torna
+  [Q.bruxelles.c, .8, -78, 0x1c2c60, 0x9c6a7c, 0x0a0a0c, .50, .00070, 0, .95, .4],
+  [Q.bruxelles.c + 1, 34, -52, 0x1c2c60, 0x9c6a7c, 0x0a0a0c, .50, .00070, 0, .95, .4],
+  [Q.leuven2.a, 34, -52, 0x0b1636, 0x2e3458, 0xa9bfe8, .42, .00080, .5, 1, .9],
+  [LV3 + 1, 34, -52, 0x0b1636, 0x2e3458, 0xa9bfe8, .42, .00080, .5, 1, .9],
+  [LV3 + 1.01, 14, -40, 0x3570b8, 0xd8dcd8, 0xffe2b4, .46, .00062, 3.2, 0, 0],               // mattina, si riprende la cabrio
+  [Q.leuven2.e, 34, -14, 0x2d6cbf, 0xc9dbe8, 0xffeccc, .46, .00062, 3.6, 0, 0],
   [Q.bruges.a - 520, 18, 20, 0x35609c, 0xf0c49a, 0xffb876, .48, .00070, 3.1, 0, 0],
   [Q.bruges.a - 100, 14, -20, 0x31568f, 0xf0b88c, 0xffac68, .50, .00074, 2.6, 0, 0],
   [B.bruges - 40, 10, -62, 0x2c4884, 0xf0a878, 0xff9c5c, .52, .00080, 1.7, .85, 0],         // sera a Bruges
@@ -188,20 +198,33 @@ const DAY = [   // d, altezza sole, azimut (0 = dietro l'auto, + = da destra), c
   [Q.breskens.e + 60, .5, 104, 0x18285a, 0x8c6480, 0x0a0a0c, .50, .00070, 0, .9, .4],
   [Q.breskens.e + 61, 34, -52, 0x18285a, 0x8c6480, 0x0a0a0c, .50, .00070, 0, .9, .4],
   [B.bruges2 - 60, 34, -52, 0x0b1636, 0x2e3458, 0xa9bfe8, .42, .00080, .5, 1, .9],           // notte sui canali di Bruges
-  [Q.bruges2.c + 20, 34, -52, 0x0b1636, 0x2e3458, 0xa9bfe8, .42, .00080, .5, 1, .9],
-  [Q.bruges2.e + 60, 34, -52, 0x15224c, 0x5a4e6e, 0x0a0a0c, .42, .00080, 0, 1, .6],
-  [Q.bruges2.e + 61, .5, 40, 0x15224c, 0x5a4e6e, 0x0a0a0c, .42, .00080, 0, 1, .6],
-  [B.gent - 60, 4, 40, 0x2e4680, 0xf0a48c, 0xff9468, .44, .00080, 1.5, .75, .25],             // alba a Gent
-  [STOPD, 7, 40, 0x3a5a94, 0xf6b892, 0xffa870, .44, .00080, 2.2, .6, .1],
-  [Q.gent.c, 9, 38, 0x3c66a4, 0xeec4a4, 0xffbc88, .44, .00074, 2.7, .35, 0],
-  [B.bruges3 - 60, 22, 34, 0x2f6cbc, 0xd2dce4, 0xffe2ba, .46, .00062, 3.4, 0, 0],            // mattina sui mulini di Bruges
+  [ST1 + 1, 34, -52, 0x0b1636, 0x2e3458, 0xa9bfe8, .42, .00080, .5, 1, .9],
+  [ST1 + 1.01, 9, 40, 0x3a66a4, 0xf2c4a0, 0xffb47c, .44, .00070, 2.6, .2, 0],                // la mattina dopo, in treno verso Gent
+  [Q.gent.a, 17, 36, 0x316dba, 0xdcd8d0, 0xffdcae, .46, .00062, 3.3, 0, 0],
+  [B.gent + 200, 28, 30, 0x2d6cbf, 0xc9dbe8, 0xffeccc, .46, .00060, 3.6, 0, 0],
+  [B.gent + 310, 46, -40, 0x2866bd, 0xc4d8ea, 0xfff2dc, .46, .00060, 3.7, 0, 0],
+  [STOPD + 1, 46, -40, 0x2866bd, 0xc4d8ea, 0xfff2dc, .46, .00060, 3.7, 0, 0],
+  [STOPD + 1.01, 6, -60, 0x2c4682, 0xf4a26e, 0xff8c4c, .48, .00070, 2.0, .55, 0],            // tramonto sul canale di Gent
+  [Q.gent.c, 2.5, -78, 0x263c78, 0xf09260, 0xff7a40, .50, .00070, 1.5, .8, .1],
+  [Q.gent.e, .5, -84, 0x18285a, 0x8c6480, 0x0a0a0c, .50, .00070, 0, .95, .45],
+  [Q.gent.e + 1, 34, -52, 0x18285a, 0x8c6480, 0x0a0a0c, .50, .00070, 0, .95, .45],
+  [B.bruges3 - 150, 34, -52, 0x0b1636, 0x2e3458, 0xa9bfe8, .42, .00080, .5, 1, .9],
+  [ST3 + 1, 34, -52, 0x0b1636, 0x2e3458, 0xa9bfe8, .42, .00080, .5, 1, .9],
+  [ST3 + 1.01, 14, -40, 0x3570b8, 0xd8dcd8, 0xffe2b4, .46, .00062, 3.2, 0, 0],               // mattina sui mulini di Bruges
   [HY0, 34, 20, 0x2d6cbf, 0xc9dbe8, 0xffeccc, .46, .00062, 3.6, 0, 0],
-  [END, 34, 20, 0x2d6cbf, 0xc9dbe8, 0xffeccc, .46, .00062, 3.6, 0, 0]
+  [END, 34, 20, 0x2d6cbf, 0xc9dbe8, 0xffeccc, .46, .00062, 3.6, 0, 0],
+  [N0, 34, -52, 0x0b1636, 0x2e3458, 0xa9bfe8, .42, .00080, .5, 1, .9],
+  [N0 + 100, 34, -52, 0x0b1636, 0x2e3458, 0xa9bfe8, .42, .00080, .5, 1, .9],
+  [N0 + 300, 34, -52, 0x15224c, 0x6a5670, 0x0a0a0c, .42, .00080, 0, .9, .55],
+  [N0 + 301, .5, -46, 0x15224c, 0x6a5670, 0x0a0a0c, .42, .00080, 0, .9, .55],
+  [N0 + 520, 5, -44, 0x2e4680, 0xf0a48c, 0xff9468, .44, .00080, 1.6, .5, .1],
+  [N0 + 800, 14, -40, 0x3570b8, 0xd8dcd8, 0xffe2b4, .46, .00062, 3.2, 0, 0]
 ];
+const NRAIN = { v: 0 }; // la pioggia nella notte in hotel
 const c1 = new THREE.Color(), c2 = new THREE.Color();
 const mixC = (out, a, b, t) => out.copy(c1.set(a)).lerp(c2.set(b), t);
 const sunDir = new THREE.Vector3(), SUNF = [0, 0, 0]; // SUNF = sole del finale: quanto vale, altezza, azimut
-const bowK = d => ss(Q.leuven.c + 160, Q.leuven.e - 60, d) * (1 - ss(Q.bruxelles.a - 60, Q.bruxelles.a + 260, d));
+const bowK = d => ss(LV1 + 4, LV1 + 60, d) * (1 - ss(LV1 + 620, LV1 + 900, d)); // l'arcobaleno della mattina dopo, dal treno
 function wetAndLit() { // lampioni e vetri accesi di sera, asfalto e pavé lucidi quando piove
   MAT.warm.emissiveIntensity = 1.6 + EVE.value * 7; MAT.water.specularIntensity = 1 - EVE.value * .5; MAT.glass.emissiveIntensity = EVE.value * .42; const wet = RAIN.value;
   for (const k of ['road', 'roadExit', 'ramp', 'pave', 'slab']) { MAT[k].roughness = 1 - wet * .74; MAT[k].color.setScalar(1 - wet * .56); MAT[k].normalScale.setScalar(1 - wet * .55); }
@@ -214,7 +237,7 @@ function setDay(d, force) {
   sun.color.copy(skyU.glow.value); sun.userData.base = lerp(A[8], B[8], t);
   EVE.value = lerp(A[9], B[9], t); NIGHT.value = lerp(A[10], B[10], t);
   scene.environmentIntensity = 1.75;
-  RAIN.value = ss(Q.leuven.a - 120, Q.leuven.a + 120, d) * (1 - ss(Q.leuven.c + 60, Q.leuven.e + 60, d));
+  RAIN.value = d >= N0 ? NRAIN.v : d < LV1 + 1 ? ss(Q.leuven.a - 120, Q.leuven.a + 120, d) : 0;
   skyU.cl.value.setRGB(1.12, 1.12, 1.12).lerp(c1.setRGB(.50, .36, .40), EVE.value).lerp(c1.setRGB(.055, .07, .12), NIGHT.value).lerp(c1.setRGB(.56, .60, .65), RAIN.value); scene.environmentIntensity *= 1 - RAIN.value * .3; if (MAT.shopNl) wetAndLit();
   scene.fog.color.copy(skyU.hor.value).lerp(skyU.top.value, .12); scene.fog.density = lerp(A[7], B[7], t);
   const sk = showK(d); if (sk) { // la Grand-Place: cala il buio e si accendono i fari colorati

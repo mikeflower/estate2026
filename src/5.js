@@ -5,7 +5,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const envMats = [];                                              // materiali dell'auto: riflessi regolabili a parte in galleria
 
 function vMax(d) { // velocità consigliata in ogni punto (m/s)
-  if (d > ST1 && d < ST3) return 40; let v = 36; const q = detAt(d); // tra le due stazioni va il treno
+  if (LEGR.some(([a, , b]) => d > a && d < b)) return 40; let v = 36; const q = detAt(d); // tra le due stazioni va il treno
   if (q) { if (d < q.b) v = lerp(36, 13, ss(q.a + 60, q.b - 60, d)); else if (d < q.c) v = 12.5; else v = lerp(12.5, 36, ss(q.c + 40, q.e - 20, d)); }
   if (d > TUN[0] - 40 && d < TUN[1]) v = min(v, 25);
   for (const s of SIGHTS) if (!s.road) { const k = 1 - ss(s.gate ? 12 : 20, s.gate ? 34 : 48, abs(d - s.d + (s.gate ? 0 : 6))); v = lerp(v, s.gate ? 7.5 : 5, k); }
@@ -13,7 +13,7 @@ function vMax(d) { // velocità consigliata in ogni punto (m/s)
 }
 // ===================== inquadrature =====================
 const VIEWS = ['regia', 'dietro', 'davanti', 'fianco', 'drone', 'libera'];
-const VOLO = [['digione', -230, 48], ['nancy', -230, 66], ['dinant', -370, -140], ['ieper', -230, 30], ['leuven', -50, 92], ['bruxelles', -200, 90], ['bruges', -230, 90], ['sluis', -230, 60], ['cadzand', -230, 60], ['breskens', -230, 60], ['bruges2', -230, 70]]; // arrivo dall'alto: tappa, inizio e fine rispetto alla città
+const VOLO = [['digione', -230, 48], ['nancy', -230, 66], ['dinant', -370, -140], ['ieper', -230, 30], ['leuven', -50, 92], ['bruges', -230, 90], ['sluis', -230, 60], ['cadzand', -230, 60], ['breskens', -230, 60], ['bruges2', -230, 70]]; // arrivo dall'alto: tappa, inizio e fine rispetto alla città
 const PLAN = [ // [metro, inquadratura] della regia automatica
   [-1e9, 'hero'], [START + 45, 'chase'], [700, 'drone'], [1010, 'chase'], [1210, 'side'], [1400, 'chase'], [1590, 'hero'], [1665, 'bard'], [1885, 'chase'], [2150, 'via'], [2420, 'chase'], [2660, 'front'], [2800, 'chase'],
   [3190, 'side'], [3290, 'low'], [3400, 'front'], [3480, 'chase'], [3535, 'blanc'], [4000, 'hero'], [4030, 'via'], [4290, 'chase'], [4560, 'side'], [4720, 'chase'], [4990, 'vines'], [5335, 'vinesR'], [5490, 'chase'], [5900, 'drone'], [6360, 'chase'], [6500, 'low'], [6562, 'front'], [6610, 'chase'], [6745, 'front'], [6775, 'chase'], [6985, 'low'], [7060, 'chase'], [7160, 'front'], [7215, 'chase'], [7290, 'drone'], [7600, 'chase'],
@@ -22,8 +22,7 @@ const PLAN = [ // [metro, inquadratura] della regia automatica
 for (const q of DET.slice(3)) { PLAN.push([q.a - 100, 'drone'], [q.b - 90, 'chase']); if (q.c < END) { const nx = DET[DET.indexOf(q) + 1]?.a ?? HY0, L = nx - q.e; PLAN.push([q.c + 40, 'drone'], [q.e - 110, 'chase'], [q.e + L * .16, DET.indexOf(q) % 2 ? 'front' : 'hero'], [q.e + L * .34, 'chase'], [q.e + L * .52, 'side'], [q.e + L * .72, 'chase']); } }
 for (const s of SIGHTS) if (s.gate && s.d > 9900) PLAN.push([s.d - 48, 'low'], [s.d + 22, 'front'], [s.d + 58, 'chase']);
 PLAN.push([B.dinant - 180, 'chase'], [B.breskens + 60, 'sea'], [B.breskens + 200, 'chase'], [B.breskens + 300, 'sea'], [B.breskens + 380, 'chase'], [STOPD - 90, 'chase'], [STOPD - 34, 'fin'], [STOPD + 10, 'chase'], [BATT.a, 'battello'], [BATT.b, 'chase'], [DJD - 14, 'dij'], [DJD + 9, 'chase'], [NAD - 12, 'nan'], [NAD + 8, 'orbit'], [BSD - 14, 'self'], [BSD + 9, 'chase'], [FRD - 13, 'sosta'], [FRD + 8, 'chase'], [CZD - 15, 'mare'], [CZD + 9, 'chase']); for (const [k, a, z] of VOLO) { const d0 = B[k] + a, d1 = B[k] + z; for (let i = PLAN.length - 1; i >= 0; i--) if (PLAN[i][0] >= d0 && PLAN[i][0] < d1) PLAN.splice(i, 1); PLAN.push([d0, 'volo:' + k], [d1, 'chase']); }
-for (let i = PLAN.length - 1; i >= 0; i--) if (PLAN[i][0] >= Q.leuven.e - 170 && PLAN[i][0] < Q.bruxelles.a - 100) PLAN.splice(i, 1);
-PLAN.push([Q.leuven.e - 170, 'arco'], [Q.bruxelles.a - 100, 'drone'], [B.leuven + 196, 'front'], [B.leuven + 286, 'chase']); PLAN.sort((a, b) => a[0] - b[0]);
+PLAN.push([B.leuven + 196, 'front'], [B.leuven + 286, 'chase']); PLAN.sort((a, b) => a[0] - b[0]);
 function shotName(d) {
   if (S.pre >= 0) return S.pre < PT.cut ? 'val1' : 'val2'; if (S.film >= 0) return 'film'; if (S.so >= 0) return SOS[S.sk].shot(S.so); if (S.hy >= 0) return 'hy'; if (S.fin >= 0 && !(S.fin > FT.end && S.view === 5)) return S.fin < FT.un ? 'casa1' : S.fin < FT.pose ? 'casa2' : S.fin < FT.wide ? 'casa3' : 'casa4'; if (!S.on) return 'intro'; if (railOn()) return railShot(d); const v = VIEWS[S.view]; if (v === 'regia' && roofMv > 0 && RAIN.value > .3) return 'capote';
   if (v === 'dietro') return 'chase'; if (v === 'davanti') return 'front'; if (v === 'fianco') return 'side'; if (v === 'drone') return d > TUN[0] - 20 && d < TUN[1] + 12 ? 'chase' : 'drone'; if (v === 'libera') return 'free';
@@ -112,7 +111,7 @@ function tunnelLights() {
   const g = new THREE.BoxGeometry(44, 20, TUN[1] - TUN[0] - 2); roofCaster = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide })); roofCaster.position.set(0, roadY(3200) + 9, -(TUN[0] + TUN[1]) / 2); roofCaster.castShadow = true; scene.add(roofCaster);
 }
 function light(dt) {
-  if (sosK() === 'gent' && S.so >= GT.dawn && S.so < GT.end) { SUNF[0] = 1; SUNF[1] = lerp(5.2, 9.5, ss(0, 9, S.so - GT.dawn)); SUNF[2] = -10; } else SUNF[0] = 0; setDay(S.d); fireworks(dt); const cd = -camera.position.z, inside = ss(TUN[0], TUN[0] + 26, S.d) * (1 - ss(TUN[1] - 16, TUN[1] + 4, S.d)); S.inT = inside;
+  if (sosK() === 'gent' && S.so >= GT.dawn && S.so < GT.end) { SUNF[0] = 1; SUNF[1] = lerp(8.5, 4.6, ss(0, 6, S.so - GT.dawn)); SUNF[2] = -10; } else SUNF[0] = 0; setDay(S.day ?? S.d); fireworks(dt); const cd = -camera.position.z, inside = ss(TUN[0], TUN[0] + 26, S.d) * (1 - ss(TUN[1] - 16, TUN[1] + 4, S.d)); S.inT = inside;
   sun.intensity = sun.userData.base; const p = car.position, R = sun.userData.R; // l'ombra segue l'auto a passi, così non sfarfalla
   const st = R * 2 / sun.shadow.mapSize.x * 8, f = railOn() ? 4 : shot === 'orbit' || shot === 'fin' || S.fin >= 0 || S.so >= 0 || shot.startsWith('sight') ? 10 : 34, sp = way(S.d + f); sun.target.position.set(Math.round(sp.x / st) * st, Math.round(sp.y / st) * st, Math.round(sp.z / st) * st); sun.position.copy(sun.target.position).addScaledVector(sunDir, 330); sun.target.updateMatrixWorld();
   if (flD < TUN[1] - 10 && S.d >= TUN[1] - 10 && S.d - flD < 80) { flT = 0; renderer.toneMappingExposure = 1.9; } flD = S.d; // uscita dalla galleria: la luce abbaglia per un attimo
@@ -122,7 +121,7 @@ function light(dt) {
   if (EVE.value > .01 && !inside) { const N = LAMPS.map(q => [abs(q[0] - S.d - 3), q]).sort((a, b) => a[0] - b[0]); tubeL.forEach((l, k) => { const [w, q] = N[k]; l.position.set(roadX(q[0]) + q[1], 4.5, -q[0]); l.intensity = EVE.value * 85 * (1 - ss(9, 21, w)); }); }
   showLamps(); rainUpdate();
   headSpot.intensity = S.fin >= FT.un ? 0 : max(inside, EVE.value * .55 + NIGHT.value * .35, RAIN.value * .25) * 160; bodyMat.userData.brake.value = lerp(bodyMat.userData.brake.value, S.brake, .15);
-  if (sosK() === 'gent') headSpot.intensity = 0; railLight(); const inCam = cd > TUN[0] + 2 && cd < TUN[1] - 2; const e = inCam ? 1.35 : .86; renderer.toneMappingExposure = lerp(renderer.toneMappingExposure, e, 1 - exp(-dt * (inCam ? 1.6 : 1.1)));
+  if (['gent', 'bru'].includes(sosK())) headSpot.intensity = 0; railLight(); const inCam = cd > TUN[0] + 2 && cd < TUN[1] - 2; const e = inCam ? 1.35 : .86; renderer.toneMappingExposure = lerp(renderer.toneMappingExposure, e, 1 - exp(-dt * (inCam ? 1.6 : 1.1)));
   for (const m of envMats) {  if (m.envMap !== envRT.texture) { m.envMap = envRT.texture; } m.envMapIntensity = lerp(1.15, .07, inside); }
   sky.position.copy(camera.position); skyU.t.value = S.t;
 }
@@ -191,25 +190,25 @@ function sound() {
   A.mg.gain.setTargetAtTime(live || S.end && S.snd ? .5 : 0, t, .4); if (A.next < t - .3) A.next = t + .1;
   while (A.next < t + .35) { // si cambia tema solo a fine battuta, con un respiro in mezzo
     const z = S.hy >= 0 || S.home ? 'it' : zone(S.d); if (z !== tune && (!tune || A.step % TUNES[tune].n === 0)) { A.next += tune ? .7 : 0; tune = z; A.step = 0; }
-    if (live || S.end) A.next += beat(tune, A.step, A.next, S.d > Q.bruges2.a && S.d < STOPD); else A.next += .2; if (live || S.end) A.step++;
+    if (live || S.end) A.next += beat(tune, A.step, A.next, S.d > Q.bruges2.a && S.d < ST1 + 1); else A.next += .2; if (live || S.end) A.step++;
   }
 }
 
 // ===================== pannelli =====================
 const PLACES = [[-1e9, 'Torino', 'Partenza', 'town it'], [710, 'A5', 'Torino–Aosta', 'it'], [2300, 'Verso il Monte Bianco', 'Valle d’Aosta', 'it'], [TUN[0], 'Tunnel del Monte Bianco', '11,6 km sotto le Alpi', 'it'], [3280, 'Tunnel del Monte Bianco', 'Benvenuti in Francia', ''], [TUN[1], 'Francia', 'Valle di Chamonix', ''], [4750, 'Borgogna', 'verso Digione', ''], [6000, 'Uscita Digione', 'si lascia l’autostrada', ''], [6450, 'Digione', 'Dijon', 'town'], [7250, 'A31', 'rientro in autostrada', ''], [7760, 'Lorena', 'verso Nancy', ''], [8900, 'Uscita Nancy', 'si lascia l’autostrada', ''], [9350, 'Nancy', 'Lorena', 'town'], [9880, 'A31', 'verso il Lussemburgo', ''], [LUX[0], 'Lussemburgo', 'solo di passaggio', ''], [LUX[1], 'Belgio', 'Ardenne, verso Dinant', '']];
-{ const N = { dinant: ['Dinant', 'Vallonia', 'verso Ieper'], ieper: ['Ieper', 'Ypres, Fiandre', 'verso Leuven'], leuven: ['Leuven', 'Lovanio', 'verso Bruxelles'], bruxelles: ['Bruxelles', 'Brussel', 'verso Bruges'], bruges: ['Bruges', 'Brugge', 'verso Sluis, Olanda'], sluis: ['Sluis', 'Olanda', 'verso Cadzand'], cadzand: ['Cadzand', 'Olanda, la spiaggia', 'verso Breskens'], breskens: ['Breskens', 'Olanda, sul mare', 'di nuovo verso Bruges'], bruges2: ['Bruges', 'Brugge, i canali'], gent: ['Gent', 'Gand, l’alba'], bruges3: ['Bruges', 'Brugge, i mulini', 'si torna a casa'] };
-  for (const k in N) { const q = Q[k], n = N[k], nl = k === 'sluis' || k === 'breskens' || k === 'cadzand'; if (k !== 'gent' && k !== 'bruges3') PLACES.push([q.a, 'Uscita ' + n[0], 'si lascia l’autostrada', '']); PLACES.push([q.b, n[0], n[1], nl ? 'town nl' : 'town be']); if (n[2]) PLACES.push([q.c, 'In viaggio', n[2], '']); }
-  PLACES.push([ST1 + 90, 'In treno', 'da Bruges a Gent', ''], [STOPD + 90, 'In treno', 'da Gent a Bruges', '']); PLACES.sort((a, b) => a[0] - b[0]);
+{ const N = { dinant: ['Dinant', 'Vallonia', 'verso Ieper'], ieper: ['Ieper', 'Ypres, Fiandre', 'verso Leuven'], leuven: ['Leuven', 'Lovanio'], bruxelles: ['Bruxelles', 'Brussel'], leuven2: ['Leuven', 'Lovanio', 'verso Bruges'], bruges: ['Bruges', 'Brugge', 'verso Sluis, Olanda'], sluis: ['Sluis', 'Olanda', 'verso Cadzand'], cadzand: ['Cadzand', 'Olanda, la spiaggia', 'verso Breskens'], breskens: ['Breskens', 'Olanda, sul mare', 'di nuovo verso Bruges'], bruges2: ['Bruges', 'Brugge, i canali'], gent: ['Gent', 'Gand'], bruges3: ['Bruges', 'Brugge, i mulini', 'si torna a casa'] };
+  for (const k in N) { const q = Q[k], n = N[k], nl = k === 'sluis' || k === 'breskens' || k === 'cadzand'; if (!['bruxelles', 'leuven2', 'gent', 'bruges3'].includes(k)) PLACES.push([q.a, 'Uscita ' + n[0], 'si lascia l’autostrada', '']); PLACES.push([q.b, n[0], n[1], nl ? 'town nl' : 'town be']); if (n[2]) PLACES.push([q.c, 'In viaggio', n[2], '']); }
+  PLACES.push([LV1 + 90, 'In treno', 'da Leuven a Bruxelles', ''], [BXD + 90, 'In treno', 'da Bruxelles a Leuven', ''], [ST1 + 90, 'In treno', 'da Bruges a Gent', ''], [STOPD + 90, 'In treno', 'da Gent a Bruges', '']); PLACES.sort((a, b) => a[0] - b[0]);
   PLACES.push([HY0, 'Rientro lampo', 'direzione Torino', '']); HOPS.forEach((h, i) => PLACES.push([HY0 + (HE - HY0 - 1) * (HT0 + i * HTD) / HT, h[0], h[1], i > 3 ? 'it' : ''])); PLACES.push([HE, 'Torino', 'Bentornati a casa', 'town it']); }
 // linea del viaggio: tappe a distanza regolare, con più spazio dove si attraversano le Alpi e il Lussemburgo
-const STOPS = [['Torino', START, START, 'torino'], ['Digione', 6800, 5820, 'digione'], ['Nancy', 9600, 8700, 'nancy'], ...[['Dinant', 'dinant'], ['Ieper', 'ieper'], ['Leuven', 'leuven'], ['Bruxelles', 'bruxelles'], ['Bruges', 'bruges'], ['Sluis', 'sluis'], ['Cadzand', 'cadzand'], ['Breskens', 'breskens'], ['Bruges', 'bruges2']].map(([n, k]) => [n, (Q[k].b + Q[k].c) / 2, Q[k].a - 200, k]), ['Gent', STOPD, Q.gent.a - 200, 'gent'], ['Bruges', (B.bruges3 + Q.bruges3.c) / 2, Q.bruges3.a - 200, 'bruges3'], ['Torino', HE, HE, 'torino2']];
+const STOPS = [['Torino', START, START, 'torino'], ['Digione', 6800, 5820, 'digione'], ['Nancy', 9600, 8700, 'nancy'], ...[['Dinant', 'dinant'], ['Ieper', 'ieper'], ['Leuven', 'leuven'], ['Bruxelles', 'bruxelles'], ['Leuven', 'leuven2'], ['Bruges', 'bruges'], ['Sluis', 'sluis'], ['Cadzand', 'cadzand'], ['Breskens', 'breskens'], ['Bruges', 'bruges2']].map(([n, k]) => [n, (Q[k].b + Q[k].c) / 2, Q[k].a - 200, k]), ['Gent', STOPD, Q.gent.a - 200, 'gent'], ['Bruges', (B.bruges3 + Q.bruges3.c) / 2, Q.bruges3.a - 200, 'bruges3'], ['Torino', HE, HE, 'torino2']];
 const LW = STOPS.map((_, i) => i === 1 ? 2.1 : i === 3 || i === STOPS.length - 1 ? 2 : i ? 1 : 0), LT = LW.reduce((a, b) => a + b, 0); let lacc = 0; const LP = STOPS.map((s, i) => [s[1], (lacc += LW[i]) / LT * 100]);
 const lineF = d => { if (d <= LP[0][0]) return 0; for (let i = 1; i < LP.length; i++) if (d <= LP[i][0]) return lerp(LP[i - 1][1], LP[i][1], (d - LP[i - 1][0]) / (LP[i][0] - LP[i - 1][0])); return 100; };
 let lineX = -1;
 let plI = -1, cdI = -2;
 // schede e cartelli restano a schermo un tempo minimo reale, qualunque sia la velocità del viaggio
 let cdT = 0, sgQ = [], sgI = -1, sgT = 0, sgD = -1e9;
-function cards() { if (finOn() || S.hy >= 0) return; if (railOn() || S.so > 2 && !(sosK() === 'gent' && S.so < GT.dawn)) { $('card').classList.remove('on'); return; } // scesi dall'auto: niente scritte sopra di loro
+function cards() { if (finOn() || S.hy >= 0) return; if (railOn() || S.so > 2 && !(sosK() === 'gent' && S.so < GT.dawn || sosK() === 'bru')) { $('card').classList.remove('on'); return; } // scesi dall'auto: niente scritte sopra di loro
   const now = performance.now() / 1000, ah = S.pause ? 0 : S.v * (S.eff - 1) * .7; let c = -1; if (S.on) SIGHTS.forEach((s, k) => { if (S.d > s.d - s.r - ah && S.d < cardEnd(s)) c = k; });
   if (c === cdI) return; const far = cdI >= 0 && abs(S.d - SIGHTS[cdI].d) > 700; if (cdI >= 0 && !far && now - cdT < (c < 0 ? 4.5 : 2.8)) return;
   cdI = c; cdT = now; const e = $('card'); if (c >= 0) { e.children[0].textContent = SIGHTS[c].t; e.children[1].textContent = SIGHTS[c].x; e.classList.add('on'); } else e.classList.remove('on');
@@ -217,7 +216,7 @@ function cards() { if (finOn() || S.hy >= 0) return; if (railOn() || S.so > 2 &&
 function bigSigns() { if (finOn() || S.hy >= 0) return; // il cartello che sta arrivando compare in grande in alto e ci resta il tempo di leggerlo
   if (!S.on || S.pause) return; const now = performance.now() / 1000, look = d => max(60, S.v * S.eff * 1.6), e = $('road');
   const f = S.d + look(S.d); if (abs(f - sgD) > 600) { sgQ = []; sgI = -1; sgD = f - 1; e.classList.remove('on'); }
-  CART.forEach((c, k) => { if (c.d > sgD && c.d <= f && !(c.d > ST1 - 60 && c.d < ST3)) sgQ.push(k); }); sgD = max(sgD, f);
+  CART.forEach((c, k) => { if (c.d > sgD && c.d <= f && !LEGR.some(([a, , b]) => c.d > a - 60 && c.d < b)) sgQ.push(k); }); sgD = max(sgD, f);
   while (sgQ.length > 1 && CART[sgQ[0]].d < S.d - S.v * S.eff * 2) sgQ.shift(); const age = now - sgT;
   if (sgQ.length && (sgI < 0 || age > 2.3)) {
     sgI = sgQ.shift(); sgT = now; const c = CART[sgI]; if (!c.cv) c.cv = c.p.map(a => signCv(...a)); e.replaceChildren(...c.cv); e.className = c.p.length > 1 ? 'two' : ''; void e.offsetWidth; e.classList.add('on');
@@ -226,7 +225,7 @@ function bigSigns() { if (finOn() || S.hy >= 0) return; // il cartello che sta a
 }
 function hud() {
   const D = vd(); mapTick(D);
-  let i = 0; PLACES.forEach((p, k) => { if (D >= p[0]) i = k; }); if (i !== plI) { plI = i; const [, a, b, c] = PLACES[i], s = $('sign'); s.className = c; s.textContent = a; const m = document.createElement('small'); m.textContent = b; s.append(m); }
+  let i = 0; PLACES.forEach((p, k) => { if (D >= p[0]) i = k; }); const pl = S.cap || PLACES[i]; if (pl !== plI) { plI = pl; const [, a, b, c] = pl, s = $('sign'); s.className = c; s.textContent = a; const m = document.createElement('small'); m.textContent = b; s.append(m); }
   $('speed').firstChild.nodeValue = Math.round(S.v * 3.6) + ' '; const f = lineF(D); if (abs(f - lineX) > .4) { lineX = f; const w = $('lw'); if (w.scrollWidth > w.clientWidth + 4) w.scrollLeft = f / 100 * $('line').clientWidth + 34 - w.clientWidth / 2; } $('done').style.width = f + '%'; $('dot').style.left = f + '%';
   cards(); bigSigns();
 }
@@ -235,7 +234,7 @@ function jump(d, name) { // si cambia zona a schermo scuro, mentre il paesaggio 
   setTimeout(async () => { const H = d === HE; await ensure(H ? START : d, say); if (H) d = START - 34; S.d = d; S.v = vMax(d) * .9; S.lane = S.laneV = 0; S.end = false; S.pause = false; roofSnap = true; finStop(); sosStop(); if (H) { if (S.film >= 0) endFilm(); homeStart(); } else if (d === START) startFilm(); else if (S.film >= 0) endFilm(); labels(); for (const t of traffic) { t.on = false; t.g.visible = false; } shot = ''; envAt = -1e9; S.hold = false; setTimeout(() => { F.style.opacity = 0; }, 120); }, 380);
 }
 function labels() { $('pause').textContent = S.end ? 'Rivedi il viaggio' : S.pause ? 'Riprendi' : 'Pausa'; $('rate').textContent = 'Velocità ' + S.rate + '×'; $('cam').textContent = 'Vista: ' + VIEWS[S.view]; $('snd').textContent = 'Audio: ' + (S.snd ? 'sì' : 'no'); $('qual').textContent = 'Grafica: ' + (S.low ? 'leggera' : 'alta'); }
-{ const L = $('line'); STOPS.forEach(([n, d, to, k], i) => { const b = document.createElement('button'); b.id = 'stop-' + k; b.textContent = n; b.style.left = LP[i][1] + '%'; b.setAttribute('aria-label', 'Vai a ' + n + ({ bruges2: ', secondo passaggio', bruges3: ', terzo passaggio', torino2: ', ritorno a casa' }[k] || '')); b.onclick = () => jump(to, n); L.append(b); const u = document.createElement('u'); u.style.left = LP[i][1] + '%'; L.append(u); });
+{ const L = $('line'); STOPS.forEach(([n, d, to, k], i) => { const b = document.createElement('button'); b.id = 'stop-' + k; b.textContent = n; b.style.left = LP[i][1] + '%'; b.setAttribute('aria-label', 'Vai a ' + n + ({ leuven2: ', ritorno', bruges2: ', secondo passaggio', bruges3: ', terzo passaggio', torino2: ', ritorno a casa' }[k] || '')); b.onclick = () => jump(to, n); L.append(b); const u = document.createElement('u'); u.style.left = LP[i][1] + '%'; L.append(u); });
   for (const [n, a, b] of [['M. Bianco', ...TUN], ['Lux', ...LUX]]) { const s = document.createElement('span'); s.style.left = lineF(a) + '%'; s.style.width = lineF(b) - lineF(a) + '%'; const e = document.createElement('em'); e.textContent = n; e.style.left = lineF((a + b) / 2) + '%'; L.append(s, e); } L.append($('dot')); }
 let colI = 0, wasP = false;
 // un solo bottone con tre puntini: apre l'elenco delle opzioni, che si richiude appena se ne sceglie una
@@ -288,9 +287,10 @@ function step(dt, rt = dt) { // dt = tempo del viaggio, rt = tempo vero (vento, 
 // ===================== partenza da film =====================
 function startFilm() { S.film = 0; S.pre = 0; S.v = 0; filmA = 2.55 + sin(S.t * .12) * .42; setRoof(0); CM.led.emissiveIntensity = .25; A.crank = 0; panels(false); }
 function endFilm() { preStop(); S.film = -1; setRoof(1); CM.led.emissiveIntensity = 1.9; panels(true); labels(); }
+const roofTo = () => RAIN.value > .3 || S.d > Q.leuven.a && S.d < LV3 + 9 ? 0 : 1; // resta chiusa finché l'auto è parcheggiata a Leuven
 function roofTick(dt) { // quando comincia a piovere la capote si chiude, quando smette si riapre
-  if (roofSnap) { roofSnap = false; setDay(S.d); roofMv = 0; return setRoof(RAIN.value > .3 ? 0 : 1); }
-  const to = RAIN.value > .3 ? 0 : 1; if (roofK !== to) { roofMv = .6; setRoof(clamp(roofK + (to ? dt : -dt) / 2.8, 0, 1)); } else roofMv = max(0, roofMv - dt);
+  if (roofSnap) { roofSnap = false; setDay(S.d); roofMv = 0; return setRoof(roofTo()); }
+  const to = roofTo(); if (roofK !== to) { roofMv = .6; setRoof(clamp(roofK + (to ? dt : -dt) / 2.8, 0, 1)); } else roofMv = max(0, roofMv - dt);
 }
 function panels(on) { $('bar').hidden = $('top').hidden = $('mini').hidden = !on; $('skip').hidden = on; }
 function film(dt) {
@@ -332,5 +332,5 @@ const noSun = m => { // materiali dentro la galleria: niente sole né cielo, sol
 goBtn.onclick = () => { window.__partito = true; initAudio(); S.on = true; $('start').style.opacity = 0; setTimeout(() => { $('start').hidden = true; }, 700); startFilm(); labels(); };
 $('skip').onclick = () => { if (S.film >= 0) { shot = ''; endFilm(); } else if (S.fin >= 0 && S.fin < FT.end) { S.fin = max(S.fin < FT.pose ? FT.pose - .01 : FT.end, S.fin); shot = ''; } };
 $('again').onclick = () => jump(START, 'Torino');
-if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') window.__v = { ST1, ST3, railOn, TR, GT, HOPS, KEEP, HY0, HE, END, DJD, NAD, BSD, BATT, FT2: FT, ready, homeStart, hyStart, finTick, hyTick, vd, KM, VALS: () => [VAL, VAL2], HUG, PT, SM, SOS, CZD, BWD, duoG: () => duo, hood: setHood, FRD, SO, sosTick, GULL, FERRY, SHOW, showK, seaNear, TG, SWANS, tgvNose, tgvNear, awake: () => [!!wl, wlBusy, !!navigator.wakeLock], FT, FW, duo: () => duo, RAIN, setWipe, tune: () => [tune, A.step, ac && ac.state], TUNES, beat, initAudio, setAC: x => { const o = ac; ac = x; return o; }, A, film: () => S.film, setRoof: t => setRoof(t), startFilm, endFilm, nextReg, sg: () => [sgI, cdI], B, Q, REG, renderInfo: () => renderer.info, go: async (d, v = 0, t = 0) => { if (S.film >= 0) endFilm(); finStop(); preStop(); S.end = false; S.d = d; sosStop(); setDay(d); roofMv = 0; setRoof(RAIN.value > .3 ? 0 : 1); S.hold = true; await ensure(d); S.hold = false; S.on = true; S.pause = true; S.view = v; S.d = d; S.v = vMax(d); shot = ''; envAt = -1e9; cull(d); $('start').hidden = true; $('bar').hidden = $('top').hidden = $('mini').hidden = false; release(d); }, S, STOPD, camera_: camera, jump, scene, renderer, camera, SIGHTS, CART, step, advance, traffic, shot: () => shot };
+if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') window.__v = { LV1, BXD, LV3, STOPD, ST1, ST3, railOn, TR, GT, HOPS, KEEP, HY0, HE, END, DJD, NAD, BSD, BATT, FT2: FT, ready, homeStart, hyStart, finTick, hyTick, vd, KM, VALS: () => [VAL, VAL2], HUG, PT, SM, SOS, CZD, BWD, duoG: () => duo, hood: setHood, FRD, SO, sosTick, GULL, FERRY, SHOW, showK, seaNear, TG, SWANS, tgvNose, tgvNear, awake: () => [!!wl, wlBusy, !!navigator.wakeLock], FT, FW, duo: () => duo, RAIN, setWipe, tune: () => [tune, A.step, ac && ac.state], TUNES, beat, initAudio, setAC: x => { const o = ac; ac = x; return o; }, A, film: () => S.film, setRoof: t => setRoof(t), startFilm, endFilm, nextReg, sg: () => [sgI, cdI], B, Q, REG, renderInfo: () => renderer.info, go: async (d, v = 0, t = 0) => { if (S.film >= 0) endFilm(); finStop(); preStop(); S.end = false; S.d = d; sosStop(); setDay(d); roofMv = 0; setRoof(RAIN.value > .3 ? 0 : 1); S.hold = true; await ensure(d); S.hold = false; S.on = true; S.pause = true; S.view = v; S.d = d; S.v = vMax(d); shot = ''; envAt = -1e9; cull(d); $('start').hidden = true; $('bar').hidden = $('top').hidden = $('mini').hidden = false; release(d); }, S, STOPD, camera_: camera, jump, scene, renderer, camera, SIGHTS, CART, step, advance, traffic, shot: () => shot };
 </script></body></html>
