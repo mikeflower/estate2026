@@ -5,7 +5,7 @@
 // Il link resta sempre lo stesso: se sul sito c'è una versione più nuova di quella in memoria, la pagina si ricarica da sola.
 (function () {
   if (!/(\.github\.io|^localhost)$/.test(location.hostname)) return;
-  var mia = '83f1048fb2ff', u = new URL(location.href), provata = u.searchParams.get('agg');
+  var mia = '34ae9c77be6e', u = new URL(location.href), provata = u.searchParams.get('agg');
   if (provata) { u.searchParams.delete('agg'); history.replaceState(null, '', u); }
   function guarda() {
     if (window.__partito || !window.fetch) return;
@@ -23,7 +23,7 @@
 <meta property="og:url" content="https://mikeflower.github.io/estate2026/"><meta property="og:image" content="https://mikeflower.github.io/estate2026/anteprima.jpg">
 <meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Una cabrio rossa davanti al Monte Bianco, con il titolo Estate 2026">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="claude:search" content="Viaggio panoramico in 3D su una cabrio sportiva rossa da Torino a Gent: autostrada A5 e tunnel del Monte Bianco, Digione, Nancy, passaggio in Lussemburgo, poi Dinant, Ieper, Leuven, Bruxelles, Bruges, Sluis e Breskens. L'auto guida da sola; si può mettere in pausa, accelerare, cambiare inquadratura e saltare alle tappe. Una cartina mostra il percorso reale con i chilometri. Un filmato interattivo di viaggio, con autostrade, svincoli e monumenti.">
+<meta name="claude:search" content="Viaggio panoramico in 3D su una cabrio sportiva rossa da Torino a Gent: autostrada A5 e tunnel del Monte Bianco, Digione, Nancy, passaggio in Lussemburgo, poi Dinant, Ieper, Leuven, Bruxelles, Bruges, Sluis, Cadzand e Breskens. L'auto guida da sola; si può mettere in pausa, accelerare, cambiare inquadratura e saltare alle tappe. Una cartina mostra il percorso reale con i chilometri. Un filmato interattivo di viaggio, con autostrade, svincoli e monumenti.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
 <style>
@@ -124,7 +124,7 @@ svg text{font-family:Overpass,Arial,sans-serif}.nat{font-size:17px;font-weight:6
 </div>
 <div id="start"><h1>Estate 2026</h1>
 <h2>Torino – Gent in cabrio</h2>
-<p>Il tunnel del Monte Bianco, Digione e Nancy, poi il Lussemburgo e il Belgio: Dinant, Ieper, Leuven, Bruxelles, Bruges. Un salto in Olanda, a Sluis e al faro di Breskens, e arrivo a Gent. L'auto va da sola, tu guarda il panorama.</p>
+<p>Il tunnel del Monte Bianco, Digione e Nancy, poi il Lussemburgo e il Belgio: Dinant, Ieper, Leuven, Bruxelles, Bruges. Un salto in Olanda, a Sluis, sulla spiaggia di Cadzand e al faro di Breskens, e arrivo a Gent. L'auto va da sola, tu guarda il panorama.</p>
 <button id="go" disabled>Preparo la strada…</button></div>
 <div id="cred" hidden><h2>Estate 2026</h2><p>Torino – Gent in cabrio</p><div id="credW"><div id="credR"></div></div><button id="again" hidden>Rivedi il viaggio</button></div>
 <button id="skip" hidden>Salta</button>
@@ -181,7 +181,7 @@ const DET = [
   { key: 'nancy', a: 8900, b: 9350, c: 9880, e: 10300, w: d => -49.5 * ss(9722, 9822, d) }
 ];
 // tappe nuove: [chiave, metri di autostrada prima dell'uscita, metri di città]
-for (const [key, gap, len] of [['dinant', 1500, 640], ['ieper', 800, 480], ['leuven', 780, 480], ['bruxelles', 780, 700], ['bruges', 780, 480], ['sluis', 660, 360], ['breskens', 640, 440], ['bruges2', 660, 420], ['gent', 780, 99999]]) { const a = DET[DET.length - 1].e + gap; DET.push({ key, a, b: a + 400, c: a + 400 + len, e: a + 820 + len }); }
+for (const [key, gap, len] of [['dinant', 1500, 640], ['ieper', 800, 480], ['leuven', 780, 480], ['bruxelles', 780, 700], ['bruges', 780, 480], ['sluis', 660, 360], ['cadzand', 660, 330], ['breskens', 640, 440], ['bruges2', 660, 420], ['gent', 780, 99999]]) { const a = DET[DET.length - 1].e + gap; DET.push({ key, a, b: a + 400, c: a + 400 + len, e: a + 820 + len }); }
 const B = Object.fromEntries(DET.map(q => [q.key, q.b])), Q = Object.fromEntries(DET.map(q => [q.key, q]));
 const STOPD = B.gent + 500, END = Math.ceil((B.gent + 1900) / 200) * 200, LUX = [10460, 11160];
 const PX = [[0, 0], [1150, 0], [1500, 60], [1900, -40], [2300, 40], [2700, -10], [3000, 0], [3560, 0], [3900, -70], [4300, 50], [4700, -30], [5200, 40], [5700, 0], [6000, 0], [7700, 0], [8100, 70], [8500, -20], [8900, 0], [10300, 0], [10700, 60], [11200, -40], [Q.dinant.a, 0]];
@@ -204,7 +204,8 @@ const motor = () => 0;
 
 // acqua: la Mosa a Dinant, i canali di Bruges e Gent, il mare a Breskens
 const uR = d => 195 + 700 * ss(Q.dinant.c + 200, Q.dinant.c + 950, d) + 700 * (1 - ss(B.dinant - 1000, B.dinant - 220, d)), hasR = d => d > B.dinant - 1000 && d < Q.dinant.c + 950;
-const seaK = d => ss(B.breskens - 330, B.breskens - 130, d) * (1 - ss(Q.breskens.c + 130, Q.breskens.c + 330, d));
+const seaAt = (k, d) => ss(B[k] - 330, B[k] - 130, d) * (1 - ss(Q[k].c + 130, Q[k].c + 330, d)), seaK = d => max(seaAt('breskens', d), seaAt('cadzand', d));
+const duneY = (u, d) => { const k = seaAt('cadzand', d); return k ? k * ss(OFF + 13, OFF + 23, u) * (1 - ss(OFF + 33, OFF + 50, u)) * (1.5 + 3.1 * fbm((roadX(d) + u) / 17, d / 46, BIG, 3, 37)) : 0; }; // le dune di Cadzand
 const CUTS = [ // d0, d1, u0, u1
   [B.gent + 80, B.gent + 200, OFF - 27, OFF - 13.5], [B.gent + 380, B.gent + 620, OFF - 40, OFF - 11.5], [B.bruges2 + 80, B.bruges2 + 250, OFF + 11.5, OFF + 34]
 ];
@@ -235,7 +236,7 @@ function terrain(u, d) {
   if (d > 1700 && d < 2130) { const r = hypot((u - 185) * 1.05, d - 1950); h = max(h, y0 + 108 * exp(-((r / 78) ** 2)) + (fbm(wx / 22, d / 22, BIG, 4, 23) - .5) * 26 * exp(-((r / 95) ** 2)) - 2); }   // lo sperone del Forte di Bard
   if (hasR(d)) { const cl = ss(B.dinant + 20, B.dinant + 130, d) * (1 - ss(Q.dinant.c - 60, Q.dinant.c + 110, d)); if (u > 0 && cl) h += cl * (ss(288, 320, u) * (76 + 16 * fbm(wx / 40, d / 40, BIG, 3, 29)) + ss(286, 300, u) * 10 * fbm(wx / 12, d / 12, BIG, 3, 31)); // la rupe di Dinant
     const r = abs(u - uR(d)); h = y0 - .15 + (h - y0 + .15) * (u > uR(d) && cl > .01 ? lerp(ss(40, 150, r), 1, cl) : ss(40, 150, r)); h = lerp(y0 - 6, h, ss(32.2, 34, r)); }
-  if (u > 0) { const k2 = seaK(d); if (k2) h = lerp(h, y0 - .15 - ss(286, 345, u) * 3.9 + ss(262, 274, u) * (1 - ss(280, 296, u)) * 1.1 * fbm(wx / 9, d / 9, BIG, 3, 33), k2); }
+  if (u > 0) { const k2 = seaK(d); if (k2) h = lerp(h, y0 - .15 - ss(286, 345, u) * 3.9 + ss(262, 274, u) * (1 - ss(280, 296, u)) * 1.1 * fbm(wx / 9, d / 9, BIG, 3, 33), k2) + duneY(u, d); }
   if (u < -10 && d > 4400 && d < 7520) { const q = abs(u - RAILU); h = lerp(h, y0 - .7, (1 - ss(8, 18, q)) * ss(RAILD[0] - 8, RAILD[0], d) * (1 - ss(RAILD[1], 7500, d))); h = max(h, h + (y0 + 12 - h) * (1 - ss(9, 23, q)) * ss(4420, 4490, d) * (1 - ss(RAILD[0] - 10, RAILD[0], d))); }
   if (inCut(u, d)) h = y0 - 3.6;
   return h;
@@ -311,6 +312,8 @@ const DAY = [   // d, altezza sole, azimut (0 = dietro l'auto, + = da destra), c
   [Q.bruges.c + 20, 7, -66, 0x24396e, 0xe08e6c, 0xff8a50, .52, .00085, 1.0, .85, 0],
   [Q.bruges.e + 420, 7, 10, 0x2f4c86, 0xf0a676, 0xff9656, .52, .00070, 1.9, .35, 0],
   [B.sluis + 160, 6, 40, 0x2c4682, 0xf4a26e, 0xff8c4c, .52, .00068, 1.9, .6, 0],             // il mulino contro il tramonto
+  [B.cadzand - 60, 5.4, 78, 0x2b437f, 0xf49a62, 0xff8444, .50, .00056, 1.9, .5, 0],          // sole basso sul mare di Cadzand
+  [Q.cadzand.c, 4.6, 88, 0x2b437f, 0xf49a62, 0xff8444, .50, .00056, 1.9, .5, 0],
   [B.breskens + 200, 3.6, 96, 0x2a4078, 0xf6985e, 0xff7c3c, .55, .00050, 1.7, .7, 0],       // il sole tocca il mare
   [Q.breskens.e + 60, .5, 104, 0x18285a, 0x8c6480, 0x0a0a0c, .50, .00070, 0, .9, .4],
   [Q.breskens.e + 61, 34, -52, 0x18285a, 0x8c6480, 0x0a0a0c, .50, .00070, 0, .9, .4],
@@ -631,14 +634,14 @@ const freeSpot = (u, d) => { if (abs(u) < 21) return false; if (abs(u - RAILU) <
 
 const COLS = [0, 5, 10, 17, 21, 26, 32, 40, 50, 62, 76, 92, 110, 132, 156, 182, 210, 240, 275, 312, 352, 395, 440, 490, 545, 605, 670, 740, 820, 910, 1010, 1130, 1300, 1550, 1900];
 const US = [...COLS.slice(1).reverse().map(v => -v), ...COLS];
-const XC = [[B.dinant - 220, Q.dinant.c + 200, [158, 160.8, 162.7, 227.3, 229.2, 284, 291, 298, 305, 316, 328, 340]], [B.breskens - 330, Q.breskens.c + 330, [262, 268, 286, 296, 306, 320, 335, 350]], ...CUTS.map(c => [c[0] - 1, c[1] + 1, [c[2] - .5, c[2], c[3], c[3] + .5]])];
+const XC = [[B.dinant - 220, Q.dinant.c + 200, [158, 160.8, 162.7, 227.3, 229.2, 284, 291, 298, 305, 316, 328, 340]], [B.cadzand - 330, Q.cadzand.c + 330, [253, 256, 259, 262, 265, 268, 271, 274, 278, 282, 286, 290, 296, 306, 314, 320, 326, 335, 350]], [B.breskens - 330, Q.breskens.c + 330, [262, 268, 286, 296, 306, 320, 335, 350]], ...CUTS.map(c => [c[0] - 1, c[1] + 1, [c[2] - .5, c[2], c[3], c[3] + .5]])];
 function* terrainChunk(d0, d1) {
   const R = [], ex = [], us = US.slice(); for (let i = 0; i <= Math.round((d1 - d0) / 10); i++) R.push(d0 + i * 10); for (const c of CUTS) for (const v of [c[0] - .5, c[0], c[1], c[1] + .5]) if (v > d0 && v < d1) ex.push(v); for (const [a, b, l] of XC) if (a < d1 && b > d0) us.push(...l);
   const RW = [...new Set([...R, ...ex])].sort((a, b) => a - b), UU = [...new Set(us)].sort((a, b) => a - b), nr = RW.length - 1, nu = UU.length, pos = [], col = [], fld = [], ud = [], uv = [], idx = [];
   for (let i = 0; i <= nr; i++) { if (i % 5 === 4) yield; let d = RW[i]; if (i === 0) d += .01; if (i === nr) d -= .01;
     const k = alpK(d), dry = ss(7700, 8400, d);
     const sk = seaK(d); for (const u of UU) { const y = terrain(u, d), x = roadX(d) + u; pos.push(x, y, -d); ud.push(u, d); uv.push(x, d);
-      const n = fbm(x / 45, d / 45, BIG, 3, 61); c1.setRGB(.105 + n * .07 + dry * .05, .175 + n * .06 + dry * .015, .045 + n * .02).lerp(c2.setRGB(.10, .19, .05), k * .6); if (sk && u > 0) c1.lerp(c2.setRGB(.50, .42, .29), ss(274, 292, u) * sk); if (hasR(d) && y < roadY(d) - 1) c1.setRGB(.16, .14, .10); col.push(c1.r, c1.g, c1.b);
+      const n = fbm(x / 45, d / 45, BIG, 3, 61); c1.setRGB(.105 + n * .07 + dry * .05, .175 + n * .06 + dry * .015, .045 + n * .02).lerp(c2.setRGB(.10, .19, .05), k * .6); if (sk && u > 0) c1.lerp(c2.setRGB(.50, .42, .29), ss(274, 292, u) * sk); if (u > 250 && sk) { const cz = seaAt('cadzand', d); if (cz) { const wet = ss(312, 321, u) * (1 - ss(324, 340, u)); c1.lerp(c2.setRGB(.98, .80, .54), ss(251, 257, u) * cz).multiplyScalar(1 - .42 * wet * cz); } } if (hasR(d) && y < roadY(d) - 1) c1.setRGB(.16, .14, .10); col.push(c1.r, c1.g, c1.b);
       const q = detAt(d), away = q ? (u > 0 ? 440 : 46) : 44; fld.push(inCity(d) && u > 0 && u < 440 ? 0 : ss(away, away + 6, abs(u)) * (1 - ss(.02, .2, k)) * (d > 4850 && u < 0 && abs(u) > 200 && d < 7400 ? .0 : 1) * (d > 10300 && d < Q.dinant.e + 200 ? .25 : 1) * (sk && u > 250 ? 0 : 1)); } }
   for (let i = 0; i < nr; i++) for (let j = 0; j < nu - 1; j++) { const a = i * nu + j; idx.push(a, a + 1, a + nu, a + 1, a + nu + 1, a + nu); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('field', new THREE.Float32BufferAttribute(fld, 1)); g.setAttribute('ud', new THREE.Float32BufferAttribute(ud, 2)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
@@ -967,7 +970,7 @@ function makeCar() {
   chassis.add(seatG); person(seatG, -.36, .22, false); person(seatG, .36, .22, true);
   headSpot = new THREE.SpotLight(0xfff0d8, 0, 90, .5, .6, 1.2); headSpot.position.set(0, .62, -2.2); headSpot.target.position.set(0, -.6, -26); chassis.add(headSpot, headSpot.target);
   bake(ladyHead, ladyHead.children.filter(o => o.material === CM.strand)); bake(manHead); bake(wheelRim); wheels.forEach(w => bake(w)); chassis.add(rollB); bake(seatG, [ladyHead, manHead]); bake(chassis, [wheelRim, rollB, seatG]);
-  makeRoof(Y); makeWipers(); makeWetTail(); makeDuo(); scene.add(car);
+  makeRoof(Y); makeHood(Y); makeWipers(); makeWetTail(); makeDuo(); makeVal(); scene.add(car);
 }
 // ---------- traffico ----------
 const traffic = [];
@@ -1057,7 +1060,7 @@ function bruggeLights(d0, d1, gaps) { // aloni e chiazze di luce sotto i lampion
 // passanti
 function people(list) { const D = list.map(p => p[0]); region(min(...D), max(...D), 420, () => peopleG(list)); }
 function* peopleG(list) { const K = new Kit(), sk = [0xd9a07c, 0xc98f6a, 0x8a5a3c, 0xe6b896], cl = [0xc4483c, 0x2f5f8a, 0xe8e2d2, 0x3c4a3a, 0xd9a13c, 0x23262c, 0x8a9fb4, 0xb86a8a], lg = [0x2a3448, 0x4a4a4c, 0xc9b896, 0x1d1f24];
-  list.forEach(([d, u, ry]) => { const c = pick(cl), l = pick(lg), s = pick(sk), h = rr(.92, 1.06), st = rr(.1, .3); K.push(roadX(d) + u, .03 + (abs(u - OFF) > HALF ? .12 : 0), -d, ry, h);
+  list.forEach(([d, u, ry, gy]) => { const c = pick(cl), l = pick(lg), s = pick(sk), h = rr(.92, 1.06), st = rr(.1, .3); K.push(roadX(d) + u, gy ?? .03 + (abs(u - OFF) > HALF ? .12 : 0), -d, ry, h);
     for (const q of [-1, 1]) { K.cyl('plain', .055, .085, .86, q * .09, .04, q * st * .35, 8, { rx: -q * st, c: l }); K.box('plain', .1, .08, .26, q * .09, 0, q * st * .9 + .05, { c: 0x2b2420 }); K.cyl('plain', .038, .05, .58, q * .235, .84, -q * st * .3, 8, { rx: q * st * 1.2, rz: q * .08, c }); K.sph('plain', .045, q * .26, .82, -q * st * .6, { c: s }, 8, 6); }
     K.lathe('plain', [[0, .84], [.15, .85], [.15, 1], [.185, 1.3], [.17, 1.42], [.06, 1.48], [.05, 1.54]], 0, 0, 0, 14, { sz: .66, c }); K.sph('plain', .105, 0, 1.63, 0, { sy: 1.2, c: s }, 12, 10); K.sph('plain', .112, 0, 1.665, -.018, { sy: 1.1, c: pick([0x2a1a10, 0x6a4424, 0x15110e, 0xb08a50, 0x999590]) }, 12, 10); K.pop(); });
   yield; const ds = list.map(p => p[0]); addChunk(yield* K.gen(), min(...ds), max(...ds), 260); }
@@ -1352,10 +1355,11 @@ s9('bruxelles', 462, { side: -1, u: -38, h: 66, r: 50, t: 'Grand-Place', x: 'L�
 s9('bruxelles', 517, { side: 1, u: 38, h: 34, r: 28, t: 'Maison du Roi', x: 'Di fronte al municipio, tra le case dorate delle corporazioni.' });
 s9('bruxelles', 624, { side: 1, u: 13, h: 5.4, r: 40, t: 'Manneken Pis', x: 'Il simbolo ribelle di Bruxelles: ha un guardaroba di oltre mille costumi, eccone uno.' });
 s9('bruges', 150, { side: 1, u: 50, h: 62, r: 80, t: 'Belfort di Bruges', x: 'Il Markt: 83 metri di torre, 366 gradini e le case colorate dai tetti a gradoni.' });
-s9('bruges', 185, { side: 1, u: 17, h: 4, r: 13, road: 1, t: 'Patatine fritte!', x: 'Sosta golosa sotto il Belfort: un cono di frieten con la maionese, appena fatte.' });
+s9('bruges', 185, { side: 1, u: 17, h: 4, r: 13, road: 1, t: 'Waffle con panna!', x: 'Sosta golosa sotto il Belfort: un wafel appena fatto, con una montagna di panna e le fragole.' });
 s9('bruges', 330, { side: -1, u: -30, h: 26, r: 56, t: 'Municipio di Bruges', x: 'Sul Burg, uno dei più antichi municipi gotici dei Paesi Bassi storici.' });
 s9('sluis', 110, { side: 1, u: 17, h: 26, r: 50, t: 'Belfort di Sluis', x: 'Olanda: l’unico campanile civico medievale del paese.' });
 s9('sluis', 250, { side: -1, u: -32, h: 30, r: 64, t: 'Mulino De Brak', x: 'Il mulino a vento di Sluis, con la galleria in legno e le pale in movimento.' });
+s9('cadzand', 171, { side: 1, u: 60, h: 4, r: 15, road: 1, t: 'Cadzand', x: 'Una passerella tra le dune, la sabbia e il Mare del Nord: due passi mano nella mano sulla spiaggia.' });
 s9('breskens', 262, { side: 1, u: 33, h: 22, r: 90, t: 'Faro di Breskens', x: 'Il faro in ghisa bianco e nero di Nieuwe Sluis, sulla foce della Schelda. I gabbiani girano intorno e passa il traghetto.' });
 s9('bruges2', 165, { up: 3.0, side: 1, u: 44, h: 30, r: 80, t: 'I canali di Bruges', x: 'Il Rozenhoedkaai con le barche, i cigni e, dietro, la torre di Nostra Signora.' });
 s9('bruges2', 340, { side: 0, u: 0, h: 16, gate: 1, t: 'Gentpoort', x: 'L’antica porta di Bruges sulla strada per Gent.' });
@@ -1418,7 +1422,8 @@ function buildNorth() {
   }
   { const b = B.breskens, c = Q.breskens.c; // --- Breskens: la strada sulla diga, il faro e il mare
   region(b - 20, c + 20, 1400, function* () { for (let d = b - 20; d < c + 20; d += 80) { ribbon(d, min(c + 20, d + 80), 8, [[-4, -.02, 0], [4, -.02, 1]], offAt, 8, MAT.ramp, 1200); ribbon(d, min(c + 20, d + 80), 8, [[7, 0, 0], [10.4, 0, 3.4]], offAt, 1, MAT.slab, 900); yield; } });
-  region(b - 900, c + 900, 2600, function* () { const g = new THREE.PlaneGeometry(4200, c - b + 1500).rotateX(-PI / 2), uv = g.attributes.uv; for (let i = 0; i < 4; i++) uv.setXY(i, uv.getX(i) * 4200, uv.getY(i) * (c - b + 1500)); const m = new THREE.Mesh(g, MAT.water); m.position.set(302 + 2100, -2.75, -(b + c) / 2); m.receiveShadow = true; addChunk(new THREE.Group().add(m), b - 750, c + 750, 2600); });
+  const sa = B.cadzand - 750, sb = c + 750; region(sa - 150, sb + 150, 2600, function* () { const g = new THREE.PlaneGeometry(4200, sb - sa).rotateX(-PI / 2), uv = g.attributes.uv; for (let i = 0; i < 4; i++) uv.setXY(i, uv.getX(i) * 4200, uv.getY(i) * (sb - sa)); // un solo mare da Cadzand a Breskens
+    const m = new THREE.Mesh(g, MAT.water); m.position.set(302 + 2100, -2.75, -(sa + sb) / 2); m.receiveShadow = true; addChunk(new THREE.Group().add(m), sa, sb, 2600); });
   one(b + 200, b + 330, 1500, K => { K.push(OFF + 33, .1, -(b + 262), -PI / 2, 1.12); faro(K); K.pop(); K.push(OFF, 0, 0); K.cyl('slab', 8, 8, .3, 33, -.1, -(b + 262), 28); K.box('slab', 24, .24, 3, 20, -.1, -(b + 262)); for (let d = b + 40; d < c - 10; d += 26) for (const q of [0, 1]) K.box('wood', 1.9, .12, .5, 12.4, .5 + q * .4, -d - q * .25); K.pop(); });
   one(b + 20, c - 20, 900, K => { let i = 0; for (let d = b + 30; d < c - 20; d += 5.2) { if (abs(d - b - 262) < 52) continue; const u = 62, y = terrain(OFF + u, d) - .1; K.push(OFF + u, y, -d, -PI / 2); K.box('plain', 2.6, 2.4, 2.4, 0, .3, 0, { c: [0xffffff, 0x2f6a9a, 0xffffff, 0xc9483c, 0xffffff, 0x3f8a7a][i++ % 6] }); K.ext('plain', [[-1.6, 0], [1.6, 0], [0, 1]], 2.8, 0, 2.7, 0, { c: 0x3a3f45 }); K.box('plain', 1, 1.8, .1, 0, .3, 1.2, { c: 0xf4f0e4 }); K.pop(); } });
   one(b - 300, c + 500, 2600, K => { nave(K, OFF + 820, -(b + 420), PI / 2 + .1, 1.2); nave(K, OFF + 1500, -(b + 60), PI / 2 - .1, 1.3); [[260, 150], [330, 420], [420, 300], [240, 560], [520, 640]].forEach(([u, d], i) => vela(K, OFF + u, -(b + d), i * 1.3, 1.15)); });
@@ -1454,8 +1459,8 @@ function signsNorth() {
   const G = (...a) => { const bg = a[3] ? '#08703a' : '#0a4a9c'; CART.push({ d: a[0], p: [[a[1], bg, '#fff', 1024, 420], [a[2], bg, '#fff', 1024, 420]] }); region(a[0], a[0], 900, function* () { gantry(...a); }); }, R = (...a) => { CART.push({ d: a[0], p: [[a[2], a[3], a[4], 1024, Math.round(1024 * a[6] / a[5]), a[7]]] }); region(a[0], a[0], 700, function* () { roadSign(...a); }); }, BL = '#0a4a9c', EU = '#ffd23f';
   R(9862, 6.6, [['A31', .34], ['LUXEMBOURG', .3]], BL, '#fff', 3.6, 1.9, 0, offAt); G(10360, [['LUXEMBOURG', .32], ['BRUXELLES', .3]], [['METZ', .32], ['THIONVILLE', .28]]);
   R(LUX[0], 18.8, [['LUXEMBOURG', .34]], '#0a3a8c', '#fff', 4, 2.3, EU); G(LUX[0] + 330, [['BRUXELLES', .3], ['NAMUR', .3]], [['LUXEMBOURG', .3], ['centre', .22]]); R(LUX[1], 18.8, [['BELGIQUE', .3], ['BELGIË', .3]], '#0a3a8c', '#fff', 3.8, 2.4, EU); R(LUX[1] + 170, 18.8, [['Ardenne', .34], ['vallée de la Meuse', .19]], '#6b3a1c', '#fff', 4.6, 2.7);
-  const T = [['dinant', [['DINANT', .34], ['Citadelle', .26]], [['NAMUR', .32], ['BRUXELLES', .3]], 'DINANT', [['E411', .34], ['IEPER', .32]]], ['ieper', [['IEPER', .34], ['YPRES', .28]], [['BRUSSEL', .32], ['LEUVEN', .32]], 'IEPER', [['E40', .34], ['LEUVEN', .32]]], ['leuven', [['LEUVEN', .34], ['centrum', .24]], [['BRUSSEL', .34], ['BRUXELLES', .28]], 'LEUVEN', [['E40', .34], ['BRUSSEL', .32]]], ['bruxelles', [['BRUXELLES', .32], ['BRUSSEL', .32]], [['GENT', .34], ['BRUGGE', .32]], 'BRUXELLES', [['E40', .34], ['BRUGGE', .32]]], ['bruges', [['BRUGGE', .34], ['BRUGES', .28]], [['KNOKKE', .3], ['SLUIS  NL', .3]], 'BRUGGE', [['SLUIS', .34], ['NEDERLAND', .26]]], ['sluis', [['SLUIS', .36], ['centrum', .24]], [['BRESKENS', .34]], 'SLUIS', [['BRESKENS', .36]]], ['breskens', [['BRESKENS', .32], ['vuurtoren', .24]], [['BRUGGE', .32], ['GENT', .32]], 'BRESKENS', [['BRUGGE', .36]]], ['bruges2', [['BRUGGE', .34], ['centrum', .24]], [['GENT', .34], ['BRUSSEL', .3]], 'BRUGGE', [['E40', .34], ['GENT', .34]]], ['gent', [['GENT', .36], ['centrum', .24]], [['ANTWERPEN', .3], ['BRUSSEL', .3]], 'GENT', 0]];
-  for (const [k, ex, th, nm, nx] of T) { const q = Q[k], nl = k === 'sluis' || k === 'breskens'; G(q.a - 440, th, ex); G(q.a - 40, th, [ex[0], ['uitgang  ↗', .26]].map((l, i) => i && (k === 'dinant' || k === 'bruxelles') ? ['sortie  ↗', .26] : l)); R(q.b - 34, 5.6, [[nm, .5]], nl ? BL : '#fff', nl ? '#fff' : '#111', 2.8, 1, nl ? '#fff' : '#111', offAt, 1.7); if (nx) R(q.c - 16, 6.6, nx, nl ? BL : '#0a7a46', '#fff', 3.6, 1.9, 0, offAt); }
+  const T = [['dinant', [['DINANT', .34], ['Citadelle', .26]], [['NAMUR', .32], ['BRUXELLES', .3]], 'DINANT', [['E411', .34], ['IEPER', .32]]], ['ieper', [['IEPER', .34], ['YPRES', .28]], [['BRUSSEL', .32], ['LEUVEN', .32]], 'IEPER', [['E40', .34], ['LEUVEN', .32]]], ['leuven', [['LEUVEN', .34], ['centrum', .24]], [['BRUSSEL', .34], ['BRUXELLES', .28]], 'LEUVEN', [['E40', .34], ['BRUSSEL', .32]]], ['bruxelles', [['BRUXELLES', .32], ['BRUSSEL', .32]], [['GENT', .34], ['BRUGGE', .32]], 'BRUXELLES', [['E40', .34], ['BRUGGE', .32]]], ['bruges', [['BRUGGE', .34], ['BRUGES', .28]], [['KNOKKE', .3], ['SLUIS  NL', .3]], 'BRUGGE', [['SLUIS', .34], ['NEDERLAND', .26]]], ['sluis', [['SLUIS', .36], ['centrum', .24]], [['BRESKENS', .34]], 'SLUIS', [['CADZAND', .36]]], ['cadzand', [['CADZAND', .34], ['strand', .24]], [['BRESKENS', .34]], 'CADZAND', [['BRESKENS', .36]]], ['breskens', [['BRESKENS', .32], ['vuurtoren', .24]], [['BRUGGE', .32], ['GENT', .32]], 'BRESKENS', [['BRUGGE', .36]]], ['bruges2', [['BRUGGE', .34], ['centrum', .24]], [['GENT', .34], ['BRUSSEL', .3]], 'BRUGGE', [['E40', .34], ['GENT', .34]]], ['gent', [['GENT', .36], ['centrum', .24]], [['ANTWERPEN', .3], ['BRUSSEL', .3]], 'GENT', 0]];
+  for (const [k, ex, th, nm, nx] of T) { const q = Q[k], nl = k === 'sluis' || k === 'breskens' || k === 'cadzand'; G(q.a - 440, th, ex); G(q.a - 40, th, [ex[0], ['uitgang  ↗', .26]].map((l, i) => i && (k === 'dinant' || k === 'bruxelles') ? ['sortie  ↗', .26] : l)); R(q.b - 34, 5.6, [[nm, .5]], nl ? BL : '#fff', nl ? '#fff' : '#111', 2.8, 1, nl ? '#fff' : '#111', offAt, 1.7); if (nx) R(q.c - 16, 6.6, nx, nl ? BL : '#0a7a46', '#fff', 3.6, 1.9, 0, offAt); }
   R(Q.bruges.e + 130, 18.8, [['NEDERLAND', .34]], '#0a3a8c', '#fff', 4, 2.3, EU); R(Q.breskens.e + 130, 18.8, [['BELGIË', .36]], '#0a3a8c', '#fff', 3.8, 2.3, EU);
 }
 // ===================== il percorso vero: strade, chilometri e cartina =====================
@@ -1469,7 +1474,8 @@ const LEGS = [
   ['Leuven', 'Bruxelles', 'bruxelles', 30, [[4.70, 50.88], [4.35, 50.85]]],
   ['Bruxelles', 'Bruges', 'bruges', 100, [[4.35, 50.85], [4.02, 50.96], [3.70, 51.01], [3.22, 51.21]]],
   ['Bruges', 'Sluis', 'sluis', 20, [[3.22, 51.21], [3.39, 51.31]]],
-  ['Sluis', 'Breskens', 'breskens', 20, [[3.39, 51.31], [3.55, 51.40]]],
+  ['Sluis', 'Cadzand', 'cadzand', 10, [[3.39, 51.31], [3.41, 51.367]]],
+  ['Cadzand', 'Breskens', 'breskens', 15, [[3.41, 51.367], [3.55, 51.40]]],
   ['Breskens', 'Bruges', 'bruges2', 35, [[3.55, 51.40], [3.39, 51.31], [3.22, 51.21]]],
   ['Bruges', 'Gent', 'gent', 50, [[3.22, 51.21], [3.72, 51.05]]]
 ];
@@ -1516,7 +1522,7 @@ function buildMap(goTo) {
   drawMap($('mapA'), [1.3, 8.9, 44.65, 51.85], 100, { frame: BE, names: [['FRANCIA', 3.3, 47.9], ['ITALIA', 8.35, 44.8], ['SVIZZERA', 7.75, 46.8], ['GERMANIA', 7.75, 50.1], ['OLANDA', 5.25, 51.68], ['Mare del Nord', 2.05, 51.3, 'sea']],
     towns: [['Torino', 7.687, 45.07, -13, 6, 'end'], ['Monte Bianco', 6.907, 45.859, -13, 17, 'end', 1], ['Digione', 5.04, 47.32, -13, 6, 'end'], ['Nancy', 6.18, 48.69, 13, 6, 'start'], ['Lussemburgo', 6.13, 49.61, 13, 6, 'start', 1], ['Dinant', 4.91, 50.26, 12, 17, 'start'], ['Bruxelles', 4.35, 50.85, 12, 17, 'start'], ['Bruges', 3.22, 51.21, 4, 22, 'end']] });
   drawMap($('mapB'), BE, 285, { names: [['BELGIO', 4.45, 50.62], ['FRANCIA', 3.35, 50.2], ['OLANDA', 4.7, 51.54], ['Mare del Nord', 2.82, 51.45, 'sea']],
-    towns: [['Dinant', 4.91, 50.26, -13, 6, 'end'], ['Ieper', 2.89, 50.85, 2, 25, 'middle'], ['Leuven', 4.70, 50.88, 0, -13, 'middle'], ['Bruxelles', 4.35, 50.85, 0, 24, 'middle'], ['Bruges', 3.22, 51.21, -12, 14, 'end'], ['Sluis', 3.39, 51.31, 13, 9, 'start'], ['Breskens', 3.55, 51.40, 13, -3, 'start'], ['Gent', 3.72, 51.05, 11, -8, 'start']] });
+    towns: [['Dinant', 4.91, 50.26, -13, 6, 'end'], ['Ieper', 2.89, 50.85, 2, 25, 'middle'], ['Leuven', 4.70, 50.88, 0, -13, 'middle'], ['Bruxelles', 4.35, 50.85, 0, 24, 'middle'], ['Bruges', 3.22, 51.21, -12, 14, 'end'], ['Sluis', 3.39, 51.31, 13, 9, 'start'], ['Cadzand', 3.41, 51.367, -12, -4, 'end'], ['Breskens', 3.55, 51.40, 13, -3, 'start'], ['Gent', 3.72, 51.05, 11, -8, 'start']] });
   drawMap($('mapC'), [1.3, 8.9, 44.65, 51.85], 100, { mini: 1 });
   LEGS.forEach(([a, b, k, km], i) => { const e = document.createElement('button'); e.innerHTML = '<span></span><b></b>'; e.children[0].textContent = a + ' → ' + b; e.children[1].textContent = km + ' km'; e.setAttribute('aria-label', `Da ${a} a ${b}, circa ${km} chilometri. Vai a ${b}`); e.onclick = () => goTo(k, b); $('legs').append(e); });
   for (const e of document.querySelectorAll('.kmTot')) e.textContent = nf(KM);
@@ -1683,7 +1689,8 @@ function makeSwans() {
 }
 function swanTick() { for (const [w, x, z, a, ph, dir, q] of SWANS) { const k = ph * dir + S.t * .16 * dir, vx = -sin(k) * a * .55 * dir, vz = cos(k) * a * 1.5 * dir; w.position.set(x + cos(k) * a * .55, -1.69 + sin(S.t * 1.3 + ph * 3) * .012, z + sin(k) * a * 1.5); w.rotation.y = Math.atan2(-vx, -vz); q.rotation.x = sin(S.t * 1.1 + ph * 5) * .018; } }
 // ===================== Breskens: gabbiani, traghetto e mare =====================
-const GULL = { n: 22, im: null, d: B.breskens + 262, next: 0 }, seaNear = d => ss(Q.breskens.a + 160, B.breskens + 60, d) * (1 - ss(Q.breskens.c + 40, Q.breskens.e, d));
+const GULL = { n: 22, im: null, d: B.breskens + 262, next: 0 }, seaNear = d => max(...['cadzand', 'breskens'].map(k => ss(Q[k].a + 160, B[k] + 60, d) * (1 - ss(Q[k].c + 40, Q[k].e, d))));
+const atCz = () => S.d < (Q.cadzand.e + Q.breskens.a) / 2; // quale spiaggia
 function gullGeo() { // corpo affusolato e ali in due tratti; le ali battono nello shader
   const L = [], W = [.93, .93, .92], GR = [.52, .56, .60], BK = [.03, .03, .035], YE = [.95, .62, .06];
   const put = (g, c, w = 0) => { g = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k); const n = g.attributes.position.count; g.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: n }, () => c).flat(), 3)); g.setAttribute('wing', new THREE.Float32BufferAttribute(new Array(n).fill(w), 1)); L.push(g); };
@@ -1699,13 +1706,13 @@ function makeGulls() {
   const im = GULL.im = new THREE.InstancedMesh(g, m, GULL.n); im.frustumCulled = false; im.visible = false; scene.add(im);
 }
 const gullPos = (i, t, o) => { // giri attorno al faro, voli bassi sulla spiaggia e tre gabbiani che accompagnano l'auto
-  const c = Math.sin(i * 12.9898) * 43758.5453, r = c - floor(c), X = roadX(GULL.d) + OFF;
+  const c = Math.sin(i * 12.9898) * 43758.5453, r = c - floor(c), cz = atCz(), D = cz ? BWD + 2 : GULL.d, X = roadX(D) + OFF + (cz ? 44 : 0), dy = cz ? -5 : 0;
   if (i < 3) { const p = car.position, k = S.t * .5 + i * 2.1; return o.set(p.x + 4.6 + i * 1.5 + sin(k * 1.3) * .9, p.y + 2.5 + i * .55 + sin(k * 1.9) * .35, p.z - 5.5 - i * 1.7 + cos(k) * 1.3); }
-  const far = i > 13, R = far ? 16 + r * 26 : 6.5 + r * 10, w = (i % 2 ? 1 : -1) * (far ? .30 : .52) * (.8 + r * .4), a = t * w + i * 2.4; return o.set(X + 33 + (far ? 14 : 0) + cos(a) * R, (far ? 7 + r * 12 : 9 + r * 15) + sin(t * .7 + i) * 1.4, -GULL.d + sin(a) * R * 1.15);
+  const far = i > 13, R = far ? 16 + r * 26 : 6.5 + r * 10, w = (i % 2 ? 1 : -1) * (far ? .30 : .52) * (.8 + r * .4), a = t * w + i * 2.4; return o.set(X + 33 + (far ? 14 : 0) + cos(a) * R, (far ? 7 + r * 12 : 9 + r * 15) + dy + sin(t * .7 + i) * 1.4, -D + sin(a) * R * 1.15);
 };
 const _g0 = new THREE.Vector3(), _g1 = new THREE.Vector3();
 function gullTick() {
-  const on = S.d > Q.breskens.a + 120 && S.d < Q.breskens.e; GULL.im.visible = on; if (!on) return;
+  const on = S.d > Q.cadzand.a + 120 && S.d < Q.breskens.e; GULL.im.visible = on; if (!on) return;
   const k3 = ss(B.breskens + 20, B.breskens + 90, S.d) * (1 - ss(Q.breskens.c - 60, Q.breskens.c + 10, S.d));
   for (let i = 0; i < GULL.n; i++) { gullPos(i, S.t, _g0); if (i < 3) { _g0.y += (1 - k3) * 22; _g0.x += (1 - k3) * 30; gullPos(i, S.t + .1, _g1); _q.setFromEuler(_e.set(0, sin(S.t * .6 + i) * .18, sin(S.t * .8 + i * 2) * .22)); } else { gullPos(i, S.t + .15, _g1); const x = _g1.x - _g0.x, y = _g1.y - _g0.y, z = _g1.z - _g0.z; _q.setFromEuler(_e.set(Math.atan2(y, hypot(x, z)) * .7, Math.atan2(-x, -z), (i % 2 ? -1 : 1) * .34, 'YXZ')); _e.order = 'XYZ'; } GULL.im.setMatrixAt(i, _m.compose(_g0, _q, _s.setScalar(i < 3 ? 1.0 : 1.35))); }
   GULL.im.instanceMatrix.needsUpdate = true;
@@ -1746,41 +1753,126 @@ function showLamps() { // le stesse luci girano sulla carrozzeria
   const k = SHOW.k.value; tubeL.forEach((l, i) => { if (k <= .01) return l.color.set(0xffd6a0); const a = S.t * .9 + i * 2.094, p = car.position; l.color.setHSL((S.t * .11 + i * .33) % 1, 1, .55); l.position.set(p.x + cos(a) * 5.5, 4.6, p.z + sin(a) * 6); l.intensity = 130 * k; });
 }
 
-// ===================== Bruges: sosta alle patatine fritte sotto il Belfort =====================
+// ===================== Bruges: sosta ai waffle con panna sotto il Belfort =====================
 const FRD = B.bruges + 185, SO = { walk: 1.5, eat: 4.6, end: 10.6 }, cones = []; let fryG = [];
-function fryCone(s = 1) { // cono di carta con patatine e maionese
-  const G = new THREE.Group(), pm = new THREE.MeshStandardMaterial({ color: 0xf6f1e4, roughness: .9, side: THREE.DoubleSide }), rm = new THREE.MeshStandardMaterial({ color: 0xc4232c, roughness: .8 }), fm = new THREE.MeshStandardMaterial({ color: 0xf0b429, roughness: .7, emissive: 0x7a4800, emissiveIntensity: .25 }), mm = new THREE.MeshStandardMaterial({ color: 0xfff3c4, roughness: .35 });
-  add(G, new THREE.CylinderGeometry(.062, .008, .20, 24, 1, true), pm, 0, 0, 0); add(G, new THREE.CylinderGeometry(.0535, .0405, .04, 24, 1, true), rm, 0, .045, 0); const h = i => { const q = Math.sin(i * 91.7) * 4375.85; return q - floor(q); };
-  for (let i = 0; i < 26; i++) { const a = i * 2.4, r = .046 * sqrt(i / 26), q = add(G, new THREE.BoxGeometry(.0125, .095 + h(i) * .035, .0125), fm, cos(a) * r, .105 + h(i + 40) * .018 - r * .25, sin(a) * r); q.rotation.set(sin(a) * (.15 + r * 7), a, -cos(a) * (.15 + r * 7)); } add(G, new THREE.SphereGeometry(.03, 14, 10), mm, .006, .148, -.012, 0, 0, 0, 1.15, .62, 1.05); bake(G); G.scale.setScalar(s); return G;
+function waffle(s = 1) { // wafel di Bruxelles su vassoio di carta: griglia dorata, panna, fragole e cioccolato
+  const G = new THREE.Group(), M = (c, r = .7, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: r }, o)), pap = M(0xf8f4ea, .9), wf = M(0xd8902e, .75, { emissive: 0x5a2c00, emissiveIntensity: .22 }), wd = M(0xa8621a, .8, { emissive: 0x3a1a00, emissiveIntensity: .2 }), cr = M(0xfffaf0, .5, { emissive: 0xfff2e0, emissiveIntensity: .10 }), st = M(0xc8141e, .35), lf = M(0x3f7a2c, .8), ch = M(0x3a1a0c, .3);
+  add(G, rbx(.215, .010, .150, .004), pap, 0, 0, 0); for (const q of [-1, 1]) { add(G, rbx(.215, .030, .006, .002), pap, 0, .012, q * .074, q * .3); add(G, rbx(.006, .030, .150, .002), pap, q * .107, .012, 0, 0, 0, -q * .3); }
+  add(G, rbx(.180, .020, .112, .008), wd, 0, .017, 0); for (let i = 0; i <= 6; i++) add(G, rbx(.012, .024, .114, .004), wf, -.084 + i * .028, .028, 0); for (let i = 0; i <= 4; i++) add(G, rbx(.182, .024, .012, .004), wf, 0, .028, -.051 + i * .0255);
+  for (let k = 0; k < 5; k++) for (let i = 0, n = [9, 8, 6, 4, 1][k]; i < n; i++) { const a = i / n * 2 * PI + k * .5, r = [.048, .037, .025, .013, 0][k]; add(G, new THREE.SphereGeometry(.0185 - k * .0012, 12, 9), cr, cos(a) * r * 1.35, .050 + k * .0185, sin(a) * r, 0, 0, 0, 1.1, .95, 1.1); } add(G, new THREE.ConeGeometry(.012, .030, 12), cr, 0, .145, 0, .15, 0, .2);
+  for (const [x, y, z] of [[.052, .082, .018], [-.040, .092, -.020], [.006, .098, .034], [-.066, .055, .030], [.070, .056, -.030]]) { add(G, new THREE.SphereGeometry(.0165, 14, 10), st, x, y, z, 0, 0, 0, 1, 1.15, 1); add(G, new THREE.ConeGeometry(.011, .007, 6), lf, x, y + .019, z); }
+  for (let i = 0; i < 5; i++) add(G, tube([[-.078 + i * .036, .046, -.050], [-.060 + i * .034, .062, -.022], [-.066 + i * .035, .075, 0], [-.050 + i * .032, .060, .026], [-.058 + i * .036, .045, .050]], .0026, 14), ch, 0, 0, 0); bake(G); G.scale.setScalar(s); return G;
 }
-function makeSnack() { const sd = seed; for (const [p, s] of [[duo.m, 1.3], [duo.w, 1.25]]) { const c = fryCone(s), k = p.arms[0][1], f = add(p.arms[1][1], new THREE.BoxGeometry(.015, .10, .015), new THREE.MeshStandardMaterial({ color: 0xf0b429, roughness: .7, emissive: 0x7a4800, emissiveIntensity: .25 }), 0, -.345, -.02); c.position.set(0, -.30, -.05); k.add(c); cones.push(c); fryG.push(f); c.visible = f.visible = false; } seed = sd; }
-function chiosco(K) { // baracchino delle patatine, fronte verso +z
-  const R = 0xb8232c, Y = 0xf2b52a, C = 0xf6efdd; K.box('dark', 5.5, .3, 2.7, 0, 0, 0); K.box('plain', 5.4, .95, .12, 0, .3, 1.25, { c: R }); for (let i = 0; i < 9; i++) K.box('plain', .3, .95, .04, -2.4 + i * .6, .3, 1.32, { c: C }); K.box('plain', 5.4, 2.5, .12, 0, .3, -1.25, { c: C }); for (const s of [-1, 1]) { K.box('plain', .12, 2.5, 2.5, s * 2.65, .3, 0, { c: R }); K.box('plain', .16, 1.5, 2.52, s * 2.65, 1.2, 0, { c: C }); K.box('plain', .22, 1.55, .16, s * 2.6, 1.25, 1.25, { c: R }); }
+function makeSnack() { const sd = seed; for (const [p, s] of [[duo.m, 1.35], [duo.w, 1.30]]) { const c = waffle(s), f = new THREE.Group(), w = p.arms[1][1]; add(f, new THREE.CylinderGeometry(.004, .004, .13, 6), mm(0xe8dcc0, .8), 0, -.05, 0); add(f, rbx(.034, .026, .034, .006), mm(0xd8902e, .7), 0, -.12, 0); add(f, new THREE.SphereGeometry(.018, 10, 8), mm(0xfffaf0, .5), 0, -.14, 0); bake(f); f.position.set(0, -.30, -.02); w.add(f); c.rotation.order = 'YXZ'; p.G.add(c); cones.push(c); fryG.push(f); c.visible = f.visible = false; } seed = sd; }
+function chiosco(K) { // banco dei waffle, fronte verso +z
+  const R = 0x7a3f1c, Y = 0xd8902e, C = 0xfaf1df; K.box('dark', 5.5, .3, 2.7, 0, 0, 0); K.box('plain', 5.4, .95, .12, 0, .3, 1.25, { c: R }); for (let i = 0; i < 9; i++) K.box('plain', .3, .95, .04, -2.4 + i * .6, .3, 1.32, { c: C }); K.box('plain', 5.4, 2.5, .12, 0, .3, -1.25, { c: C }); for (const s of [-1, 1]) { K.box('plain', .12, 2.5, 2.5, s * 2.65, .3, 0, { c: R }); K.box('plain', .16, 1.5, 2.52, s * 2.65, 1.2, 0, { c: C }); K.box('plain', .22, 1.55, .16, s * 2.6, 1.25, 1.25, { c: R }); }
   K.box('steel', 5.5, .07, .62, 0, 1.25, 1.42); K.box('plain', 5.7, .16, 3.0, 0, 2.8, 0, { c: R }); K.box('plain', 5.4, .02, 2.4, 0, .32, 0, { c: 0x8a8f94 }); K.box('warm', 4.6, .05, .16, 0, 2.7, .85); K.box('warm', 4.6, .05, .16, 0, 2.7, -.5);
-  K.box('steel', 4.6, .85, .7, 0, .32, -.75); for (let i = 0; i < 3; i++) { const x = -1.3 + i * .95; K.box('dark', .7, .05, .5, x, 1.17, -.75); K.box('plain', .56, .1, .38, x, 1.17, -.75, { c: Y }); K.box('steel', .62, .16, .03, x, 1.2, -.53); K.box('steel', .04, .04, .42, x, 1.36, -.32, { rx: .3 }); }
-  for (let i = 0; i < 7; i++) { K.cyl('plain', .045, .04, .2, 1.0 + i * .17, 1.32, 1.35, 10, { c: [0xfff2c0, 0xb8232c, 0xe0a020, 0xc96a2a, 0xf6efdd, 0x7a8f3a, 0x8a3a22][i] }); K.cyl('plain', .02, .008, .07, 1.0 + i * .17, 1.52, 1.35, 8, { c: 0xffffff }); } K.box('plain', .5, .16, .3, -2.1, 1.32, 1.4, { c: 0xffffff });
+  K.box('steel', 4.6, .85, .7, 0, .32, -.75); for (let i = 0; i < 3; i++) { const x = -1.3 + i * .95; K.box('dark', .62, .12, .5, x, 1.17, -.72); K.box('dark', .62, .07, .5, x, 1.46, -.92, { rx: -1.1 }); for (const q of [-.15, .15]) K.box('plain', .25, .035, .4, x + q, 1.29, -.72, { c: Y }); K.box('steel', .05, .05, .22, x, 1.22, -.38); } // piastre
+  for (let i = 0; i < 4; i++) { const x = -.35 + i * .40 - .9; K.box('plain', .32, .02, .24, x, 1.32, 1.42, { c: 0xffffff }); K.box('plain', .27, .045, .18, x, 1.34, 1.42, { c: Y }); for (let k = 0; k < 3; k++) K.sph('plain', .085 - k * .02, x, 1.41 + k * .055, 1.42, { sy: .75, c: 0xfffaf0 }, 12, 8); K.sph('plain', .032, x + .03, 1.57, 1.44, { c: 0xc8141e }, 10, 8); }
+  for (let i = 0; i < 7; i++) { K.cyl('plain', .045, .04, .2, 1.0 + i * .17, 1.32, 1.35, 10, { c: [0x4a2412, 0xc8141e, 0xe0a020, 0xfffaf0, 0x4a2412, 0xd86a8a, 0xfffaf0][i] }); K.cyl('plain', .02, .008, .07, 1.0 + i * .17, 1.52, 1.35, 8, { c: 0xffffff }); }
   for (let i = 0; i < 11; i++) K.ext('plain', [[0, 0], [1.15, -.42], [1.15, -.62], [0, -.06]], .5, -2.5 + i * .5, 2.86, 1.4, { ry: -PI / 2, c: i % 2 ? C : R }); // tenda a righe
   K.push(-.35, 0, -.05); K.lathe('plain', [[0, .3], [.17, .3], [.17, 1.05], [.2, 1.5], [.17, 1.66], [.06, 1.74], [.05, 1.82]], 0, 0, 0, 16, { sz: .68, c: 0xf4f4f0 }); K.box('plain', .3, .75, .03, 0, .8, .135, { c: R }); K.sph('plain', .11, 0, 1.92, 0, { sy: 1.2, c: 0xd9a07c }, 16, 12); K.box('plain', .24, .08, .28, 0, 2.02, .01, { c: 0xffffff }); K.box('plain', .22, .09, .12, 0, 2.06, -.03, { c: 0xffffff }); for (const s of [-1, 1]) { K.cyl('plain', .06, .05, .32, s * .25, 1.32, .08, 10, { rx: .35, rz: s * .18, c: 0xf4f4f0 }); K.cyl('plain', .042, .036, .34, s * .24, 1.28, .27, 10, { rx: 1.35, c: 0xd9a07c }); } K.pop();
-  K.push(1.75, 2.96, -.1); K.lathe('plain', [[.04, 0], [.62, 1.35]], 0, 0, 0, 28, { c: C }); K.lathe('plain', [[.395, .78], [.535, 1.1]], 0, .02, 0, 28, { sx: 1.03, sz: 1.03, c: R }); for (let i = 0; i < 24; i++) { const a = i * 2.4, r = .5 * sqrt(i / 24); K.box('plain', .13, .85 + h2(i, 3, 5) * .35, .13, cos(a) * r, 1.0 - r * .2, sin(a) * r, { rx: sin(a) * r * .55, rz: -cos(a) * r * .55, ry: a * .3, c: i % 3 ? Y : 0xe09a1c }); } K.sph('plain', .27, .04, 1.98, .05, { sy: .6, c: 0xfff3c4 }, 16, 10); K.pop();
+  K.push(1.55, 3.86, -.1, -.35); K.box('plain', 1.75, 1.25, .22, 0, -.92, 0, { rx: -.22, c: 0xa8621a }); for (const z of [-1, 1]) { for (let i = 0; i <= 6; i++) K.box('plain', .11, 1.27, .10, -.82 + i * .273, -.93, z * .13, { rx: -.22, c: Y }); for (let i = 0; i <= 4; i++) K.add('plain', new THREE.BoxGeometry(1.77, .11, .10), 0, -.88 + i * .29, z * .13 + (-.295 + .29 * (i - 1)) * -.22, { rx: -.22, c: Y }); } // waffle gigante con la panna sul tetto
+  for (let k = 0; k < 5; k++) for (let i = 0, n = [9, 8, 6, 4, 1][k]; i < n; i++) { const a = i / n * 2 * PI + k * .5, r = [.60, .46, .31, .16, 0][k]; K.sph('plain', .24 - k * .018, cos(a) * r, .34 + k * .22, sin(a) * r * .55 - .08, { sy: .9, c: 0xfffaf0 }, 14, 10); } for (const [x, y, z] of [[.42, .72, .26], [-.38, .78, .24], [.04, .98, .24], [-.62, .46, .24]]) { K.sph('plain', .15, x, y, z, { sy: 1.15, c: 0xc8141e }, 14, 10); K.cyl('plain', .10, .01, .06, x, y + .15, z, 6, { c: 0x3f7a2c }); } K.pop();
   for (let i = 0; i <= 14; i++) { const t = i / 14; K.sph('warm', .055, -2.75 + t * 5.5, 2.72 - sin((t * 3 % 1) * PI) * .16, 2.62, {}, 8, 6); }
   for (const x of [-3.9]) { K.cyl('steel', .32, .32, .05, x, 0, 1.9, 18); K.cyl('steel', .04, .04, 1.05, x, 0, 1.9, 8); K.cyl('wood', .38, .38, .05, x, 1.05, 1.9, 20); K.cyl('steel', .03, .03, 1.6, x, 1.05, 1.9, 8); for (let i = 0; i < 8; i++) K.add('plain', new THREE.ConeGeometry(1.35, .5, 1, 1, true, i * PI / 4, PI / 4), x, 2.72, 1.9, { c: i % 2 ? Y : R }); }
 }
-function makeFrites() { const b = B.bruges, U = 17.2; region(FRD - 6, FRD + 6, 700, function* () { const K = new Kit(), d = FRD + 1.2; K.push(roadX(d) + OFF + U, .14, -d, -PI / 2); chiosco(K); K.pop(); yield; const G = yield* K.gen(), X = roadX(d) + OFF; panel(signTex([['FRIETEN · FRITES', .62]], '#f2b52a', '#8a1219', 1024, 190), 3.4, .62, X + U - 1.52, 3.42, -d + -.75 + .1, -PI / 2, G); panel(signTex([['frieten  3,50', .17], ['met mayonaise  4,20', .17], ['stoofvlees  7,50', .17], ['bitterballen  5,00', .17]], '#1c2420', '#f6efdd', 512, 400), 1.35, 1.0, X + U + 1.16, 2.24, -d + 1.55, -PI / 2, G); addChunk(G, FRD - 6, FRD + 6, 700); });
+function makeFrites() { const b = B.bruges, U = 17.2; region(FRD - 6, FRD + 6, 700, function* () { const K = new Kit(), d = FRD + 1.2; K.push(roadX(d) + OFF + U, .14, -d, -PI / 2); chiosco(K); K.pop(); yield; const G = yield* K.gen(), X = roadX(d) + OFF; panel(signTex([['WAFELS · GAUFRES', .62]], '#fff3dc', '#5a2a10', 1024, 190), 3.4, .62, X + U - 1.52, 3.42, -d + -.75 + .1, -PI / 2, G); panel(signTex([['wafel  3,50', .17], ['met slagroom  4,50', .17], ['met aardbeien  5,50', .17], ['met chocolade  5,00', .17]], '#1c2420', '#f6efdd', 512, 400), 1.35, 1.0, X + U + 1.16, 2.24, -d + 1.55, -PI / 2, G); addChunk(G, FRD - 6, FRD + 6, 700); });
   LAMPS.push([FRD + .4, OFF + 13.6]); people([[FRD + 3.4, OFF + 14.2, PI / 2 + .2], [FRD + 4.3, OFF + 13.7, PI / 2 - .3], [FRD + 5.4, OFF + 14.6, -.6]]); }
-const soOn = () => S.so >= SO.walk && S.so < SO.end - .9;
-function sosTick(dt) {
-  if (!(S.so >= 0)) return; const o = S.so, T = S.so += dt, m = duo.m, w = duo.w, X = roadX(FRD) + OFF, on = T >= SO.walk && T < SO.end - .9; if (T >= SO.end) return sosStop(true);
+function waffleTick(dt) {
+  const T = S.so += dt, m = duo.m, w = duo.w, X = roadX(FRD) + OFF, on = T >= SO.walk && T < SO.end - .9; if (T >= SO.end) return sosStop(true);
   if (on !== m.G.visible) { seatG.visible = !on; m.G.visible = w.G.visible = on; m.G.rotation.set(0, 0, 0); w.G.rotation.set(0, 0, 0); m.C.rotation.y = w.C.rotation.y = 0; } const eat = T >= SO.eat; cones.forEach(c => { c.visible = eat; }); fryG.forEach(f => { f.visible = false; }); if (!on) return;
   if (!eat) { const q = (T - SO.walk) / (SO.eat - SO.walk), u = lerp(7.6, 12.2, q), ph = (T - SO.walk) * 1.85 * PI; [[m, -.36], [w, .36]].forEach(([p, s]) => { p.G.position.set(X + u, .14 + abs(cos(ph)) * .02, -(FRD + .2) + s); p.G.rotation.set(0, -PI / 2, 0); }); pose(m, ph, 1, {}); pose(w, ph + .3, .92, {}); m.H.rotation.set(0, -.2, 0); w.H.rotation.set(0, .3, 0); m.C.rotation.y = sin(ph) * .05; w.C.rotation.y = -sin(ph) * .06; return; }
   const s = T - SO.eat; [[m, 12.88, .02, .36, .0], [w, 12.28, -.60, -.36, 1.15]].forEach(([p, u, dd, ry, off], i) => { p.G.position.set(X + u, .14, -(FRD - .3 + dd)); p.G.rotation.set(0, PI / 4 + ry, 0);
     const c = ((s + off + .5) % 2.3) / 2.3, up = ss(.16, .36, c) * (1 - ss(.52, .74, c)), nib = c > .36 && c < .56 ? sin((c - .36) * 90) * .03 : 0; // la mano va dal cono alla bocca
-    pose(p, 0, 0, { ax: [.42, lerp(.55, 1.02, up) + nib], az: [.10, -.10], kx: [1.36, lerp(1.45, 2.16, up)], kz: [.42, lerp(-.72, -.62, up)] }); cones[i].rotation.set(-(.42 + 1.36 - .04), 0, -.35); fryG[i].visible = c > .15 && c < .5;
+    pose(p, 0, 0, { ax: [.34, lerp(.60, 1.00, up) + nib], az: [.10, -.10], kx: [1.48, lerp(1.30, 2.10, up)], kz: [.50, lerp(-.62, -.62, up)] }); cones[i].position.set(-.03, 1.175, -.40); cones[i].rotation.set(.20, .12, 0); fryG[i].visible = c > .15 && c < .5;
     p.H.rotation.set(up * .10 - .04, (i ? -.42 : .42) * (1 - up * .55) + sin(s * 1.1 + i) * .06, i ? .05 : -.04); });
 }
-function sosStop(done) { if (S.so >= 0 || done) { seatG.visible = true; duo.m.G.visible = duo.w.G.visible = false; cones.forEach(c => { c.visible = false; }); fryG.forEach(f => { f.visible = false; }); } S.so = -1; S.fried = done || S.d > FRD - .5; }
+// ===================== partenza: arrivano con la valigia e la caricano nel cofano davanti =====================
+const PT = { cut: 3.1, end: 7.6 }; let hoodG = null, hoodHole = null, VAL = null;
+function makeHood(Y) { // cofano anteriore apribile: un coperchio sopra la carrozzeria, incernierato verso il parabrezza
+  const patch = dy => { const p = [], ix = [], n = 14, m = 14; for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) { const z = lerp(-1.945, -.86, j / m), w = .552 - .12 * ss(-1.2, -2, z), x = lerp(-w, w, i / n); p.push(x, Y(x, z, dy), z); } for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i; ix.push(a, a + n + 1, a + 1, a + 1, a + n + 1, a + n + 2); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); return g; };
+  const HZ = -.86, HY = Y(0, HZ); hoodHole = add(chassis, patch(.005), new THREE.MeshBasicMaterial({ color: 0x050506 })); hoodG = new THREE.Group(); hoodG.position.set(0, HY, HZ); chassis.add(hoodG); add(hoodG, patch(.011).translate(0, -HY, -HZ), CM.mir); setHood(0);
+}
+function setHood(t) { const on = t > .002; hoodG.visible = hoodHole.visible = on; hoodG.rotation.x = 1.0 * t; }
+function makeVal() { // valigia rigida con manico e rotelle; origine a terra, manico verso l'alto
+  const G = VAL = new THREE.Group(), M = mm(0x1f8a8c, .42), D = mm(0x17181a, .5); for (const s of [-1, 1]) add(G, rbx(.44, .64, .115, .05), M, 0, .39, s * .062); add(G, rbx(.445, .645, .016, .006), D, 0, .39, 0); for (let i = 0; i < 5; i++) for (const s of [-1, 1]) add(G, rbx(.022, .50, .012, .005), M, -.14 + i * .07, .39, s * .122);
+  for (const x of [-.16, .16]) for (const s of [-1, 1]) add(G, new THREE.CylinderGeometry(.032, .032, .03, 14).rotateZ(PI / 2), D, x, .034, s * .07); add(G, rbx(.16, .03, .03, .012), D, 0, .735, 0); add(G, rbx(.09, .13, .004, .002), mm(0xe8c84a, .7), .10, .50, .130);
+  bake(G); const H = new THREE.Group(); for (const s of [-1, 1]) add(H, new THREE.CylinderGeometry(.008, .008, .36, 8), CM.steel, s * .09, .87, 0); add(H, rbx(.22, .03, .032, .013), D, 0, 1.05, 0); bake(H); G.add(H); G.userData.h = H; G.rotation.order = 'YXZ'; G.visible = false; scene.add(G);
+}
+const pX = u => roadX(START) + offAt(START) + u, pZ = d => -(START + d);
+function preSet(on) { seatG.visible = !on; duo.m.G.visible = duo.w.G.visible = VAL.visible = on; for (const p of [duo.m, duo.w]) { p.G.rotation.set(0, 0, 0); p.H.rotation.set(0, 0, 0); p.C.rotation.set(0, 0, 0); } }
+function preWalk(d, ph, k, lean) { // lui a sinistra con la valigia al seguito, lei alla sua destra
+  const Y = roadY(START); duo.m.G.position.set(pX(1.95), Y + .015 + abs(cos(ph)) * .02 * k, pZ(d)); duo.w.G.position.set(pX(2.72), Y + .015 + abs(cos(ph + .3)) * .02 * k, pZ(d + .12)); pose(duo.m, ph, k, { ax: [-.34 * lean - .05, 0], az: [-.10, .05], kx: [-.10, 0] }); if (lean > .5) duo.m.arms[0][0].rotation.set(-.42, 0, -.10); pose(duo.w, ph + .3, k * .92, {});
+  duo.m.C.rotation.y = sin(ph) * .05 * k; duo.w.C.rotation.y = -sin(ph) * .06 * k; VAL.position.set(pX(1.68), Y + .01, pZ(d - .88 * lean - .05)); VAL.rotation.set(-.66 * lean, 0, 0); VAL.userData.h.visible = true;
+}
+function preIdle() { preSet(true); preWalk(-5.9, 0, 0, .0); duo.m.H.rotation.y = -.25; duo.w.H.rotation.y = .30; } // prima di partire aspettano dietro l'auto
+function preStop() { if (!(S.pre >= 0) && !VAL.visible) return; S.pre = -1; preSet(false); setHood(0); }
+function preTick(dt) {
+  const o = S.pre, T = S.pre += dt, m = duo.m, w = duo.w, Y = roadY(START); if (o === 0) preSet(true);
+  if (T < PT.cut) { const q = T / PT.cut; preWalk(lerp(-5.6, -.7, q), T * 1.85 * PI, ss(0, .12, q), ss(0, .1, q)); m.H.rotation.y = -.15; w.H.rotation.y = .25 * sin(T * 1.2); return; }
+  const s = T - PT.cut; if (T >= PT.end) { preStop(); shot = ''; return; } // davanti all'auto: apre, solleva, posa, chiude
+  const op = ss(.25, 1.0, s) * (1 - ss(3.35, 3.95, s)); setHood(op); if (s > 3.9 && s - dt <= 3.9) boom(260);
+  m.G.position.set(pX(.02), Y + .015, pZ(2.66)); m.G.rotation.set(0, PI, 0); w.G.position.set(pX(1.42), Y + .015, pZ(2.25)); w.G.rotation.set(0, PI * .62, 0);
+  const up = ss(1.0, 1.9, s), inn = ss(1.8, 2.6, s), dn = ss(2.55, 3.05, s), hold = up * (1 - ss(2.85, 3.15, s)), lid = ss(3.05, 3.4, s) * (1 - ss(3.95, 4.3, s)), first = ss(.1, .4, s) * (1 - ss(.75, 1.0, s));
+  VAL.userData.h.visible = s < .9; const u = lerp(-.42, .0, up), y = lerp(.01, .86, up) + .16 * sin(PI * inn) - .62 * dn - .34 * ss(3.2, 3.75, s), d = lerp(2.52, 2.18, up) - .58 * inn; // appoggiata di piatto dentro il vano
+  VAL.position.set(pX(u), Y + y, pZ(d)); VAL.rotation.set(lerp(0, 1.45, ss(1.3, 2.4, s)), 0, 0); VAL.visible = s < 3.85;
+  const reach = max(hold, lid), a = lerp(lerp(.12, 1.22, hold + lid * (1 - hold)), .9, first), hi = lid * lerp(.95, .15, ss(3.35, 3.95, s)) + first * lerp(0, .75, ss(.25, 1.0, s)); pose(m, 0, 0, { ax: [a + hi, a + hi], az: [.10 * hold, -.10 * hold], kx: [lerp(.2, .32, reach), lerp(.2, .32, reach)] }); m.G.rotation.x = -.10 * max(hold, lid); m.H.rotation.set(-.22 * max(hold, lid, first), 0, 0); m.C.rotation.y = 0;
+  pose(w, 0, 0, { ax: [.06, .25], az: [-.05, .05], kx: [.15, 1.5], kz: [0, -.9] }); w.H.rotation.set(-.08, .10 + sin(s * 1.3) * .06, 0); w.C.rotation.y = 0;
+}
+
+// ===================== soste: waffle a Bruges, passeggiata sulla spiaggia a Cadzand =====================
+const BWD = Math.round((B.cadzand + 176) / 10) * 10, CZD = BWD - 5, SM = { walk: 1.6, shore: 5.2, back: 9.4, end: 13.6 };
+const SOS = [{ d: FRD, end: SO.end, done: false }, { d: CZD, end: SM.end, done: false }];
+const nextSos = () => SOS.find(s => !s.done && S.d < s.d);
+function sosTick(dt) { if (!(S.so >= 0)) return; if (S.sk === 1) mareTick(dt); else waffleTick(dt); }
+function sosStop(done) {
+  if (S.so >= 0) { seatG.visible = true; for (const p of [duo.m, duo.w]) { p.G.visible = false; p.G.rotation.set(0, 0, 0); } cones.forEach(c => { c.visible = false; }); fryG.forEach(f => { f.visible = false; }); if (done) SOS[S.sk].done = true; }
+  S.so = -1; if (!done) SOS.forEach(s => { s.done = S.d > s.d - .5; });
+}
+const czX = () => roadX(BWD) + OFF, WALKU = 52, bwY = u => { let h = -9; for (let i = -2; i <= 2; i++) h = max(h, terrain(OFF + u + i * .8, BWD)); return max(h, -.2) + .22; }; // altezza della passerella sopra la sabbia
+const sandY = (u, d) => u < WALKU && abs(d - BWD) < 1.3 ? bwY(u) + .03 : terrain(OFF + u, d);
+const HUG = [-.62, .62, .55, .35], SHU = 78; // dove si fermano, a due passi dall'acqua
+function mareTick(dt) {
+  const T = S.so += dt, m = duo.m, w = duo.w, X = czX(), on = T >= SM.walk && T < SM.end - .9; if (T >= SM.end) return sosStop(true);
+  if (on !== m.G.visible) { seatG.visible = !on; m.G.visible = w.G.visible = on; } if (!on) return;
+  const put = (p, u, d, ry, bob = 0) => { p.G.position.set(X + u, sandY(u, d) + bob, -d); p.G.rotation.set(0, ry, 0); };
+  if (T < SM.shore) { const q = (T - SM.walk) / (SM.shore - SM.walk), u = lerp(19.5, 25.2, q), ph = (T - SM.walk) * 1.75 * PI; put(m, u, BWD + .36, -PI / 2, abs(cos(ph)) * .02); put(w, u + .05, BWD - .36, -PI / 2, abs(cos(ph + .25)) * .02); pose(m, ph, 1, { ax: [0, -.05], az: [0, .16] }); pose(w, ph + .25, .92, { ax: [-.05, 0], az: [-.16, 0] }); m.H.rotation.set(0, -.3 * ss(.3, .6, q), 0); w.H.rotation.set(0, .4 * ss(.4, .7, q), 0); m.C.rotation.y = sin(ph) * .05; w.C.rotation.y = -sin(ph) * .06; return; }
+  const s = T - SM.shore, q = clamp(s / 3.0, 0, 1), k = 1 - ss(.86, 1, q), ph = s * 1.6 * PI * (q < 1 ? 1 : 0), u = lerp(SHU - 4.1, SHU, 1 - (1 - q) ** 1.25), e = ss(3.9, 5.4, s), D = BWD + 9; // mano nella mano sul bagnasciuga, poi abbracciati
+  put(m, u, D + lerp(.34, .235, e), -PI / 2, abs(cos(ph)) * .018 * k); put(w, u + .02, D - lerp(.34, .235, e), -PI / 2, abs(cos(ph + .25)) * .018 * k);
+  pose(m, ph, k, { ax: [.02, lerp(-.03, HUG[0], e)], az: [-.06, lerp(.15, HUG[1], e)], kx: [.10, lerp(.12, HUG[2], e)], kz: [0, HUG[3] * e] }); pose(w, ph + .25, k * .92, { ax: [lerp(-.03, .22, e), .04], az: [lerp(-.15, -.05, e), .06], kx: [.12, .12] });
+  w.G.rotation.z = .07 * e; m.H.rotation.set(0, lerp(-.10, -.12, e), -.08 * e); w.H.rotation.set(-.02, .16 * e, .28 * e); m.C.rotation.y = w.C.rotation.y = 0;
+}
+
+// ===================== Cadzand: dune, passerella, frangiflutti di pali, onde sulla sabbia =====================
+function makeFoam(b, c, u0) { // schiuma che va e viene seguendo la pendenza vera della spiaggia
+  region(b - 40, c + 40, 700, function* () { const L = c - b + 80, W = 62, g = new THREE.PlaneGeometry(W, L).rotateX(-PI / 2), X = roadX((b + c) / 2);
+    const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: skyU.t, nz: skyU.nz, X: { value: X }, lit: { value: new THREE.Color() } }, vertexShader: 'uniform float t;varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);p.y+=.055*sin(t*.75);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
+      fragmentShader: `varying vec3 w;uniform float t,X;uniform sampler2D nz;uniform vec3 lit;void main(){float u=w.x-X,s=clamp((u-286.)/59.,0.,1.);s=s*s*(3.-2.*s);float dep=w.y+.15+3.9*s,n=texture2D(nz,w.xz*.021).r,n2=texture2D(nz,w.xz*.16+vec2(t*.012,0.)).r;
+      float edge=smoothstep(.13+n*.10,.0,dep)*smoothstep(-.02,.012,dep),br=0.;for(int i=0;i<3;i++){float c=fract(t*.085+float(i)/3.+n*.42),x=mix(30.,1.5,c);float d=(u-321.-x);br+=smoothstep(1.7,0.,abs(d-.7))*smoothstep(0.,.25,c)*smoothstep(1.,.82,c)*(.5+.5*step(0.,d));}
+      float a=clamp(edge*.75+br*.8,0.,1.)*smoothstep(.36,.60,n2+.12*edge);gl_FragColor=vec4(lit*(.85+.3*n2),a*.85);}` });
+    const q = new THREE.Mesh(g, m); q.position.set(X + 316 + W / 2, -2.70, -(b + c) / 2); q.renderOrder = 3; q.onBeforeRender = () => { m.uniforms.lit.value.copy(skyU.hor.value).lerp(c1.set(0xffffff), .35).multiplyScalar(lerp(1.0, .12, NIGHT.value)); }; yield; addChunk(new THREE.Group().add(q), b - 40, c + 40, 700); });
+}
+function makeCadzand() {
+  const b = B.cadzand, c = Q.cadzand.c, W = 0xf6f4ee;
+  region(b - 20, c + 20, 1400, function* () { for (let d = b - 20; d < c + 20; d += 80) { ribbon(d, min(c + 20, d + 80), 8, [[-4, -.02, 0], [4, -.02, 1]], offAt, 8, MAT.ramp, 1200); for (const s of [-1, 1]) ribbon(d, min(c + 20, d + 80), 8, s > 0 ? [[7, 0, 0], [10.4, 0, 3.4]] : [[-10.4, 0, 0], [-7, 0, 3.4]], offAt, 1, MAT.slab, 900); yield; } });
+  one(b - 10, c + 10, 1000, function* (K) { let i = 0; for (let d = b - 4; d < c; d += 13.4) { if (d > b + 122 && d < b + 206) continue; K.push(OFF - 14.5, 0, -(d + 6), PI / 2); house(K, ST.sluis, i % 3 ? 12 : 8, i % 4 === 1 ? 2 : 1, { step: i % 3 === 0, brick: i % 2, fac: i % 2 ? 'fBr' : 'fPl', tint: 0xffffff, awn: pick([0x28486b, 0xe8dfcb, 0]) }); K.pop(); i++; yield; } });
+  one(b + 120, b + 208, 1100, function* (K) { // grand hotel bianco sul mare
+    K.push(OFF - 17, 0, -(b + 164), PI / 2); K.box('shopNl', 60, 4.2, 15, 0, 0, -7.5, { c: W }); K.box('fPl', 60, 14, 14, 0, 4.2, -7.5, { c: 0xffffff }); K.box('stone', 61, .5, 16, 0, 4, -7.5, { c: W }); K.box('stone', 61, .6, 15.4, 0, 18.2, -7.5, { c: W }); for (const x of [-25, 25]) { K.box('fPl', 10, 17.5, 11, x, 4.2, -5, { c: 0xffffff }); K.ext('slate', [[-6, 0], [6, 0], [0, 5]], 11.6, x, 21.7, -5, { c: 0x9ab0c0 }); } yield;
+    for (let f = 0; f < 4; f++) for (let k = 0; k < 9; k++) { const x = -18 + k * 4.5, y = 4.3 + f * 3.5; K.box('plain', 3.2, .12, 1.4, x, y, .1, { c: W }); K.box('steel', 3.2, .05, .05, x, y + 1.0, .75); for (let q = 0; q < 7; q++) K.box('plain', .035, .95, .035, x - 1.5 + q * .5, y + .08, .75, { c: 0x2a5a86 }); } for (let k = 0; k < 6; k++) { const x = -22 + k * 8.8; K.cyl('steel', .06, .05, 6, x, 18.7, -1, 8); K.box('plain', 1.9, .37, .03, x + .97, 24.2, -1, { c: 0xb8232c }); K.box('plain', 1.9, .37, .03, x + .97, 23.83, -1, { c: 0xffffff }); K.box('plain', 1.9, .37, .03, x + .97, 23.46, -1, { c: 0x21468b }); } K.pop(); });
+  region(b + 120, b + 208, 700, function* () { const G = new THREE.Group(); panel(signTex([['STRANDHOTEL', .62]], '#f6f4ee', '#1f4a72', 1024, 150), 11, 1.6, OFF + roadX(b + 164) - 16.85 + .15, 19.6, -(b + 164), PI / 2, G); yield; addChunk(G, b + 120, b + 208, 700); });
+  region(BWD - 4, BWD + 4, 900, function* () { const K = new Kit(), X = czX(); for (let u = 10.2; u < WALKU; u += .34) { const y = bwY(u), a = Math.atan2(bwY(u + .34) - y, .34); K.box('plain', .30, .06, 2.1, X + u, y - .03, -BWD, { rz: a, c: h2(floor(u * 9), 1, 2) > .5 ? 0xb99c78 : 0xa3866a }); if (floor(u / .34) % 60 === 0) yield; } // assi, pali e corda
+    for (const s of [-1, 1]) for (let u = 11; u < WALKU; u += 2.4) { const y = bwY(u), y2 = bwY(u + 2.4), L = hypot(2.4, y2 - y); K.cyl('plain', .055, .05, 1.35, X + u, y - .35, -BWD + s * 1.0, 8, { c: 0x9c8264 }); if (u + 2.4 < WALKU) for (const h of [.92, .5]) K.add('plain', new THREE.CylinderGeometry(.018, .018, L, 6), X + u + 1.2, (y + y2) / 2 + h, -BWD + s * 1.0, { rz: PI / 2 + Math.atan2(y2 - y, 2.4), c: 0xd9cba8 }); } yield; addChunk(yield* K.gen(), BWD - 4, BWD + 4, 900); });
+  one(b + 60, c, 900, function* (K) { for (const d0 of [b + 96, BWD - 24, BWD + 34, b + 284]) { for (let i = 0; i < 62; i++) for (const s of [-1, 1]) { const u = 63 + i * 1.02, h = 2.7 - i * .012 + h2(i, s + 3, 7) * .18, y = max(-3.6, terrain(OFF + u, d0) - .4); K.cyl('wood', .15, .13, max(.4, -1.55 + (i < 20 ? .5 : 0) - i * .006 + h2(i, s, 9) * .2 - y + .35), OFF + u, y, -(d0 + s * .8), 7, { c: h2(i, s, 4) > .5 ? 0x9a8c7c : 0x7c7062 }); } yield; } // paalhoofden: le doppie file di pali che entrano in mare
+    K.push(OFF + 41, terrain(OFF + 41, b + 226) + 1.0, -(b + 226), -PI / 2); K.box('wood', 15, .25, 11, 0, 0, 0, { c: 0xd8c4aa }); for (const x of [-7, -2.4, 2.4, 7]) for (const z of [-5, 0, 5]) K.cyl('wood', .14, .14, 3.4, x, -3.2, z, 8); K.box('plain', 11, 3.1, 6.4, 0, .25, 1.6, { c: W }); K.box('warm', 9.6, 1.5, .1, 0, 1.2, -1.63); for (let i = -4; i <= 4; i++) K.box('plain', .1, 1.6, .16, i * 1.15, 1.15, -1.66, { c: 0x2a5a86 }); K.box('plain', 12.6, .25, 9, 0, 3.35, .6, { c: 0x2a5a86 }); for (let i = 0; i < 7; i++) K.sph('warm', .07, -5.4 + i * 1.8, 3.2, -3.7, {}, 8, 6); K.pop(); yield; // padiglione sulla duna, con la vetrata verso il mare
+    for (const [u, d, q] of [[57, -21, 0xc4483c], [60, -15, 0xf2b52a], [58, 27, 0x2f6a9a], [62, 48, 0xc4483c], [59, 57, 0x3f8a7a]]) { const y = terrain(OFF + u, BWD + d); K.cyl('steel', .035, .03, 2.3, OFF + u, y - .2, -(BWD + d), 8); for (let i = 0; i < 8; i++) K.add('plain', new THREE.ConeGeometry(1.35, .5, 1, 1, true, i * PI / 4, PI / 4), OFF + u, y + 2.05, -(BWD + d), { c: i % 2 ? q : 0xf6efdd }); for (const s of [-1, 1]) { K.box('sail', .62, .05, 1.1, OFF + u + .1, y + .32, -(BWD + d) + s * .8, { c: q }); K.box('sail', .05, .72, 1.1, OFF + u - .28, y + .35, -(BWD + d) + s * .8, { rz: .35, c: q }); } } });
+  trees(b - 60, c + 60, 'tuft', Array.from({ length: 640 }, (_, i) => { const u = 14.5 + h2(i, 1, 3) * 31, d = b - 55 + h2(i, 2, 3) * (c - b + 110); return [abs(d - BWD) < 1.7 || abs(d - b - 226) < 9 && u > 32 ? 13.5 : u, d, 1.5 + h2(i, 3, 3) * 1.1, .85, terrain(OFF + (abs(d - BWD) < 1.7 ? 13.5 : u), d) - .05]; }), 340);
+  const ps = [[BWD - 38, 66], [BWD - 37, 66.7], [BWD + 24, 70], [BWD + 52, 73], [BWD + 53, 73.4], [BWD - 62, 71], [BWD - 13, 59]]; people(ps.map(([d, u], i) => [d, OFF + u, i * 1.9, terrain(OFF + u, d)])); people(crowd(b + 90, 8.8, 7, 70, .8)); people(crowd(b + 250, 8.8, 6, 60, .8)); people(crowd(b + 165, -8.8, 6, 34, .8));
+  makeFoam(b, c); makeFoam(B.breskens, Q.breskens.c); LAMPS.push([CZD + 1, OFF + 8]);
+}
 
 // ===================== stato del viaggio =====================
-const S = { film: -1, fin: -1, so: -1, fried: false, d: START, hold: false, v: 0, lane: 0, laneV: 0, on: false, pause: false, rate: 6, eff: 1, view: 0, end: false, t: 0, brake: 0, roll: 0, pitch: 0, inT: 0, snd: true, low: false, yaw: .6, tilt: .22, dist: 7 };
+const S = { film: -1, fin: -1, so: -1, sk: 0, pre: -1, d: START, hold: false, v: 0, lane: 0, laneV: 0, on: false, pause: false, rate: 6, eff: 1, view: 0, end: false, t: 0, brake: 0, roll: 0, pitch: 0, inT: 0, snd: true, low: false, yaw: .6, tilt: .22, dist: 7 };
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const envMats = [];                                              // materiali dell'auto: riflessi regolabili a parte in galleria
 
@@ -1793,7 +1885,7 @@ function vMax(d) { // velocità consigliata in ogni punto (m/s)
 }
 // ===================== inquadrature =====================
 const VIEWS = ['regia', 'dietro', 'davanti', 'fianco', 'drone', 'libera'];
-const VOLO = [['digione', -230, 48], ['nancy', -230, 66], ['dinant', -370, -140], ['ieper', -230, 30], ['leuven', -50, 92], ['bruxelles', -200, 90], ['bruges', -230, 90], ['sluis', -230, 60], ['breskens', -230, 60], ['bruges2', -230, 70], ['gent', -230, 90]]; // arrivo dall'alto: tappa, inizio e fine rispetto alla città
+const VOLO = [['digione', -230, 48], ['nancy', -230, 66], ['dinant', -370, -140], ['ieper', -230, 30], ['leuven', -50, 92], ['bruxelles', -200, 90], ['bruges', -230, 90], ['sluis', -230, 60], ['cadzand', -230, 60], ['breskens', -230, 60], ['bruges2', -230, 70], ['gent', -230, 90]]; // arrivo dall'alto: tappa, inizio e fine rispetto alla città
 const PLAN = [ // [metro, inquadratura] della regia automatica
   [-1e9, 'hero'], [START + 45, 'chase'], [700, 'drone'], [1010, 'chase'], [1210, 'side'], [1400, 'chase'], [1590, 'hero'], [1665, 'bard'], [1885, 'chase'], [2150, 'via'], [2420, 'chase'], [2660, 'front'], [2800, 'chase'],
   [3190, 'side'], [3290, 'low'], [3400, 'front'], [3480, 'chase'], [3535, 'blanc'], [4000, 'hero'], [4030, 'via'], [4290, 'chase'], [4560, 'side'], [4720, 'chase'], [4990, 'vines'], [5335, 'vinesR'], [5490, 'chase'], [5900, 'drone'], [6360, 'chase'], [6500, 'low'], [6562, 'front'], [6610, 'chase'], [6745, 'front'], [6775, 'chase'], [6985, 'low'], [7060, 'chase'], [7160, 'front'], [7215, 'chase'], [7290, 'drone'], [7600, 'chase'],
@@ -1801,11 +1893,11 @@ const PLAN = [ // [metro, inquadratura] della regia automatica
 ];
 for (const q of DET.slice(3)) { PLAN.push([q.a - 100, 'drone'], [q.b - 90, 'chase']); if (q.c < END) { const nx = DET[DET.indexOf(q) + 1].a, L = nx - q.e; PLAN.push([q.c + 40, 'drone'], [q.e - 110, 'chase'], [q.e + L * .16, DET.indexOf(q) % 2 ? 'front' : 'hero'], [q.e + L * .34, 'chase'], [q.e + L * .52, 'side'], [q.e + L * .72, 'chase']); } }
 for (const s of SIGHTS) if (s.gate && s.d > 9900) PLAN.push([s.d - 48, 'low'], [s.d + 22, 'front'], [s.d + 58, 'chase']);
-PLAN.push([B.dinant - 180, 'chase'], [B.breskens + 60, 'sea'], [B.breskens + 200, 'chase'], [B.breskens + 300, 'sea'], [B.breskens + 380, 'chase'], [STOPD - 90, 'chase'], [STOPD - 34, 'fin'], [FRD - 13, 'sosta'], [FRD + 8, 'chase']); for (const [k, a, z] of VOLO) { const d0 = B[k] + a, d1 = B[k] + z; for (let i = PLAN.length - 1; i >= 0; i--) if (PLAN[i][0] >= d0 && PLAN[i][0] < d1) PLAN.splice(i, 1); PLAN.push([d0, 'volo:' + k], [d1, 'chase']); }
+PLAN.push([B.dinant - 180, 'chase'], [B.breskens + 60, 'sea'], [B.breskens + 200, 'chase'], [B.breskens + 300, 'sea'], [B.breskens + 380, 'chase'], [STOPD - 90, 'chase'], [STOPD - 34, 'fin'], [FRD - 13, 'sosta'], [FRD + 8, 'chase'], [CZD - 15, 'mare'], [CZD + 9, 'chase']); for (const [k, a, z] of VOLO) { const d0 = B[k] + a, d1 = B[k] + z; for (let i = PLAN.length - 1; i >= 0; i--) if (PLAN[i][0] >= d0 && PLAN[i][0] < d1) PLAN.splice(i, 1); PLAN.push([d0, 'volo:' + k], [d1, 'chase']); }
 for (let i = PLAN.length - 1; i >= 0; i--) if (PLAN[i][0] >= Q.leuven.e - 170 && PLAN[i][0] < Q.bruxelles.a - 100) PLAN.splice(i, 1);
 PLAN.push([Q.leuven.e - 170, 'arco'], [Q.bruxelles.a - 100, 'drone'], [B.leuven + 196, 'front'], [B.leuven + 286, 'chase']); PLAN.sort((a, b) => a[0] - b[0]);
 function shotName(d) {
-  if (S.film >= 0) return 'film'; if (S.so >= 0) return S.so < SO.walk || S.so >= SO.end - .9 ? 'sosta' : S.so < SO.eat ? 'sosta2' : 'sosta3'; if (S.fin >= 0 && !(S.fin > FT.end && S.view === 5)) return S.fin < FT.out ? 'fin' : S.fin < FT.dawn ? 'passeggio' : 'alba'; if (!S.on) return 'intro'; const v = VIEWS[S.view]; if (v === 'regia' && roofMv > 0 && RAIN.value > .3) return 'capote';
+  if (S.pre >= 0) return S.pre < PT.cut ? 'val1' : 'val2'; if (S.film >= 0) return 'film'; if (S.so >= 0 && S.sk === 1) return S.so < SM.walk || S.so >= SM.end - .9 ? 'mare' : S.so < SM.shore ? 'mare2' : S.so < SM.back ? 'mare3' : 'mare4'; if (S.so >= 0) return S.so < SO.walk || S.so >= SO.end - .9 ? 'sosta' : S.so < SO.eat ? 'sosta2' : 'sosta3'; if (S.fin >= 0 && !(S.fin > FT.end && S.view === 5)) return S.fin < FT.out ? 'fin' : S.fin < FT.dawn ? 'passeggio' : 'alba'; if (!S.on) return 'intro'; const v = VIEWS[S.view]; if (v === 'regia' && roofMv > 0 && RAIN.value > .3) return 'capote';
   if (v === 'dietro') return 'chase'; if (v === 'davanti') return 'front'; if (v === 'fianco') return 'side'; if (v === 'drone') return d > TUN[0] - 20 && d < TUN[1] + 12 ? 'chase' : 'drone'; if (v === 'libera') return 'free';
   for (const s of SIGHTS) if (s.side && !s.road && d > s.d - 34 && d < s.d + 20) return 'sight:' + SIGHTS.indexOf(s);
   let r = 'chase'; for (const p of PLAN) if (d >= p[0]) r = p[1]; return r;
@@ -1820,6 +1912,12 @@ function frame(name, p, t) { // p = posizione dell'auto; riempie wantP / wantT /
     along(wantP, S.d - lerp(46, 7.0 * asp, e), lerp(-15, .25, e), lerp(60, 2.2, e)); along(_w, max(S.d + 60, B[v[0]] + v[2] + 90), 0, 6); along(wantT, S.d + 10, 0, .95); wantT.lerp(_w, (1 - f) * .9); wantF = lerp(58, 52, e); }
   else switch (name) {
     case 'arco': along(wantP, S.d - 6.6 * asp, -.7, 1.45); along(wantT, S.d + 30, 1.2, 7.4); wantF = 66; break;
+    case 'val1': { const q = S.pre / PT.cut; wantP.set(pX(3.5 - q * .3), 1.35, pZ(3.5)); wantT.set(pX(1.85), 1.12, pZ(lerp(-3.2, -.9, q))); wantF = 46; if (camera.aspect < 1) wantT.x = pX(2.1); break; }
+    case 'val2': { const q = (S.pre - PT.cut) / (PT.end - PT.cut), e = camera.aspect < 1 ? 1.25 : 1; wantP.set(pX(-3.7 * e - q * .3), 1.75 + q * .15, pZ(1.4 + 3.9 * e)); wantT.set(pX(.35), .92, pZ(1.55)); wantF = 46; break; }
+    case 'mare': { const X = czX(); wantP.set(X - 6.4, 2.7, -(CZD - 9.5)); wantT.set(X + 9, 2.1, -(CZD + 4)); wantF = 54; if (camera.aspect < 1) { wantP.set(X - 11, 3.4, -(CZD - 5)); wantT.set(X + 6, 1.9, -(CZD + 1.4)); } break; }
+    case 'mare2': { const X = czX(), q = clamp((S.so - SM.walk) / (SM.shore - SM.walk), 0, 1), u = lerp(19.5, 25.2, q); wantP.set(X + u - 5.2, bwY(u - 5.2) + 2.05, -(BWD + .75)); wantT.set(X + u + 6, bwY(u) + 1.05, -(BWD - .3)); wantF = 52; break; }
+    case 'mare3': { const X = czX(), q = S.so - SM.shore; wantP.set(X + SHU - 9.2 + q * .22, terrain(OFF + SHU - 9, BWD + 11) + 1.75, -(BWD + 11.4 - q * .10)); wantT.set(X + SHU + 6, -1.0, -(BWD + 7.6)); wantF = 46; break; }
+    case 'mare4': { const X = czX(), q = S.so - SM.back; wantP.set(X + SHU + 4.3 + q * .12, -1.05, -(BWD + 10.9 + q * .12)); wantT.set(X + SHU - .5, -1.05, -(BWD + 9.0)); wantF = 40 * (camera.aspect < 1 ? 1.1 : 1); break; }
     case 'sosta': { const X = roadX(FRD) + OFF; wantP.set(X - 5.4, 2.15, -(FRD + 7.4)); wantT.set(X + 4.6, 1.35, -(FRD - .6)); wantF = 50; if (camera.aspect < 1) { wantP.set(X - 10.5, 2.5, -(FRD + 3.0)); wantT.set(X + 5, 1.6, -(FRD + .2)); } break; }
     case 'sosta2': { const X = roadX(FRD) + OFF, q = clamp((S.so - SO.walk) / (SO.eat - SO.walk), 0, 1); wantP.set(X + 15.1, 1.62, -(FRD - 3.6)); wantT.set(X + lerp(8.2, 11.6, q), 1.12, -(FRD + .1)); wantF = 42; break; }
     case 'sosta3': { const X = roadX(FRD) + OFF, q = S.so - SO.eat; wantP.set(X + 10.35 - q * .02, 1.62 - q * .012, -(FRD + 1.95 - q * .05)); wantT.set(X + 12.75, 1.40 + q * .012, -(FRD - .35)); wantF = 40; if (camera.aspect < 1) { wantP.set(X + 9.0, 1.72, -(FRD + 3.3)); wantT.set(X + 12.58, 1.25, -(FRD - .29)); } break; }
@@ -1959,7 +2057,7 @@ function sound() {
   const v = S.v, G = [0, 9, 15, 22, 29, 60]; gear = 0; while (v > G[gear + 1]) gear++; const r = .32 + .62 * (v - G[gear]) / (G[gear + 1] - G[gear]), f = 48 + (r + (S.film >= 0 ? revs(S.film) : 0)) * 92; A.os.forEach(o => o.frequency.setTargetAtTime(f * o._m, t, .12)); A.ef.frequency.setTargetAtTime(240 + r * 520 + S.inT * 500, t, .15); A.eg.gain.setTargetAtTime(live && !(S.film >= 0 && S.film < 5.95) && S.fin < 2.2 ? .05 + r * .035 + S.inT * .05 : 0, t, .2); A.wf.frequency.setTargetAtTime(260 + v * 22, t, .3);
   A.rh.frequency.setTargetAtTime(lerp(520, 1400, roofK), t, .3); A.wg.gain.setTargetAtTime(live ? (.02 + (v / 36) ** 2 * .30) * lerp(.45, 1, S.film >= 0 ? 1 : roofK) + S.inT * .12 : 0, t, .3); // con la capote chiusa meno vento e pioggia che batte sulla tela
   A.tg.gain.setTargetAtTime(live ? tgvNear() * .55 : 0, t, .12); // il TGV che passa
-  { const k = live ? seaNear(S.d) : 0, w = .5 + .5 * sin(S.t * .75) * (.7 + .3 * sin(S.t * .31)); A.sg.gain.setTargetAtTime(k * (.10 + .34 * w * w), t, .25); A.sf.frequency.setTargetAtTime(420 + 1100 * w, t, .3); A.fg.gain.setTargetAtTime(live && S.so >= 0 ? .5 : 0, t, .3); } // onde sulla spiaggia; olio che frigge
+  { const k = live ? seaNear(S.d) : 0, w = .5 + .5 * sin(S.t * .75) * (.7 + .3 * sin(S.t * .31)); A.sg.gain.setTargetAtTime(k * (.10 + .34 * w * w), t, .25); A.sf.frequency.setTargetAtTime(420 + 1100 * w, t, .3); A.fg.gain.setTargetAtTime(live && S.so >= 0 && S.sk === 0 ? .28 : 0, t, .3); } // onde sulla spiaggia; le piastre dei waffle
   A.rg.gain.setTargetAtTime(live ? RAIN.value * .5 : 0, t, .4);
   A.mg.gain.setTargetAtTime(live || S.end && S.snd ? .5 : 0, t, .4); if (A.next < t - .3) A.next = t + .1;
   while (A.next < t + .35) { // si cambia tema solo a fine battuta, con un respiro in mezzo
@@ -1970,10 +2068,10 @@ function sound() {
 
 // ===================== pannelli =====================
 const PLACES = [[-1e9, 'Torino', 'Partenza', 'town it'], [710, 'A5', 'Torino–Aosta', 'it'], [2300, 'Verso il Monte Bianco', 'Valle d’Aosta', 'it'], [TUN[0], 'Tunnel del Monte Bianco', '11,6 km sotto le Alpi', 'it'], [3280, 'Tunnel del Monte Bianco', 'Benvenuti in Francia', ''], [TUN[1], 'Francia', 'Valle di Chamonix', ''], [4750, 'Borgogna', 'verso Digione', ''], [6000, 'Uscita Digione', 'si lascia l’autostrada', ''], [6450, 'Digione', 'Dijon', 'town'], [7250, 'A31', 'rientro in autostrada', ''], [7760, 'Lorena', 'verso Nancy', ''], [8900, 'Uscita Nancy', 'si lascia l’autostrada', ''], [9350, 'Nancy', 'Lorena', 'town'], [9880, 'A31', 'verso il Lussemburgo', ''], [LUX[0], 'Lussemburgo', 'solo di passaggio', ''], [LUX[1], 'Belgio', 'Ardenne, verso Dinant', '']];
-{ const N = { dinant: ['Dinant', 'Vallonia', 'verso Ieper'], ieper: ['Ieper', 'Ypres, Fiandre', 'verso Leuven'], leuven: ['Leuven', 'Lovanio', 'verso Bruxelles'], bruxelles: ['Bruxelles', 'Brussel', 'verso Bruges'], bruges: ['Bruges', 'Brugge', 'verso Sluis, Olanda'], sluis: ['Sluis', 'Olanda', 'verso Breskens'], breskens: ['Breskens', 'Olanda, sul mare', 'di nuovo verso Bruges'], bruges2: ['Bruges', 'Brugge, i canali', 'verso Gent'], gent: ['Gent', 'Gand, arrivo'] };
-  for (const k in N) { const q = Q[k], n = N[k], nl = k === 'sluis' || k === 'breskens'; PLACES.push([q.a, 'Uscita ' + n[0], 'si lascia l’autostrada', ''], [q.b, n[0], n[1], nl ? 'town nl' : 'town be']); if (n[2]) PLACES.push([q.c, 'In viaggio', n[2], '']); } }
+{ const N = { dinant: ['Dinant', 'Vallonia', 'verso Ieper'], ieper: ['Ieper', 'Ypres, Fiandre', 'verso Leuven'], leuven: ['Leuven', 'Lovanio', 'verso Bruxelles'], bruxelles: ['Bruxelles', 'Brussel', 'verso Bruges'], bruges: ['Bruges', 'Brugge', 'verso Sluis, Olanda'], sluis: ['Sluis', 'Olanda', 'verso Cadzand'], cadzand: ['Cadzand', 'Olanda, la spiaggia', 'verso Breskens'], breskens: ['Breskens', 'Olanda, sul mare', 'di nuovo verso Bruges'], bruges2: ['Bruges', 'Brugge, i canali', 'verso Gent'], gent: ['Gent', 'Gand, arrivo'] };
+  for (const k in N) { const q = Q[k], n = N[k], nl = k === 'sluis' || k === 'breskens' || k === 'cadzand'; PLACES.push([q.a, 'Uscita ' + n[0], 'si lascia l’autostrada', ''], [q.b, n[0], n[1], nl ? 'town nl' : 'town be']); if (n[2]) PLACES.push([q.c, 'In viaggio', n[2], '']); } }
 // linea del viaggio: tappe a distanza regolare, con più spazio dove si attraversano le Alpi e il Lussemburgo
-const STOPS = [['Torino', START, START, 'torino'], ['Digione', 6800, 5820, 'digione'], ['Nancy', 9600, 8700, 'nancy'], ...[['Dinant', 'dinant'], ['Ieper', 'ieper'], ['Leuven', 'leuven'], ['Bruxelles', 'bruxelles'], ['Bruges', 'bruges'], ['Sluis', 'sluis'], ['Breskens', 'breskens'], ['Bruges', 'bruges2']].map(([n, k]) => [n, (Q[k].b + Q[k].c) / 2, Q[k].a - 200, k]), ['Gent', STOPD, Q.gent.a - 200, 'gent']];
+const STOPS = [['Torino', START, START, 'torino'], ['Digione', 6800, 5820, 'digione'], ['Nancy', 9600, 8700, 'nancy'], ...[['Dinant', 'dinant'], ['Ieper', 'ieper'], ['Leuven', 'leuven'], ['Bruxelles', 'bruxelles'], ['Bruges', 'bruges'], ['Sluis', 'sluis'], ['Cadzand', 'cadzand'], ['Breskens', 'breskens'], ['Bruges', 'bruges2']].map(([n, k]) => [n, (Q[k].b + Q[k].c) / 2, Q[k].a - 200, k]), ['Gent', STOPD, Q.gent.a - 200, 'gent']];
 const LW = STOPS.map((_, i) => i === 1 ? 2.1 : i === 3 ? 2 : i ? 1 : 0), LT = LW.reduce((a, b) => a + b, 0); let lacc = 0; const LP = STOPS.map((s, i) => [s[1], (lacc += LW[i]) / LT * 100]);
 const lineF = d => { if (d <= LP[0][0]) return 0; for (let i = 1; i < LP.length; i++) if (d <= LP[i][0]) return lerp(LP[i - 1][1], LP[i][1], (d - LP[i - 1][0]) / (LP[i][0] - LP[i - 1][0])); return 100; };
 let lineX = -1;
@@ -2044,7 +2142,7 @@ function advance(dt) { // manda avanti il viaggio alla velocità scelta, a passi
 }
 function step(dt, rt = dt) { // dt = tempo del viaggio, rt = tempo vero (vento, vibrazioni)
   S.t += rt; const run = S.on && !S.pause && !S.hold && S.film < 0; if (run) {
-    let t = min(vMax(S.d), vMax(S.d + S.v * 1.1), vMax(S.d + S.v * 2)); const left = STOPD - S.d; t = min(t, sqrt(max(0, 2 * 1.5 * (left - .1)))); if (!S.fried && S.d < FRD) { const l2 = FRD - S.d; t = min(t, sqrt(max(0, 2 * 1.6 * (l2 - .1)))); if (l2 < .4) { t = 0; if (S.so < 0) S.so = 0; } } if (left < .4) { t = 0; if (!S.end) { S.end = true; S.d = STOPD; S.fin = 0; labels(); } }
+    let t = min(vMax(S.d), vMax(S.d + S.v * 1.1), vMax(S.d + S.v * 2)); const left = STOPD - S.d; t = min(t, sqrt(max(0, 2 * 1.5 * (left - .1)))); const sn = nextSos(); if (sn) { const l2 = sn.d - S.d; t = min(t, sqrt(max(0, 2 * 1.6 * (l2 - .1)))); if (l2 < .4) { t = 0; if (S.so < 0) { S.so = 0; S.sk = SOS.indexOf(sn); } } } if (left < .4) { t = 0; if (!S.end) { S.end = true; S.d = STOPD; S.fin = 0; labels(); } }
     const a = clamp((t - S.v) * 1.4, -4.5, 3.2); S.v = max(0, S.v + a * dt); if (S.end || S.so >= 0) S.v = 0; S.brake = a < -.6 || S.end || S.so >= 0 ? 1 : 0; S.pitch = lerp(S.pitch, clamp(a * .006, -.022, .016), 1 - exp(-dt * 4));
     S.d += S.v * dt / pathAt(S.d).L; moveTraffic(dt);
   }
@@ -2053,18 +2151,19 @@ function step(dt, rt = dt) { // dt = tempo del viaggio, rt = tempo vero (vento, 
   let turn = Math.atan2(-q.fx, -q.fz) - Math.atan2(-p.fx, -p.fz); const curv = turn / 3; S.roll = lerp(S.roll, clamp(curv * S.v * S.v * .0045 - S.laneV * .008, -.035, .035), 1 - exp(-dt * 3));
   const mv = run ? S.v / 36 : 0; chassis.rotation.set(S.pitch + sin(S.t * 9) * .0011 * mv, 0, -S.roll); chassis.position.x = S.film > 5.1 && S.film < 6.6 ? sin(S.t * 62) * .0028 * (1 - ss(6, 6.6, S.film)) : 0; chassis.position.y = (sin(S.t * 13) * .0022 + sin(S.t * 7.3) * .003) * mv;
   if (run) for (const w of wheels) w.rotation.x -= S.v * dt / RWH; const st = clamp(curv * 2.6 * 1.6 - latH * .8, -.4, .4); for (const h of steerW) h.rotation.y = lerp(h.rotation.y, st, .2); wheelRim.rotation.z = lerp(wheelRim.rotation.z, st * 7, .15);
-  hairU.value = S.t; hairW.value = lerp(hairW.value, S.on ? clamp(S.v / 30, .06, 1) * lerp(.08, 1, roofK) : .05, .04); const look = SIGHTS.find(s => s.side && S.on && abs(S.d - s.d + 8) < 30 && !s.road); const hy = look ? -look.side * .62 : sin(S.t * .31) * .13; ladyHead.rotation.y = lerp(ladyHead.rotation.y, hy + (S.on ? 0 : .22), 1 - exp(-dt * 2)); ladyHead.rotation.x = lerp(ladyHead.rotation.x, look ? .13 : 0, .03); manHead.rotation.y = lerp(manHead.rotation.y, look && S.v < 7 ? -look.side * .4 : st * .7 - (S.on ? 0 : .12), 1 - exp(-dt * 2));
+  hairU.value = S.t; hairW.value = lerp(hairW.value, S.on ? max(S.so >= 0 && S.sk ? .20 : 0, clamp(S.v / 30, .06, 1) * lerp(.08, 1, roofK)) : .05, .04); const look = SIGHTS.find(s => s.side && S.on && abs(S.d - s.d + 8) < 30 && !s.road); const hy = look ? -look.side * .62 : sin(S.t * .31) * .13; ladyHead.rotation.y = lerp(ladyHead.rotation.y, hy + (S.on ? 0 : .22), 1 - exp(-dt * 2)); ladyHead.rotation.x = lerp(ladyHead.rotation.x, look ? .13 : 0, .03); manHead.rotation.y = lerp(manHead.rotation.y, look && S.v < 7 ? -look.side * .4 : st * .7 - (S.on ? 0 : .12), 1 - exp(-dt * 2));
   return p;
 }
 // ===================== partenza da film =====================
-function startFilm() { S.film = 0; S.v = 0; filmA = 2.55 + sin(S.t * .12) * .42; setRoof(0); CM.led.emissiveIntensity = .25; A.crank = 0; panels(false); }
-function endFilm() { S.film = -1; setRoof(1); CM.led.emissiveIntensity = 1.9; panels(true); labels(); }
+function startFilm() { S.film = 0; S.pre = 0; S.v = 0; filmA = 2.55 + sin(S.t * .12) * .42; setRoof(0); CM.led.emissiveIntensity = .25; A.crank = 0; panels(false); }
+function endFilm() { preStop(); S.film = -1; setRoof(1); CM.led.emissiveIntensity = 1.9; panels(true); labels(); }
 function roofTick(dt) { // quando comincia a piovere la capote si chiude, quando smette si riapre
   if (roofSnap) { roofSnap = false; setDay(S.d); roofMv = 0; return setRoof(RAIN.value > .3 ? 0 : 1); }
   const to = RAIN.value > .3 ? 0 : 1; if (roofK !== to) { roofMv = .6; setRoof(clamp(roofK + (to ? dt : -dt) / 2.8, 0, 1)); } else roofMv = max(0, roofMv - dt);
 }
 function panels(on) { $('bar').hidden = $('top').hidden = $('mini').hidden = !on; $('skip').hidden = on; }
 function film(dt) {
+  if (S.pre >= 0) return preTick(dt);
   const T = S.film += dt; setRoof(ss(0, 1, clamp((T - .5) / 4.6, 0, 1)) * .4 + clamp((T - .5) / 4.6, 0, 1) * .6); if (T > 5.95) CM.led.emissiveIntensity = 1.9;
   if (T > 5.1 && !A.crank) { A.crank = 1; crank(); } if (T >= FILM) endFilm();
 }
@@ -2091,7 +2190,7 @@ const noSun = m => { // materiali dentro la galleria: niente sole né cielo, sol
   try {
     await document.fonts.load('800 40px Overpass').catch(() => {}); setShadow(2048, 72); setDay(S.d, true);
     await tick('Preparo l’asfalto…'); await makeMaterials(); for (const k of ['road', 'concrete']) MAT[k + 'T'] = noSun(MAT[k].clone());
-    await tick('Lucido la cabrio…'); makeCar(); makeTraffic(); buildWorld(); signsNorth(); buildCities(); tunnelLights(); makeRain(); makeFireworks(); makeTgv(); makeSwans(); makeGulls(); makeFerry(); makeFrites(); showMats(); makeSnack();
+    await tick('Lucido la cabrio…'); makeCar(); makeTraffic(); buildWorld(); signsNorth(); buildCities(); tunnelLights(); makeRain(); makeFireworks(); makeTgv(); makeSwans(); makeGulls(); makeFerry(); makeFrites(); showMats(); makeSnack(); makeCadzand(); preIdle();
     await ensure(START, p => { goBtn.textContent = 'Costruisco Torino e la strada… ' + Math.round(p * 100) + '%'; });
     gatherEnv(car); traffic.forEach(t => gatherEnv(t.g)); envMats.splice(0, envMats.length, ...envMats.filter(m => m !== CM.plate));
     for (const t of traffic) t.g.visible = false; quality(false); labels(); cull(S.d); step(.016); await tick('Accendo il motore…');
@@ -2102,5 +2201,5 @@ const noSun = m => { // materiali dentro la galleria: niente sole né cielo, sol
 goBtn.onclick = () => { window.__partito = true; initAudio(); S.on = true; $('start').style.opacity = 0; setTimeout(() => { $('start').hidden = true; }, 700); startFilm(); labels(); };
 $('skip').onclick = () => { if (S.film >= 0) { shot = ''; endFilm(); } else if (S.fin >= 0 && S.fin < FT.end) S.fin = max(S.fin < FT.dawn ? FT.dawn - .01 : FT.end, S.fin); };
 $('again').onclick = () => jump(START, 'Torino');
-if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') window.__v = { FRD, SO, sosTick, GULL, FERRY, SHOW, showK, seaNear, TG, SWANS, tgvNose, tgvNear, awake: () => [!!wl, wlBusy, !!navigator.wakeLock], FT, FW, duo: () => duo, RAIN, setWipe, tune: () => [tune, A.step, ac && ac.state], TUNES, beat, initAudio, setAC: x => { const o = ac; ac = x; return o; }, A, film: () => S.film, setRoof: t => setRoof(t), startFilm, endFilm, nextReg, sg: () => [sgI, cdI], B, Q, REG, renderInfo: () => renderer.info, go: async (d, v = 0, t = 0) => { if (S.film >= 0) endFilm(); finStop(); S.end = false; S.d = d; sosStop(); setDay(d); roofMv = 0; setRoof(RAIN.value > .3 ? 0 : 1); S.hold = true; await ensure(d); S.hold = false; S.on = true; S.pause = true; S.view = v; S.d = d; S.v = vMax(d); shot = ''; envAt = -1e9; cull(d); $('start').hidden = true; $('bar').hidden = $('top').hidden = $('mini').hidden = false; release(d); }, S, STOPD, camera_: camera, jump, scene, renderer, camera, SIGHTS, CART, step, advance, traffic, shot: () => shot };
+if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') window.__v = { HUG, PT, SM, SOS, CZD, BWD, duoG: () => duo, hood: setHood, FRD, SO, sosTick, GULL, FERRY, SHOW, showK, seaNear, TG, SWANS, tgvNose, tgvNear, awake: () => [!!wl, wlBusy, !!navigator.wakeLock], FT, FW, duo: () => duo, RAIN, setWipe, tune: () => [tune, A.step, ac && ac.state], TUNES, beat, initAudio, setAC: x => { const o = ac; ac = x; return o; }, A, film: () => S.film, setRoof: t => setRoof(t), startFilm, endFilm, nextReg, sg: () => [sgI, cdI], B, Q, REG, renderInfo: () => renderer.info, go: async (d, v = 0, t = 0) => { if (S.film >= 0) endFilm(); finStop(); preStop(); S.end = false; S.d = d; sosStop(); setDay(d); roofMv = 0; setRoof(RAIN.value > .3 ? 0 : 1); S.hold = true; await ensure(d); S.hold = false; S.on = true; S.pause = true; S.view = v; S.d = d; S.v = vMax(d); shot = ''; envAt = -1e9; cull(d); $('start').hidden = true; $('bar').hidden = $('top').hidden = $('mini').hidden = false; release(d); }, S, STOPD, camera_: camera, jump, scene, renderer, camera, SIGHTS, CART, step, advance, traffic, shot: () => shot };
 </script></body></html>

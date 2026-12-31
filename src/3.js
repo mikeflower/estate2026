@@ -197,7 +197,7 @@ function makeCar() {
   chassis.add(seatG); person(seatG, -.36, .22, false); person(seatG, .36, .22, true);
   headSpot = new THREE.SpotLight(0xfff0d8, 0, 90, .5, .6, 1.2); headSpot.position.set(0, .62, -2.2); headSpot.target.position.set(0, -.6, -26); chassis.add(headSpot, headSpot.target);
   bake(ladyHead, ladyHead.children.filter(o => o.material === CM.strand)); bake(manHead); bake(wheelRim); wheels.forEach(w => bake(w)); chassis.add(rollB); bake(seatG, [ladyHead, manHead]); bake(chassis, [wheelRim, rollB, seatG]);
-  makeRoof(Y); makeWipers(); makeWetTail(); makeDuo(); scene.add(car);
+  makeRoof(Y); makeHood(Y); makeWipers(); makeWetTail(); makeDuo(); makeVal(); scene.add(car);
 }
 // ---------- traffico ----------
 const traffic = [];

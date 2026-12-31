@@ -48,7 +48,7 @@ const DET = [
   { key: 'nancy', a: 8900, b: 9350, c: 9880, e: 10300, w: d => -49.5 * ss(9722, 9822, d) }
 ];
 // tappe nuove: [chiave, metri di autostrada prima dell'uscita, metri di città]
-for (const [key, gap, len] of [['dinant', 1500, 640], ['ieper', 800, 480], ['leuven', 780, 480], ['bruxelles', 780, 700], ['bruges', 780, 480], ['sluis', 660, 360], ['breskens', 640, 440], ['bruges2', 660, 420], ['gent', 780, 99999]]) { const a = DET[DET.length - 1].e + gap; DET.push({ key, a, b: a + 400, c: a + 400 + len, e: a + 820 + len }); }
+for (const [key, gap, len] of [['dinant', 1500, 640], ['ieper', 800, 480], ['leuven', 780, 480], ['bruxelles', 780, 700], ['bruges', 780, 480], ['sluis', 660, 360], ['cadzand', 660, 330], ['breskens', 640, 440], ['bruges2', 660, 420], ['gent', 780, 99999]]) { const a = DET[DET.length - 1].e + gap; DET.push({ key, a, b: a + 400, c: a + 400 + len, e: a + 820 + len }); }
 const B = Object.fromEntries(DET.map(q => [q.key, q.b])), Q = Object.fromEntries(DET.map(q => [q.key, q]));
 const STOPD = B.gent + 500, END = Math.ceil((B.gent + 1900) / 200) * 200, LUX = [10460, 11160];
 const PX = [[0, 0], [1150, 0], [1500, 60], [1900, -40], [2300, 40], [2700, -10], [3000, 0], [3560, 0], [3900, -70], [4300, 50], [4700, -30], [5200, 40], [5700, 0], [6000, 0], [7700, 0], [8100, 70], [8500, -20], [8900, 0], [10300, 0], [10700, 60], [11200, -40], [Q.dinant.a, 0]];
@@ -71,7 +71,8 @@ const motor = () => 0;
 
 // acqua: la Mosa a Dinant, i canali di Bruges e Gent, il mare a Breskens
 const uR = d => 195 + 700 * ss(Q.dinant.c + 200, Q.dinant.c + 950, d) + 700 * (1 - ss(B.dinant - 1000, B.dinant - 220, d)), hasR = d => d > B.dinant - 1000 && d < Q.dinant.c + 950;
-const seaK = d => ss(B.breskens - 330, B.breskens - 130, d) * (1 - ss(Q.breskens.c + 130, Q.breskens.c + 330, d));
+const seaAt = (k, d) => ss(B[k] - 330, B[k] - 130, d) * (1 - ss(Q[k].c + 130, Q[k].c + 330, d)), seaK = d => max(seaAt('breskens', d), seaAt('cadzand', d));
+const duneY = (u, d) => { const k = seaAt('cadzand', d); return k ? k * ss(OFF + 13, OFF + 23, u) * (1 - ss(OFF + 33, OFF + 50, u)) * (1.5 + 3.1 * fbm((roadX(d) + u) / 17, d / 46, BIG, 3, 37)) : 0; }; // le dune di Cadzand
 const CUTS = [ // d0, d1, u0, u1
   [B.gent + 80, B.gent + 200, OFF - 27, OFF - 13.5], [B.gent + 380, B.gent + 620, OFF - 40, OFF - 11.5], [B.bruges2 + 80, B.bruges2 + 250, OFF + 11.5, OFF + 34]
 ];
@@ -102,7 +103,7 @@ function terrain(u, d) {
   if (d > 1700 && d < 2130) { const r = hypot((u - 185) * 1.05, d - 1950); h = max(h, y0 + 108 * exp(-((r / 78) ** 2)) + (fbm(wx / 22, d / 22, BIG, 4, 23) - .5) * 26 * exp(-((r / 95) ** 2)) - 2); }   // lo sperone del Forte di Bard
   if (hasR(d)) { const cl = ss(B.dinant + 20, B.dinant + 130, d) * (1 - ss(Q.dinant.c - 60, Q.dinant.c + 110, d)); if (u > 0 && cl) h += cl * (ss(288, 320, u) * (76 + 16 * fbm(wx / 40, d / 40, BIG, 3, 29)) + ss(286, 300, u) * 10 * fbm(wx / 12, d / 12, BIG, 3, 31)); // la rupe di Dinant
     const r = abs(u - uR(d)); h = y0 - .15 + (h - y0 + .15) * (u > uR(d) && cl > .01 ? lerp(ss(40, 150, r), 1, cl) : ss(40, 150, r)); h = lerp(y0 - 6, h, ss(32.2, 34, r)); }
-  if (u > 0) { const k2 = seaK(d); if (k2) h = lerp(h, y0 - .15 - ss(286, 345, u) * 3.9 + ss(262, 274, u) * (1 - ss(280, 296, u)) * 1.1 * fbm(wx / 9, d / 9, BIG, 3, 33), k2); }
+  if (u > 0) { const k2 = seaK(d); if (k2) h = lerp(h, y0 - .15 - ss(286, 345, u) * 3.9 + ss(262, 274, u) * (1 - ss(280, 296, u)) * 1.1 * fbm(wx / 9, d / 9, BIG, 3, 33), k2) + duneY(u, d); }
   if (u < -10 && d > 4400 && d < 7520) { const q = abs(u - RAILU); h = lerp(h, y0 - .7, (1 - ss(8, 18, q)) * ss(RAILD[0] - 8, RAILD[0], d) * (1 - ss(RAILD[1], 7500, d))); h = max(h, h + (y0 + 12 - h) * (1 - ss(9, 23, q)) * ss(4420, 4490, d) * (1 - ss(RAILD[0] - 10, RAILD[0], d))); }
   if (inCut(u, d)) h = y0 - 3.6;
   return h;
@@ -178,6 +179,8 @@ const DAY = [   // d, altezza sole, azimut (0 = dietro l'auto, + = da destra), c
   [Q.bruges.c + 20, 7, -66, 0x24396e, 0xe08e6c, 0xff8a50, .52, .00085, 1.0, .85, 0],
   [Q.bruges.e + 420, 7, 10, 0x2f4c86, 0xf0a676, 0xff9656, .52, .00070, 1.9, .35, 0],
   [B.sluis + 160, 6, 40, 0x2c4682, 0xf4a26e, 0xff8c4c, .52, .00068, 1.9, .6, 0],             // il mulino contro il tramonto
+  [B.cadzand - 60, 5.4, 78, 0x2b437f, 0xf49a62, 0xff8444, .50, .00056, 1.9, .5, 0],          // sole basso sul mare di Cadzand
+  [Q.cadzand.c, 4.6, 88, 0x2b437f, 0xf49a62, 0xff8444, .50, .00056, 1.9, .5, 0],
   [B.breskens + 200, 3.6, 96, 0x2a4078, 0xf6985e, 0xff7c3c, .55, .00050, 1.7, .7, 0],       // il sole tocca il mare
   [Q.breskens.e + 60, .5, 104, 0x18285a, 0x8c6480, 0x0a0a0c, .50, .00070, 0, .9, .4],
   [Q.breskens.e + 61, 34, -52, 0x18285a, 0x8c6480, 0x0a0a0c, .50, .00070, 0, .9, .4],

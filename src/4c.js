@@ -9,7 +9,8 @@ const LEGS = [
   ['Leuven', 'Bruxelles', 'bruxelles', 30, [[4.70, 50.88], [4.35, 50.85]]],
   ['Bruxelles', 'Bruges', 'bruges', 100, [[4.35, 50.85], [4.02, 50.96], [3.70, 51.01], [3.22, 51.21]]],
   ['Bruges', 'Sluis', 'sluis', 20, [[3.22, 51.21], [3.39, 51.31]]],
-  ['Sluis', 'Breskens', 'breskens', 20, [[3.39, 51.31], [3.55, 51.40]]],
+  ['Sluis', 'Cadzand', 'cadzand', 10, [[3.39, 51.31], [3.41, 51.367]]],
+  ['Cadzand', 'Breskens', 'breskens', 15, [[3.41, 51.367], [3.55, 51.40]]],
   ['Breskens', 'Bruges', 'bruges2', 35, [[3.55, 51.40], [3.39, 51.31], [3.22, 51.21]]],
   ['Bruges', 'Gent', 'gent', 50, [[3.22, 51.21], [3.72, 51.05]]]
 ];
@@ -56,7 +57,7 @@ function buildMap(goTo) {
   drawMap($('mapA'), [1.3, 8.9, 44.65, 51.85], 100, { frame: BE, names: [['FRANCIA', 3.3, 47.9], ['ITALIA', 8.35, 44.8], ['SVIZZERA', 7.75, 46.8], ['GERMANIA', 7.75, 50.1], ['OLANDA', 5.25, 51.68], ['Mare del Nord', 2.05, 51.3, 'sea']],
     towns: [['Torino', 7.687, 45.07, -13, 6, 'end'], ['Monte Bianco', 6.907, 45.859, -13, 17, 'end', 1], ['Digione', 5.04, 47.32, -13, 6, 'end'], ['Nancy', 6.18, 48.69, 13, 6, 'start'], ['Lussemburgo', 6.13, 49.61, 13, 6, 'start', 1], ['Dinant', 4.91, 50.26, 12, 17, 'start'], ['Bruxelles', 4.35, 50.85, 12, 17, 'start'], ['Bruges', 3.22, 51.21, 4, 22, 'end']] });
   drawMap($('mapB'), BE, 285, { names: [['BELGIO', 4.45, 50.62], ['FRANCIA', 3.35, 50.2], ['OLANDA', 4.7, 51.54], ['Mare del Nord', 2.82, 51.45, 'sea']],
-    towns: [['Dinant', 4.91, 50.26, -13, 6, 'end'], ['Ieper', 2.89, 50.85, 2, 25, 'middle'], ['Leuven', 4.70, 50.88, 0, -13, 'middle'], ['Bruxelles', 4.35, 50.85, 0, 24, 'middle'], ['Bruges', 3.22, 51.21, -12, 14, 'end'], ['Sluis', 3.39, 51.31, 13, 9, 'start'], ['Breskens', 3.55, 51.40, 13, -3, 'start'], ['Gent', 3.72, 51.05, 11, -8, 'start']] });
+    towns: [['Dinant', 4.91, 50.26, -13, 6, 'end'], ['Ieper', 2.89, 50.85, 2, 25, 'middle'], ['Leuven', 4.70, 50.88, 0, -13, 'middle'], ['Bruxelles', 4.35, 50.85, 0, 24, 'middle'], ['Bruges', 3.22, 51.21, -12, 14, 'end'], ['Sluis', 3.39, 51.31, 13, 9, 'start'], ['Cadzand', 3.41, 51.367, -12, -4, 'end'], ['Breskens', 3.55, 51.40, 13, -3, 'start'], ['Gent', 3.72, 51.05, 11, -8, 'start']] });
   drawMap($('mapC'), [1.3, 8.9, 44.65, 51.85], 100, { mini: 1 });
   LEGS.forEach(([a, b, k, km], i) => { const e = document.createElement('button'); e.innerHTML = '<span></span><b></b>'; e.children[0].textContent = a + ' → ' + b; e.children[1].textContent = km + ' km'; e.setAttribute('aria-label', `Da ${a} a ${b}, circa ${km} chilometri. Vai a ${b}`); e.onclick = () => goTo(k, b); $('legs').append(e); });
   for (const e of document.querySelectorAll('.kmTot')) e.textContent = nf(KM);

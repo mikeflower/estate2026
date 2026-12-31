@@ -8,21 +8,21 @@ Viaggio panoramico in 3D dell'estate 2026 su una cabrio sportiva: si parte da To
 l'auto esce dall'autostrada a ogni tappa, passa davanti ai monumenti e poi rientra.
 
 **Percorso:** Torino → A5 Torino–Aosta → tunnel del Monte Bianco → Digione → Nancy → Lussemburgo (di passaggio) →
-Dinant → Ieper → Leuven → Bruxelles → Bruges → Sluis (mulino a vento) → Breskens (faro) → Bruges → Gent
+Dinant → Ieper → Leuven → Bruxelles → Bruges → Sluis (mulino a vento) → Cadzand (spiaggia) → Breskens (faro) → Bruges → Gent
 
 ## Come si guarda
 
 Apri `index.html` con un browser recente e premi **Parti**. Serve la connessione a internet,
 perché la libreria 3D e il carattere delle scritte si caricano dalla rete.
-Il viaggio parte a 6× con la grafica alta e tiene sempre la velocità scelta: dura circa 5 minuti
-(circa 7 a 4×, 27 a 1×). Si parte da Torino di notte e si arriva a Gent all'alba.
+Il viaggio parte a 6× con la grafica alta e tiene sempre la velocità scelta: dura circa 5 minuti e mezzo
+(circa 8 a 4×, 29 a 1×). Si parte da Torino di notte, dopo aver caricato la valigia nel cofano, e si arriva a Gent all'alba.
 Quando piove, a Leuven, la capote si chiude; poi si riapre davanti all'arcobaleno. In Borgogna il TGV sorpassa l'auto tra i vigneti. A Bruxelles la Grand-Place si accende di luci colorate,
-a Bruges ci si ferma a mangiare le patatine fritte sotto il Belfort e a Breskens i gabbiani girano intorno al faro mentre passa il traghetto. Di notte, sui canali di Bruges, ci sono i cigni e i fuochi d'artificio.
+a Bruges ci si ferma a mangiare un waffle con la panna sotto il Belfort, a Cadzand si cammina tra le dune fino alla spiaggia e a Breskens i gabbiani girano intorno al faro mentre passa il traghetto. Di notte, sui canali di Bruges, ci sono i cigni e i fuochi d'artificio.
 A Gent il viaggio finisce davanti all'alba, con i titoli di coda. Sul telefono lo schermo resta acceso finché il viaggio va.
 
 Il link resta sempre lo stesso: all'apertura la pagina legge `versione.txt` e, se ne esiste una più nuova, si ricarica da sola. `build.py` scrive insieme `index.html` e `versione.txt`: vanno caricati tutti e due.
 I cartelli stradali compaiono anche in grande sullo schermo, così si leggono a ogni velocità. I nomi in basso portano direttamente alle tappe.
-Il bottone con i tre puntini apre le opzioni; la cartina mostra il percorso reale e i chilometri (circa 1.520, stimati).
+Il bottone con i tre puntini apre le opzioni; la cartina mostra il percorso reale e i chilometri (circa 1.525, stimati).
 
 ## Come si modifica
 
