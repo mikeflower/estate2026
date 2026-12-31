@@ -20,13 +20,15 @@ Ogni tappa ha la sua giornata: a Digione, Nancy, Dinant, Ieper e Bruges si arriv
 A Digione ci si ferma per un brindisi con il Borgogna, a Nancy per due passi in Place Stanislas; a Dinant si passeggia tra i sassofoni del ponte e il lungofiume, accanto a un battello; a Ieper si arriva alla Porta di Menin al tramonto.
 In Borgogna il TGV sorpassa l'auto tra i vigneti. A Leuven si arriva di sera sotto la pioggia, con la capote chiusa: si lascia l'auto in hotel e si gira sotto l'ombrello; il mattino dopo c'è l'arcobaleno e si va in treno a Bruxelles:
 l'Atomium, il Manneken Pis e, la sera, la Grand-Place illuminata a colori. Si torna in treno a dormire a Leuven, e al mattino si riparte in cabrio con la capote aperta.
-A Bruges ci si ferma a mangiare un waffle con la panna sotto il Belfort. Il giorno dopo si va in gita in Olanda: a Sluis si scende a vedere il mulino, a Cadzand si cammina tra le dune fino alla spiaggia e a Breskens i gabbiani girano intorno al faro mentre passa il traghetto: lì ci scappa anche un selfie. La sera si torna in hotel a Bruges e si passeggia lungo i canali, con i cigni e i fuochi d'artificio.
+A Bruges ci si ferma a mangiare un waffle con la panna sotto il Belfort. Il giorno dopo si va in gita in Olanda, senza autostrada: una provinciale tra canali, pioppi, mucche e piste ciclabili. A Sluis si scende a vedere il mulino, a Cadzand si cammina tra le dune fino alla spiaggia e a Breskens i gabbiani girano intorno al faro mentre passa il traghetto: lì ci scappa anche un selfie. La sera si torna in hotel a Bruges e si passeggia lungo i canali, con i cigni e i fuochi d'artificio.
 Il mattino dopo si va in treno a Gent, si passeggia tra il castello e la chiesa di San Nicola, si guarda il tramonto sul canale e la sera si torna a Bruges.
 Il mattino seguente si riprende l'auto, si passa tra i mulini, e via: rientro lampo a Torino, dove si scaricano le valigie piene di adesivi delle tappe, con i titoli di coda. Sul telefono lo schermo resta acceso finché il viaggio va.
 
 Il link resta sempre lo stesso: all'apertura la pagina legge `versione.txt` e, se ne esiste una più nuova, si ricarica da sola. `build.py` scrive insieme `index.html` e `versione.txt`: vanno caricati tutti e due.
 I cartelli stradali compaiono anche in grande sullo schermo, così si leggono a ogni velocità. I nomi in basso portano direttamente alle tappe.
 Il bottone con i tre puntini apre le opzioni; la cartina mostra il percorso reale e i chilometri (circa 2.715 tra andata e ritorno, stimati).
+
+La musica è originale e cambia con i luoghi: da Torino a Digione è notturna, con i tamburi che entrano all'uscita dal tunnel del Monte Bianco.
 
 ## Come si modifica
 

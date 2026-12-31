@@ -76,7 +76,7 @@ function scatter(kind, list, parent, cast = true) { // list: [x, y, z, scala, ti
   if (!list.length) return; const [leaf, trunk] = GEO[kind];
   for (const [g, m] of [[leaf, MAT[FOL[kind] || 'leaf']], [trunk, MAT.bark]]) { if (!g) continue; const im = new THREE.InstancedMesh(g, m, list.length); list.forEach(([x, y, z, s, t], i) => { im.setMatrixAt(i, _m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(0, x * 7.13 + z, 0)), _s.set(s, s * (.9 + h2(i, 3, 5) * .25), s))); if (m !== MAT.bark) im.setColorAt(i, c1.setHSL(.24 + (h2(i, 7, 2) - .5) * .06, .16, t || .8)); }); im.castShadow = cast; im.receiveShadow = kind !== 'far'; parent.add(im); }
 }
-const freeSpot = (u, d) => { if (abs(u) < 21) return false; if (abs(u - RAILU) < 11 && d > 4540 && d < 7420) return false; if (u < -20 && u > (nearSt(d) ? -112 : -64) && RAILB.some(([a, b]) => d > a - 30 && d < b + 30)) return false; if (viaK(d) > .1 && abs(u) < 60) return false; if (hypot(u - 185, d - 1950) < 46) return false; if (hasR(d) && abs(u - uR(d)) < 45) return false; if (u > 262 && seaK(d) > .02) return false; if (d > TUN[0] - 25 && d < TUN[1] + 25 && abs(u) < 60) return false; const q = detAt(d); if (!q) return true; if (inCity(d)) return u < 105 || u > 390; return abs(u - offAt(d)) > 15 && !(u > 0 && u < offAt(d) && offAt(d) < 40); };
+const freeSpot = (u, d) => { if (abs(u) < 21) return false; if (inNL(d) && (d > HW0 && d < HW0 + 500 || d > HW1 - 500 && d < HW1) && abs(u - veer(d)) < 44) return false; if (abs(u - RAILU) < 11 && d > 4540 && d < 7420) return false; if (u < -20 && u > (nearSt(d) ? -112 : -64) && RAILB.some(([a, b]) => d > a - 30 && d < b + 30)) return false; if (viaK(d) > .1 && abs(u) < 60) return false; if (hypot(u - 185, d - 1950) < 46) return false; if (hasR(d) && abs(u - uR(d)) < 45) return false; if (u > 262 && seaK(d) > .02) return false; if (d > TUN[0] - 25 && d < TUN[1] + 25 && abs(u) < 60) return false; const q = detAt(d); if (!q) return true; if (inCity(d)) return u < 105 || u > 390; return abs(u - offAt(d)) > 15 && !(u > 0 && u < offAt(d) && offAt(d) < 40); };
 
 const COLS = [0, 5, 10, 17, 21, 26, 32, 40, 50, 62, 76, 92, 110, 132, 156, 182, 210, 240, 275, 312, 352, 395, 440, 490, 545, 605, 670, 740, 820, 910, 1010, 1130, 1300, 1550, 1900];
 const US = [...COLS.slice(1).reverse().map(v => -v), ...COLS];
@@ -146,7 +146,7 @@ function buildWorld() {
   const railOff = d => DET.some(q => (d > q.a - 40 && d < q.b) || (d > q.c && d < q.e + 60)), pg = new THREE.BoxGeometry(.1, .8, .06).translate(0, .4, 0), pm = new THREE.MeshStandardMaterial({ color: 0x9ba1a7, metalness: .8, roughness: .45 });
   // autostrada: due carreggiate di 13 m, spartitraffico e guardrail
   for (let d0 = 0; d0 < END; d0 += 200) region(d0, d0 + 200, 2200, function* () {
-    const postL = []; for (const d of [d0, d0 + 100]) { const inT = d >= TUN[0] - 1 && d < TUN[1] - 50, near = DET.some(q => (d + 100 > q.a - 180 && d < q.a + 130) || (d + 100 > q.c + 200 && d < q.e + 60));
+    const postL = []; for (const d of [d0, d0 + 100]) { if (d >= HW0 && d < HW1) continue; const inT = d >= TUN[0] - 1 && d < TUN[1] - 50, near = DET.some(q => (d + 100 > q.a - 180 && d < q.a + 130) || (d + 100 > q.c + 200 && d < q.e + 60));
       ribbon(d, d + 100, 5, [[2.4, 0, 0], [15.4, 0, 1]], zero, 12, inT ? MAT.roadT : near ? MAT.roadExit : MAT.road, 2200); ribbon(d, d + 100, 5, [[-15.4, 0, 1], [-2.4, 0, 0]], zero, 12, inT ? MAT.roadT : MAT.road, 2200);
       if (d >= TUN[0] - 1 && d < TUN[1]) continue; ribbon(d, d + 100, 10, [[-2.4, .02, 0], [2.4, .02, 4.8]], zero, 1, MAT.concrete, 900); yield;
       for (const [u, s] of [[1.7, 1], [-1.7, -1], [15.9, -1], [-15.9, 1]]) { if (u > 10 && (railOff(d) || railOff(d + 100) || railOff(d + 50))) continue; ribbon(d, d + 100, 10, RP(s).map(p => [p[0] + u, p[1], p[2]]), zero, 1, MAT.rail, 600).castShadow = true; for (let k = 0; k < 25; k++) postL.push([roadX(d + k * 4) + u - s * .05, roadY(d + k * 4), -(d + k * 4)]); } yield; }
@@ -154,14 +154,14 @@ function buildWorld() {
   });
   // svincoli e rientri
   const rampP = [[-4, 0, 0], [4, 0, 1]];
-  for (const q of DET) for (const [a, b] of [[q.a, q.b], [q.c, q.e]]) { if (a < 0 || a > END) continue; region(a, b, 1500, function* () { for (let d = a; d < b - 1; d += 75) { ribbon(d, min(b, d + 75), 3, rampP.map(p => [p[0], -.03, p[2]]), offAt, 8, MAT.ramp, 900); yield; } }); }
+  for (const q of DET) for (const [a, b] of [[q.a, q.b], [q.c, q.e]]) { if (a < 0 || a > END || a >= NL0 - 1 && b <= NL1 + 1) continue; region(a, b, 1500, function* () { for (let d = a; d < b - 1; d += 75) { ribbon(d, min(b, d + 75), 3, rampP.map(p => [p[0], -.03, p[2]]), offAt, 8, MAT.ramp, 900); yield; } }); }
   // viadotti: impalcato, parapetti, pile e fiume
   for (const [a, b] of VIA) region(a, b, 1600, function* () {
     for (const s of [-1, 1]) { ribbon(a, b, 10, s > 0 ? [[15.4, 0, 0], [16.6, 0, 1.2], [16.6, -1.1, 2.3], [12.5, -1.6, 6.5], [11, -3.4, 8.5], [4, -3.4, 15.5], [2.4, -1.4, 18]] : [[-2.4, -1.4, 0], [-4, -3.4, 2.5], [-11, -3.4, 9.5], [-12.5, -1.6, 11.5], [-16.6, -1.1, 15.7], [-16.6, 0, 16.8], [-15.4, 0, 18]], zero, 1, MAT.concrete, 1600).castShadow = true; yield; }
     const K = new Kit(); for (let d = a + 55; d < b - 40; d += 46) for (const s of [-1, 1]) { K.push(roadX(d) + s * 7.5, 0, -d); const t = terrain(s * 7.5, d), y = roadY(d) - 3.4; K.box('concrete', 4.6, y - t + 3, 2.4, 0, t - 3, 0); K.box('concrete', 7.4, 1.6, 2.8, 0, y - 1.6, 0); K.pop(); } addChunk(yield* K.gen(), a, b, 1600);
     const m = (a + b) / 2, wg = new THREE.PlaneGeometry(1500, 46, 1, 1).rotateX(-PI / 2), uv = wg.attributes.uv; for (let i = 0; i < 4; i++) uv.setXY(i, uv.getX(i) * 1500, uv.getY(i) * 46); const w = new THREE.Mesh(wg, MAT.water); w.position.set(roadX(m), terrain(0, m) + 1.4, -m); w.rotation.y = .12; w.receiveShadow = true; addChunk(new THREE.Group().add(w), a, b, 1500);
   });
-  tunnel(); signs();
+  roadsNL(); tunnel(); signs();
 }
 
 // ===================== galleria del Monte Bianco =====================

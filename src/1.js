@@ -52,9 +52,10 @@ const DET = [
 for (const [key, gap, len] of [['dinant', 1500, 640], ['ieper', 800, 480], ['leuven', 780, 500], ['bruxelles', 780, 700], ['leuven2', 780, 240], ['bruges', 780, 480], ['sluis', 660, 360], ['cadzand', 660, 330], ['breskens', 640, 440], ['bruges2', 660, 540], ['gent', 780, 840], ['bruges3', 700, 550]]) { const a = DET[DET.length - 1].e + gap; DET.push({ key, a, b: a + 400, c: a + 400 + len, e: a + 820 + len }); }
 const B = Object.fromEntries(DET.map(q => [q.key, q.b])), Q = Object.fromEntries(DET.map(q => [q.key, q]));
 const LV1 = B.leuven + 424, BXD = B.bruxelles + 340, LV3 = B.leuven2 + 42, ST1 = B.bruges2 + 444, ST3 = B.bruges3 + 42, STOPD = B.gent + 500, HY0 = Q.bruges3.e + 160, HE = HY0 + 1000, END = Math.ceil((HY0 + 2400) / 200) * 200, LUX = [10460, 11160];
+const NLK = ['bruges', 'sluis', 'cadzand', 'breskens'], NL0 = Q.bruges.c, NL1 = B.bruges2; // la gita in Olanda: niente autostrada, solo strade di campagna
 const PX = [[0, 0], [1150, 0], [1500, 60], [1900, -40], [2300, 40], [2700, -10], [3000, 0], [3560, 0], [3900, -70], [4300, 50], [4700, -30], [5200, 40], [5700, 0], [6000, 0], [7700, 0], [8100, 70], [8500, -20], [8900, 0], [10300, 0], [10700, 60], [11200, -40], [Q.dinant.a, 0]];
 const PY = [[0, 0], [1150, 0], [1500, 6], [2000, 22], [2600, 40], [3000, 46], [3560, 46], [4000, 34], [4700, 10], [5300, 4], [5600, 12], [6000, 0], [7700, 0], [8000, 8], [8400, 0], [8700, 5], [8900, 0], [10300, 0], [10650, 15], [10950, 7], [11250, 13], [Q.dinant.a - 100, 0]];
-for (let i = 3; i < DET.length; i++) { const e = DET[i].e, a = i + 1 < DET.length ? DET[i + 1].a : END; if (e > END) break; const m = (e + a) / 2; PX.push([e, 0], [m, i % 2 ? 46 : -46], [a, 0]); PY.push([e, 0], [m, 4], [a, 0]); }
+for (let i = 3; i < DET.length; i++) { const e = DET[i].e, a = i + 1 < DET.length ? DET[i + 1].a : END; if (e > END) break; const m = (e + a) / 2; const w = i % 2 ? 36 : -36; if (NLK.includes(DET[i].key)) { PX.push([e, 0], [lerp(e, a, .3), w], [lerp(e, a, .7), -w], [a, 0]); PY.push([e, 0], [a, 0]); continue; } PX.push([e, 0], [m, i % 2 ? 46 : -46], [a, 0]); PY.push([e, 0], [m, 4], [a, 0]); }
 const roadX = pchip(PX), roadY = pchip(PY);
 const detAt = d => DET.find(q => d > q.a && d < q.e);
 const offAt = d => { const q = detAt(d); if (!q) return LANE; const o = OFF + (q.w ? q.w(d) : 0); return LANE + (o - LANE) * (d < q.b ? ss(q.a, q.b, d) : d > q.c ? 1 - ss(q.c, q.e, d) : 1); };
@@ -69,13 +70,18 @@ function pathAt(d, off = offAt) {                                 // posizione e
   return { x, y, z: -d, fx: sl / L, fz: -1 / L, rx: 1 / L, rz: sl / L, L, pitch: Math.atan((roadY(d + 1) - y)) };
 }
 const motor = () => 0;
+const inNL = d => d > NL0 && d < NL1, NLS = NLK.map((k, i) => [Q[k].c, B[NLK[i + 1] || 'bruges2']]); // i quattro tratti di campagna
+const rcAt = d => { let k = 0; for (const [a, b] of NLS) k = max(k, ss(a + 10, a + 70, d) * (1 - ss(b - 70, b - 10, d))); return offAt(d) - 1.75 * k; }; // mezzeria della provinciale: l'auto tiene la destra
+const HW0 = Math.ceil((NL0 + 60) / 100) * 100, HW1 = floor((NL1 - 100) / 100) * 100, veer = d => d < (HW0 + HW1) / 2 ? -600 * max(0, (d - HW0) / 500) ** 2 : -600 * max(0, (HW1 - d) / 500) ** 2; // dove l'autostrada piega via
+const NLSIGN = [], DBR = Math.round((Q.bruges.e + Q.sluis.a) / 20) * 10; // cartelli lungo la provinciale; ponte levatoio
 
 // acqua: la Mosa a Dinant, i canali di Bruges e Gent, il mare a Breskens
 const uR = d => 195 + 700 * ss(Q.dinant.c + 200, Q.dinant.c + 950, d) + 700 * (1 - ss(B.dinant - 1000, B.dinant - 220, d)), hasR = d => d > B.dinant - 1000 && d < Q.dinant.c + 950;
 const seaAt = (k, d) => ss(B[k] - 330, B[k] - 130, d) * (1 - ss(Q[k].c + 130, Q[k].c + 330, d)), seaK = d => max(seaAt('breskens', d), seaAt('cadzand', d));
 const duneY = (u, d) => { const k = seaAt('cadzand', d); return k ? k * ss(OFF + 13, OFF + 23, u) * (1 - ss(OFF + 33, OFF + 50, u)) * (1.5 + 3.1 * fbm((roadX(d) + u) / 17, d / 46, BIG, 3, 37)) : 0; }; // le dune di Cadzand
 const CUTS = [ // d0, d1, u0, u1
-  [B.gent + 80, B.gent + 200, OFF - 27, OFF - 13.5], [B.gent + 380, B.gent + 620, OFF - 40, OFF - 11.5], [B.bruges3 + 270, B.bruges3 + 466, OFF - 27, OFF - 13.5], [B.bruges2 + 80, B.bruges2 + 250, OFF + 11.5, OFF + 34]
+  [B.gent + 80, B.gent + 200, OFF - 27, OFF - 13.5], [B.gent + 380, B.gent + 620, OFF - 40, OFF - 11.5], [B.bruges3 + 270, B.bruges3 + 466, OFF - 27, OFF - 13.5], [B.bruges2 + 80, B.bruges2 + 250, OFF + 11.5, OFF + 34],
+  [Q.bruges.e + 20, Q.sluis.a - 20, -16, -1] // la Damse Vaart (sempre per ultima)
 ];
 const RAILU = -44, RAILD = [4560, 7400]; // la ferrovia del TGV: distanza dall'autostrada, inizio e fine
 // un giorno per tappa: [città, arrivo in hotel, ritorno in hotel la sera, prossima meta, classe del cartello, nome]
@@ -94,7 +100,7 @@ function terrain(u, d) {
   const wx = roadX(d) + u;
   // pianura e colline dolci
   const flat = q ? (u > 0 ? 430 : 40) : 30;
-  const roll = ss(flat, flat + 260, au) * (fbm(wx / 260, d / 260, BIG, 3, 5) - .28) * rollA(d) * plain(d);
+  const roll = ss(flat, flat + 260, au) * (fbm(wx / 260, d / 260, BIG, 3, 5) - .28) * rollA(d) * plain(d) * (1 - ss(NL0 - 100, NL0, d) * (1 - ss(NL1, NL1 + 100, d)));
   h += roll;
   if (d > 4900 && d < 7600 && u < 0) h += ss(130, 640, au) * 62 * ss(4900, 5400, d) * (1 - ss(7100, 7600, d));     // la Côte d'Or
   if (d < 1500 && u < 0) h += ss(420, 1100, au) * 120 * (1 - ss(1100, 1500, d));                                    // collina torinese
@@ -306,6 +312,11 @@ async function makeMaterials() {
     for (let i = 0; i < 9000; i++) { const v = 56 + rnd() * 60; R(rnd() * 512, rnd() * 512, 1.6, 1.6, `rgb(${v},${v},${v})`, .42 + rnd() * .16, .86); }
     R(.9 * px, 0, .15 * px, 512, '#e6e5df', .56, .6); R(6.4 * px, 0, .15 * px, 512, '#e6e5df', .56, .6); grime(g, 512, 512, .22, 33);
   }));
+  MAT.lane = STD({ vertexColors: false }, drawn(512, 512, 1, 1, 1.4, (R, P, g) => { // provinciale a due corsie
+    R(0, 0, 512, 512, '#58585a', .5, .88); for (let i = 0; i < 9000; i++) { const v = 62 + rnd() * 60; R(rnd() * 512, rnd() * 512, 1.6, 1.6, `rgb(${v},${v},${v})`, .42 + rnd() * .16, .86); }
+    R(14, 0, 9, 512, '#e6e5df', .56, .6); R(489, 0, 9, 512, '#e6e5df', .56, .6); R(251, 0, 10, 190, '#e6e5df', .56, .6); grime(g, 512, 512, .26, 35); }));
+  MAT.fiets = STD({ vertexColors: false }, drawn(256, 512, 1, 1, 1.2, (R, P, g) => { // pista ciclabile rossa
+    R(0, 0, 256, 512, '#8a4238', .5, .9); for (let i = 0; i < 5000; i++) { const v = rnd(); R(rnd() * 256, rnd() * 512, 2, 2, `rgb(${110 + v * 60 | 0},${50 + v * 34 | 0},${44 + v * 26 | 0})`, .42 + rnd() * .16, .9); } R(123, 0, 9, 90, '#e6e2d8', .56, .7); grime(g, 256, 512, .2, 37); }));
   // pietra da pavimentazione a corsi sfalsati
   const pave = (tone, bw, bh, s) => surf(512, 4, 3.2, (u, v) => {
     const ny = round4(1 / bh), row = floor(v * ny), nx = round4(1 / bw), uu = u * nx + (row % 2) * .5, col = floor(uu) % nx, fx = uu - floor(uu), fy = v * ny - row, e = min(min(fx, 1 - fx) / bh * bw, min(fy, 1 - fy));

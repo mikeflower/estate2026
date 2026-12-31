@@ -5,7 +5,7 @@
 // Il link resta sempre lo stesso: se sul sito c'è una versione più nuova di quella in memoria, la pagina si ricarica da sola.
 (function () {
   if (!/(\.github\.io|^localhost)$/.test(location.hostname)) return;
-  var mia = '5dc935b4db07', u = new URL(location.href), provata = u.searchParams.get('agg');
+  var mia = '366bb7b2374a', u = new URL(location.href), provata = u.searchParams.get('agg');
   if (provata) { u.searchParams.delete('agg'); history.replaceState(null, '', u); }
   function guarda() {
     if (window.__partito || !window.fetch) return;
@@ -188,9 +188,10 @@ const DET = [
 for (const [key, gap, len] of [['dinant', 1500, 640], ['ieper', 800, 480], ['leuven', 780, 500], ['bruxelles', 780, 700], ['leuven2', 780, 240], ['bruges', 780, 480], ['sluis', 660, 360], ['cadzand', 660, 330], ['breskens', 640, 440], ['bruges2', 660, 540], ['gent', 780, 840], ['bruges3', 700, 550]]) { const a = DET[DET.length - 1].e + gap; DET.push({ key, a, b: a + 400, c: a + 400 + len, e: a + 820 + len }); }
 const B = Object.fromEntries(DET.map(q => [q.key, q.b])), Q = Object.fromEntries(DET.map(q => [q.key, q]));
 const LV1 = B.leuven + 424, BXD = B.bruxelles + 340, LV3 = B.leuven2 + 42, ST1 = B.bruges2 + 444, ST3 = B.bruges3 + 42, STOPD = B.gent + 500, HY0 = Q.bruges3.e + 160, HE = HY0 + 1000, END = Math.ceil((HY0 + 2400) / 200) * 200, LUX = [10460, 11160];
+const NLK = ['bruges', 'sluis', 'cadzand', 'breskens'], NL0 = Q.bruges.c, NL1 = B.bruges2; // la gita in Olanda: niente autostrada, solo strade di campagna
 const PX = [[0, 0], [1150, 0], [1500, 60], [1900, -40], [2300, 40], [2700, -10], [3000, 0], [3560, 0], [3900, -70], [4300, 50], [4700, -30], [5200, 40], [5700, 0], [6000, 0], [7700, 0], [8100, 70], [8500, -20], [8900, 0], [10300, 0], [10700, 60], [11200, -40], [Q.dinant.a, 0]];
 const PY = [[0, 0], [1150, 0], [1500, 6], [2000, 22], [2600, 40], [3000, 46], [3560, 46], [4000, 34], [4700, 10], [5300, 4], [5600, 12], [6000, 0], [7700, 0], [8000, 8], [8400, 0], [8700, 5], [8900, 0], [10300, 0], [10650, 15], [10950, 7], [11250, 13], [Q.dinant.a - 100, 0]];
-for (let i = 3; i < DET.length; i++) { const e = DET[i].e, a = i + 1 < DET.length ? DET[i + 1].a : END; if (e > END) break; const m = (e + a) / 2; PX.push([e, 0], [m, i % 2 ? 46 : -46], [a, 0]); PY.push([e, 0], [m, 4], [a, 0]); }
+for (let i = 3; i < DET.length; i++) { const e = DET[i].e, a = i + 1 < DET.length ? DET[i + 1].a : END; if (e > END) break; const m = (e + a) / 2; const w = i % 2 ? 36 : -36; if (NLK.includes(DET[i].key)) { PX.push([e, 0], [lerp(e, a, .3), w], [lerp(e, a, .7), -w], [a, 0]); PY.push([e, 0], [a, 0]); continue; } PX.push([e, 0], [m, i % 2 ? 46 : -46], [a, 0]); PY.push([e, 0], [m, 4], [a, 0]); }
 const roadX = pchip(PX), roadY = pchip(PY);
 const detAt = d => DET.find(q => d > q.a && d < q.e);
 const offAt = d => { const q = detAt(d); if (!q) return LANE; const o = OFF + (q.w ? q.w(d) : 0); return LANE + (o - LANE) * (d < q.b ? ss(q.a, q.b, d) : d > q.c ? 1 - ss(q.c, q.e, d) : 1); };
@@ -205,13 +206,18 @@ function pathAt(d, off = offAt) {                                 // posizione e
   return { x, y, z: -d, fx: sl / L, fz: -1 / L, rx: 1 / L, rz: sl / L, L, pitch: Math.atan((roadY(d + 1) - y)) };
 }
 const motor = () => 0;
+const inNL = d => d > NL0 && d < NL1, NLS = NLK.map((k, i) => [Q[k].c, B[NLK[i + 1] || 'bruges2']]); // i quattro tratti di campagna
+const rcAt = d => { let k = 0; for (const [a, b] of NLS) k = max(k, ss(a + 10, a + 70, d) * (1 - ss(b - 70, b - 10, d))); return offAt(d) - 1.75 * k; }; // mezzeria della provinciale: l'auto tiene la destra
+const HW0 = Math.ceil((NL0 + 60) / 100) * 100, HW1 = floor((NL1 - 100) / 100) * 100, veer = d => d < (HW0 + HW1) / 2 ? -600 * max(0, (d - HW0) / 500) ** 2 : -600 * max(0, (HW1 - d) / 500) ** 2; // dove l'autostrada piega via
+const NLSIGN = [], DBR = Math.round((Q.bruges.e + Q.sluis.a) / 20) * 10; // cartelli lungo la provinciale; ponte levatoio
 
 // acqua: la Mosa a Dinant, i canali di Bruges e Gent, il mare a Breskens
 const uR = d => 195 + 700 * ss(Q.dinant.c + 200, Q.dinant.c + 950, d) + 700 * (1 - ss(B.dinant - 1000, B.dinant - 220, d)), hasR = d => d > B.dinant - 1000 && d < Q.dinant.c + 950;
 const seaAt = (k, d) => ss(B[k] - 330, B[k] - 130, d) * (1 - ss(Q[k].c + 130, Q[k].c + 330, d)), seaK = d => max(seaAt('breskens', d), seaAt('cadzand', d));
 const duneY = (u, d) => { const k = seaAt('cadzand', d); return k ? k * ss(OFF + 13, OFF + 23, u) * (1 - ss(OFF + 33, OFF + 50, u)) * (1.5 + 3.1 * fbm((roadX(d) + u) / 17, d / 46, BIG, 3, 37)) : 0; }; // le dune di Cadzand
 const CUTS = [ // d0, d1, u0, u1
-  [B.gent + 80, B.gent + 200, OFF - 27, OFF - 13.5], [B.gent + 380, B.gent + 620, OFF - 40, OFF - 11.5], [B.bruges3 + 270, B.bruges3 + 466, OFF - 27, OFF - 13.5], [B.bruges2 + 80, B.bruges2 + 250, OFF + 11.5, OFF + 34]
+  [B.gent + 80, B.gent + 200, OFF - 27, OFF - 13.5], [B.gent + 380, B.gent + 620, OFF - 40, OFF - 11.5], [B.bruges3 + 270, B.bruges3 + 466, OFF - 27, OFF - 13.5], [B.bruges2 + 80, B.bruges2 + 250, OFF + 11.5, OFF + 34],
+  [Q.bruges.e + 20, Q.sluis.a - 20, -16, -1] // la Damse Vaart (sempre per ultima)
 ];
 const RAILU = -44, RAILD = [4560, 7400]; // la ferrovia del TGV: distanza dall'autostrada, inizio e fine
 // un giorno per tappa: [città, arrivo in hotel, ritorno in hotel la sera, prossima meta, classe del cartello, nome]
@@ -230,7 +236,7 @@ function terrain(u, d) {
   const wx = roadX(d) + u;
   // pianura e colline dolci
   const flat = q ? (u > 0 ? 430 : 40) : 30;
-  const roll = ss(flat, flat + 260, au) * (fbm(wx / 260, d / 260, BIG, 3, 5) - .28) * rollA(d) * plain(d);
+  const roll = ss(flat, flat + 260, au) * (fbm(wx / 260, d / 260, BIG, 3, 5) - .28) * rollA(d) * plain(d) * (1 - ss(NL0 - 100, NL0, d) * (1 - ss(NL1, NL1 + 100, d)));
   h += roll;
   if (d > 4900 && d < 7600 && u < 0) h += ss(130, 640, au) * 62 * ss(4900, 5400, d) * (1 - ss(7100, 7600, d));     // la Côte d'Or
   if (d < 1500 && u < 0) h += ss(420, 1100, au) * 120 * (1 - ss(1100, 1500, d));                                    // collina torinese
@@ -442,6 +448,11 @@ async function makeMaterials() {
     for (let i = 0; i < 9000; i++) { const v = 56 + rnd() * 60; R(rnd() * 512, rnd() * 512, 1.6, 1.6, `rgb(${v},${v},${v})`, .42 + rnd() * .16, .86); }
     R(.9 * px, 0, .15 * px, 512, '#e6e5df', .56, .6); R(6.4 * px, 0, .15 * px, 512, '#e6e5df', .56, .6); grime(g, 512, 512, .22, 33);
   }));
+  MAT.lane = STD({ vertexColors: false }, drawn(512, 512, 1, 1, 1.4, (R, P, g) => { // provinciale a due corsie
+    R(0, 0, 512, 512, '#58585a', .5, .88); for (let i = 0; i < 9000; i++) { const v = 62 + rnd() * 60; R(rnd() * 512, rnd() * 512, 1.6, 1.6, `rgb(${v},${v},${v})`, .42 + rnd() * .16, .86); }
+    R(14, 0, 9, 512, '#e6e5df', .56, .6); R(489, 0, 9, 512, '#e6e5df', .56, .6); R(251, 0, 10, 190, '#e6e5df', .56, .6); grime(g, 512, 512, .26, 35); }));
+  MAT.fiets = STD({ vertexColors: false }, drawn(256, 512, 1, 1, 1.2, (R, P, g) => { // pista ciclabile rossa
+    R(0, 0, 256, 512, '#8a4238', .5, .9); for (let i = 0; i < 5000; i++) { const v = rnd(); R(rnd() * 256, rnd() * 512, 2, 2, `rgb(${110 + v * 60 | 0},${50 + v * 34 | 0},${44 + v * 26 | 0})`, .42 + rnd() * .16, .9); } R(123, 0, 9, 90, '#e6e2d8', .56, .7); grime(g, 256, 512, .2, 37); }));
   // pietra da pavimentazione a corsi sfalsati
   const pave = (tone, bw, bh, s) => surf(512, 4, 3.2, (u, v) => {
     const ny = round4(1 / bh), row = floor(v * ny), nx = round4(1 / bw), uu = u * nx + (row % 2) * .5, col = floor(uu) % nx, fx = uu - floor(uu), fy = v * ny - row, e = min(min(fx, 1 - fx) / bh * bw, min(fy, 1 - fy));
@@ -662,7 +673,7 @@ function scatter(kind, list, parent, cast = true) { // list: [x, y, z, scala, ti
   if (!list.length) return; const [leaf, trunk] = GEO[kind];
   for (const [g, m] of [[leaf, MAT[FOL[kind] || 'leaf']], [trunk, MAT.bark]]) { if (!g) continue; const im = new THREE.InstancedMesh(g, m, list.length); list.forEach(([x, y, z, s, t], i) => { im.setMatrixAt(i, _m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(0, x * 7.13 + z, 0)), _s.set(s, s * (.9 + h2(i, 3, 5) * .25), s))); if (m !== MAT.bark) im.setColorAt(i, c1.setHSL(.24 + (h2(i, 7, 2) - .5) * .06, .16, t || .8)); }); im.castShadow = cast; im.receiveShadow = kind !== 'far'; parent.add(im); }
 }
-const freeSpot = (u, d) => { if (abs(u) < 21) return false; if (abs(u - RAILU) < 11 && d > 4540 && d < 7420) return false; if (u < -20 && u > (nearSt(d) ? -112 : -64) && RAILB.some(([a, b]) => d > a - 30 && d < b + 30)) return false; if (viaK(d) > .1 && abs(u) < 60) return false; if (hypot(u - 185, d - 1950) < 46) return false; if (hasR(d) && abs(u - uR(d)) < 45) return false; if (u > 262 && seaK(d) > .02) return false; if (d > TUN[0] - 25 && d < TUN[1] + 25 && abs(u) < 60) return false; const q = detAt(d); if (!q) return true; if (inCity(d)) return u < 105 || u > 390; return abs(u - offAt(d)) > 15 && !(u > 0 && u < offAt(d) && offAt(d) < 40); };
+const freeSpot = (u, d) => { if (abs(u) < 21) return false; if (inNL(d) && (d > HW0 && d < HW0 + 500 || d > HW1 - 500 && d < HW1) && abs(u - veer(d)) < 44) return false; if (abs(u - RAILU) < 11 && d > 4540 && d < 7420) return false; if (u < -20 && u > (nearSt(d) ? -112 : -64) && RAILB.some(([a, b]) => d > a - 30 && d < b + 30)) return false; if (viaK(d) > .1 && abs(u) < 60) return false; if (hypot(u - 185, d - 1950) < 46) return false; if (hasR(d) && abs(u - uR(d)) < 45) return false; if (u > 262 && seaK(d) > .02) return false; if (d > TUN[0] - 25 && d < TUN[1] + 25 && abs(u) < 60) return false; const q = detAt(d); if (!q) return true; if (inCity(d)) return u < 105 || u > 390; return abs(u - offAt(d)) > 15 && !(u > 0 && u < offAt(d) && offAt(d) < 40); };
 
 const COLS = [0, 5, 10, 17, 21, 26, 32, 40, 50, 62, 76, 92, 110, 132, 156, 182, 210, 240, 275, 312, 352, 395, 440, 490, 545, 605, 670, 740, 820, 910, 1010, 1130, 1300, 1550, 1900];
 const US = [...COLS.slice(1).reverse().map(v => -v), ...COLS];
@@ -732,7 +743,7 @@ function buildWorld() {
   const railOff = d => DET.some(q => (d > q.a - 40 && d < q.b) || (d > q.c && d < q.e + 60)), pg = new THREE.BoxGeometry(.1, .8, .06).translate(0, .4, 0), pm = new THREE.MeshStandardMaterial({ color: 0x9ba1a7, metalness: .8, roughness: .45 });
   // autostrada: due carreggiate di 13 m, spartitraffico e guardrail
   for (let d0 = 0; d0 < END; d0 += 200) region(d0, d0 + 200, 2200, function* () {
-    const postL = []; for (const d of [d0, d0 + 100]) { const inT = d >= TUN[0] - 1 && d < TUN[1] - 50, near = DET.some(q => (d + 100 > q.a - 180 && d < q.a + 130) || (d + 100 > q.c + 200 && d < q.e + 60));
+    const postL = []; for (const d of [d0, d0 + 100]) { if (d >= HW0 && d < HW1) continue; const inT = d >= TUN[0] - 1 && d < TUN[1] - 50, near = DET.some(q => (d + 100 > q.a - 180 && d < q.a + 130) || (d + 100 > q.c + 200 && d < q.e + 60));
       ribbon(d, d + 100, 5, [[2.4, 0, 0], [15.4, 0, 1]], zero, 12, inT ? MAT.roadT : near ? MAT.roadExit : MAT.road, 2200); ribbon(d, d + 100, 5, [[-15.4, 0, 1], [-2.4, 0, 0]], zero, 12, inT ? MAT.roadT : MAT.road, 2200);
       if (d >= TUN[0] - 1 && d < TUN[1]) continue; ribbon(d, d + 100, 10, [[-2.4, .02, 0], [2.4, .02, 4.8]], zero, 1, MAT.concrete, 900); yield;
       for (const [u, s] of [[1.7, 1], [-1.7, -1], [15.9, -1], [-15.9, 1]]) { if (u > 10 && (railOff(d) || railOff(d + 100) || railOff(d + 50))) continue; ribbon(d, d + 100, 10, RP(s).map(p => [p[0] + u, p[1], p[2]]), zero, 1, MAT.rail, 600).castShadow = true; for (let k = 0; k < 25; k++) postL.push([roadX(d + k * 4) + u - s * .05, roadY(d + k * 4), -(d + k * 4)]); } yield; }
@@ -740,14 +751,14 @@ function buildWorld() {
   });
   // svincoli e rientri
   const rampP = [[-4, 0, 0], [4, 0, 1]];
-  for (const q of DET) for (const [a, b] of [[q.a, q.b], [q.c, q.e]]) { if (a < 0 || a > END) continue; region(a, b, 1500, function* () { for (let d = a; d < b - 1; d += 75) { ribbon(d, min(b, d + 75), 3, rampP.map(p => [p[0], -.03, p[2]]), offAt, 8, MAT.ramp, 900); yield; } }); }
+  for (const q of DET) for (const [a, b] of [[q.a, q.b], [q.c, q.e]]) { if (a < 0 || a > END || a >= NL0 - 1 && b <= NL1 + 1) continue; region(a, b, 1500, function* () { for (let d = a; d < b - 1; d += 75) { ribbon(d, min(b, d + 75), 3, rampP.map(p => [p[0], -.03, p[2]]), offAt, 8, MAT.ramp, 900); yield; } }); }
   // viadotti: impalcato, parapetti, pile e fiume
   for (const [a, b] of VIA) region(a, b, 1600, function* () {
     for (const s of [-1, 1]) { ribbon(a, b, 10, s > 0 ? [[15.4, 0, 0], [16.6, 0, 1.2], [16.6, -1.1, 2.3], [12.5, -1.6, 6.5], [11, -3.4, 8.5], [4, -3.4, 15.5], [2.4, -1.4, 18]] : [[-2.4, -1.4, 0], [-4, -3.4, 2.5], [-11, -3.4, 9.5], [-12.5, -1.6, 11.5], [-16.6, -1.1, 15.7], [-16.6, 0, 16.8], [-15.4, 0, 18]], zero, 1, MAT.concrete, 1600).castShadow = true; yield; }
     const K = new Kit(); for (let d = a + 55; d < b - 40; d += 46) for (const s of [-1, 1]) { K.push(roadX(d) + s * 7.5, 0, -d); const t = terrain(s * 7.5, d), y = roadY(d) - 3.4; K.box('concrete', 4.6, y - t + 3, 2.4, 0, t - 3, 0); K.box('concrete', 7.4, 1.6, 2.8, 0, y - 1.6, 0); K.pop(); } addChunk(yield* K.gen(), a, b, 1600);
     const m = (a + b) / 2, wg = new THREE.PlaneGeometry(1500, 46, 1, 1).rotateX(-PI / 2), uv = wg.attributes.uv; for (let i = 0; i < 4; i++) uv.setXY(i, uv.getX(i) * 1500, uv.getY(i) * 46); const w = new THREE.Mesh(wg, MAT.water); w.position.set(roadX(m), terrain(0, m) + 1.4, -m); w.rotation.y = .12; w.receiveShadow = true; addChunk(new THREE.Group().add(w), a, b, 1500);
   });
-  tunnel(); signs();
+  roadsNL(); tunnel(); signs();
 }
 
 // ===================== galleria del Monte Bianco =====================
@@ -1504,8 +1515,10 @@ function signsNorth() {
   R(9953, 6.6, [['A31', .34], ['LUXEMBOURG', .3]], BL, '#fff', 3.6, 1.9, 0, offAt); G(10360, [['LUXEMBOURG', .32], ['BRUXELLES', .3]], [['METZ', .32], ['THIONVILLE', .28]]);
   R(LUX[0], 18.8, [['LUXEMBOURG', .34]], '#0a3a8c', '#fff', 4, 2.3, EU); G(LUX[0] + 330, [['BRUXELLES', .3], ['NAMUR', .3]], [['LUXEMBOURG', .3], ['centre', .22]]); R(LUX[1], 18.8, [['BELGIQUE', .3], ['BELGIË', .3]], '#0a3a8c', '#fff', 3.8, 2.4, EU); R(LUX[1] + 170, 18.8, [['Ardenne', .34], ['vallée de la Meuse', .19]], '#6b3a1c', '#fff', 4.6, 2.7);
   const T = [['dinant', [['DINANT', .34], ['Citadelle', .26]], [['NAMUR', .32], ['BRUXELLES', .3]], 'DINANT', [['E411', .34], ['IEPER', .32]]], ['ieper', [['IEPER', .34], ['YPRES', .28]], [['BRUSSEL', .32], ['LEUVEN', .32]], 'IEPER', [['E40', .34], ['LEUVEN', .32]]], ['leuven', [['LEUVEN', .34], ['centrum', .24]], [['BRUSSEL', .34], ['BRUXELLES', .28]], 'LEUVEN', [['E40', .34], ['BRUSSEL', .32]]], ['bruxelles', [['BRUXELLES', .32], ['BRUSSEL', .32]], [['GENT', .34], ['BRUGGE', .32]], 'BRUXELLES', [['E40', .34], ['BRUGGE', .32]]], ['leuven2', [['LEUVEN', .34], ['centrum', .24]], [['BRUSSEL', .34], ['GENT', .34]], 'LEUVEN', [['E40', .34], ['BRUGGE', .32]]], ['bruges', [['BRUGGE', .34], ['BRUGES', .28]], [['KNOKKE', .3], ['SLUIS  NL', .3]], 'BRUGGE', [['SLUIS', .34], ['NEDERLAND', .26]]], ['sluis', [['SLUIS', .36], ['centrum', .24]], [['BRESKENS', .34]], 'SLUIS', [['CADZAND', .36]]], ['cadzand', [['CADZAND', .34], ['strand', .24]], [['BRESKENS', .34]], 'CADZAND', [['BRESKENS', .36]]], ['breskens', [['BRESKENS', .32], ['vuurtoren', .24]], [['BRUGGE', .32], ['GENT', .32]], 'BRESKENS', [['BRUGGE', .36]]], ['bruges2', [['BRUGGE', .34], ['centrum', .24]], [['GENT', .34], ['BRUSSEL', .3]], 'BRUGGE', [['E40', .34], ['GENT', .34]]], ['gent', [['GENT', .36], ['centrum', .24]], [['ANTWERPEN', .3], ['BRUSSEL', .3]], 'GENT', [['BRUGGE', .36]]], ['bruges3', [['BRUGGE', .34], ['molens', .24]], [['LUXEMBOURG', .28], ['TORINO', .32]], 'BRUGGE', [['TORINO', .36], ['1.105 km', .26]]]];
-  for (const [k, ex, th, nm, nx] of T) { const q = Q[k], nl = k === 'sluis' || k === 'breskens' || k === 'cadzand'; G(q.a - 440, th, ex); G(q.a - 40, th, [ex[0], ['uitgang  ↗', .26]].map((l, i) => i && (k === 'dinant' || k === 'bruxelles') ? ['sortie  ↗', .26] : l)); R(q.b - 34, 5.6, [[nm, .5]], nl ? BL : '#fff', nl ? '#fff' : '#111', 2.8, 1, nl ? '#fff' : '#111', offAt, 1.7); if (nx) R(q.c - 16, 6.6, nx, nl ? BL : '#0a7a46', '#fff', 3.6, 1.9, 0, offAt); }
-  R(Q.bruges.e + 130, 18.8, [['NEDERLAND', .34]], '#0a3a8c', '#fff', 4, 2.3, EU); R(Q.breskens.e + 130, 18.8, [['BELGIË', .36]], '#0a3a8c', '#fff', 3.8, 2.3, EU);
+  const V = (d, l, w = 2.7, h = 1.7) => { NLSIGN.push(d); R(d, rcAt(d) - offAt(d) + 8.9, l, BL, '#fff', w, h, 0, offAt, 1.9); }; // frecce sulla provinciale, tra la pista ciclabile e i pioppi
+  V(Q.sluis.a - 440, [['SLUIS', .34], ['DAMSE VAART', .22]]); V(Q.sluis.a - 40, [['SLUIS  3', .34]], 2.7, 1.1); V(Q.cadzand.a - 440, [['CADZAND', .32], ['BRESKENS', .3]]); V(Q.cadzand.a - 40, [['CADZAND-BAD', .3], ['strand', .24]]); V(Q.breskens.a - 440, [['BRESKENS', .32], ['vuurtoren', .24]]); V(Q.breskens.a - 40, [['BRESKENS  4', .32]], 2.7, 1.1); V(Q.bruges2.a - 440, [['BRUGGE', .34], ['SLUIS', .3]]); V(Q.bruges2.a - 40, [['BRUGGE', .34], ['centrum', .24]]);
+  for (const [k, ex, th, nm, nx] of T) { const q = Q[k], nl = k === 'sluis' || k === 'breskens' || k === 'cadzand'; if (!nl && k !== 'bruges2') { G(q.a - 440, th, ex); G(q.a - 40, th, [ex[0], ['uitgang  ↗', .26]].map((l, i) => i && (k === 'dinant' || k === 'bruxelles') ? ['sortie  ↗', .26] : l)); } R(q.b - 34, 5.6, [[nm, .5]], nl ? BL : '#fff', nl ? '#fff' : '#111', 2.8, 1, nl ? '#fff' : '#111', offAt, 1.7); if (nx) R(q.c - 16, 6.6, nx, nl || k === 'bruges' ? BL : '#0a7a46', '#fff', 3.6, 1.9, 0, offAt); }
+  for (const [d, t] of [[Q.bruges.e + 130, 'NEDERLAND'], [Q.breskens.e + 130, 'BELGIË']]) { NLSIGN.push(d); R(d, rcAt(d) + 9.1, [[t, .36]], '#0a3a8c', '#fff', 2.9, 1.8, EU, zero, 1.9); }
 }
 // ===================== il percorso vero: strade, chilometri e cartina =====================
 // Ogni tratto: [da, a, chiave della tappa d'arrivo, km su strada (stima), punti lon/lat; un terzo valore segna i punti notevoli]
@@ -2243,6 +2256,47 @@ for (const w of [...WK, SLW]) SHOTS[w.sn || w.k] = wkShot; Object.assign(SHOTS, 
   rin() { const P = camera.aspect < 1, z = P ? .10 : .05; seatIn(wantP, 1.18, 2.72, ZW + z); seatIn(wantT, -1.3, P ? 2.20 : 2.27, ZW); wantF = P ? 62 : 52; },
   rfree() { const a = S.yaw - 1.3, R = S.dist * 1.7, c = cos(S.tilt), x = sin(a) * R * c, z = cos(a) * R * c; TP(wantP, S.d + 2.5 - z, x, max(1.4 + sin(S.tilt) * R, abs(x) < 3 ? 5.6 : 0)); TP(wantT, S.d + 2.5, 0, 2.6); wantF = 52; }
 });
+// ===================== la gita in Olanda: strade di campagna tra Bruges, Sluis, Cadzand e Breskens =====================
+const BIKES = [];
+function roadsNL() {
+  for (const [a, b] of NLS) {
+    region(a, b, 1500, function* () { for (let d = a; d < b - 1; d += 75) { const e = min(b, d + 75); ribbon(d, e, 3, [[-3.3, -.02, 0], [3.3, -.02, 1]], rcAt, 8, MAT.lane, 1100); if (d > a + 20 && e < b - 20) ribbon(d, e, 4, [[4.9, -.04, 0], [6.9, -.04, 1]], rcAt, 8, MAT.fiets, 700); yield; } });
+  }
+  // l'autostrada finisce a Bruges: la carreggiata piega via verso sinistra
+  for (const [a, b] of [[HW0, HW0 + 500], [HW1 - 500, HW1]]) region(a, b, 1500, function* () { for (let d = a; d < b - 1; d += 50) { ribbon(d, d + 50, 5, [[2.4, 0, 0], [15.4, 0, 1]], veer, 12, MAT.road, 1500); ribbon(d, d + 50, 5, [[-15.4, 0, 1], [-2.4, 0, 0]], veer, 12, MAT.road, 1500); yield; } });
+}
+function cowK(K, x, y, z, ry, s) { // frisona al pascolo
+  const W = 0xf1efe8, N = 0x1c1a1a; K.push(x, y, z, ry, s); K.sph('plain', .5, 0, 1.0, 0, { sx: .78, sy: .84, sz: 1.75, c: W }, 14, 10); for (const [px, py, pz, r] of [[.2, 1.12, -.35, .36], [-.22, 1.1, .3, .4], [.16, 1.2, .55, .3], [-.18, 1.25, -.5, .28]]) K.sph('plain', r, px, py, pz, { sx: .72, sy: .8, sz: 1.1, c: N }, 10, 8);
+  for (const lx of [-.24, .24]) for (const lz of [-.6, .62]) K.cyl('plain', .07, .06, .75, lx, 0, lz, 7, { c: W }); K.cyl('plain', .2, .15, .55, 0, .82, -.72, 8, { rx: -.95, c: N }); K.sph('plain', .19, 0, .82, -1.28, { sz: 1.6, sy: .9, c: N }, 10, 8); K.sph('plain', .11, 0, .72, -1.52, { c: 0xd9b0a4 }, 8, 6); for (const e of [-1, 1]) K.box('plain', .2, .04, .1, e * .22, .98, -1.12, { c: N }); K.cyl('plain', .025, .02, .7, 0, .5, .92, 6, { c: W }); K.pop();
+}
+function bikeG(c1x, c2x, hair) { // ciclista: va verso -z
+  const K = new Kit(), I = 0x20242a, SK = 0xe2b08c; for (const z of [-.54, .52]) { K.add('plain', new THREE.TorusGeometry(.33, .022, 6, 22), 0, .35, z, { ry: PI / 2, c: I }); for (let i = 0; i < 4; i++) K.box('plain', .008, .62, .008, 0, .35 - .31 * cos(i * PI / 4), z - .31 * sin(i * PI / 4), { rx: i * PI / 4, c: 0x9aa0a6 }); }
+  const bar = (y0, z0, y1, z1, r, c, x = 0, x1 = x) => { const a = new THREE.Vector3(x, y0, z0), b = new THREE.Vector3(x1, y1, z1), g = new THREE.CylinderGeometry(r, r, a.distanceTo(b), 8); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize())); g.translate((x + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); K.add('plain', g, 0, 0, 0, { c }); };
+  bar(.35, -.54, 1.0, -.38, .018, I); bar(.33, .05, .82, -.42, .02, I); bar(.33, .05, .9, .22, .02, I); bar(.35, .52, .33, .05, .015, I); bar(.35, .52, .82, .2, .013, I); bar(1.02, -.36, 1.05, -.2, .014, I, -.27); bar(1.02, -.36, 1.05, -.2, .014, I, .27); K.box('plain', .54, .025, .025, 0, 1.01, -.36, { c: I }); K.box('plain', .16, .05, .26, 0, .9, .24, { c: I });
+  K.cyl('plain', .17, .14, .56, 0, .95, .2, 12, { rx: -.12, c: c1x }); K.sph('plain', .17, 0, 1.48, .13, { sy: .6, c: c1x }, 10, 8); K.cyl('plain', .05, .05, .14, 0, 1.5, .12, 8, { c: SK }); K.sph('plain', .115, 0, 1.73, .09, { sy: 1.15, c: SK }, 14, 10); K.sph('plain', .125, 0, 1.76, .115, { sy: 1.05, c: hair }, 14, 10);
+  for (const s of [-1, 1]) { bar(1.45, .13, 1.06, -.2, .04, c1x, s * .19, s * .25); const up = s > 0 ? .16 : 0; bar(.95, .2, .72 + up, -.2, .068, c2x, s * .09); bar(.72 + up, -.2, .2 + up * 1.4, .02, .05, c2x, s * .09); K.box('plain', .08, .06, .24, s * .09, .16 + up * 1.4, -.05, { c: 0xf0f0ec }); }
+  return K;
+}
+function makePolder() {
+  const W = 0xf4f2ea, free = (d, p) => !NLSIGN.some(q => d > q - 26 && d < q + 4) && abs(d - DBR) > (p < 0 ? 9 : 0);
+  // la Damse Vaart: il canale diritto accanto alla strada, tra due file di pioppi
+  const [c0, c1] = CUTS[CUTS.length - 1]; region(c0, c1, 1500, function* () { for (let d = c0; d < c1 - 1; d += 60) { ribbon(d, min(c1, d + 60), 6, [[-15.95, -1.15, 0], [-1.05, -1.15, 14.9]], zero, 1, MAT.water, 1500); yield; } });
+  NLS.forEach(([a, b], n) => { const P = [], L = [], T = [], canal = d => n === 0 && d > c0 - 6 && d < c1 + 6;
+    for (let d = a + 60; d < b - 40; d += 9) { const r = rcAt(d) - OFF, j = h2(floor(d), n, 3); if ((n === 0 || n === 3) && free(d, 1)) P.push([r + 9.6, d, .95 + j * .3, .72 + j * .1]); if (canal(d)) P.push([-18.6 - OFF, d + 4, .95 + j * .3, .72 + j * .1]); if (free(d, -1) && (floor(d / 9) % 2 || n === 0)) L.push([canal(d) ? 1.6 - OFF : r - 5.6 - (n ? 1.6 : 0), d, .36 + j * .1, .78 + j * .1]); }
+    for (let i = 0; i < 700; i++) { const d = lerp(a + 40, b - 40, h2(i, n, 11)), r = rcAt(d) - OFF, s = h2(i, n, 13), u = s < .3 ? r + lerp(3.6, 4.6, s / .3) : s < .72 || canal(d) ? r + 7.3 + (s < .72 ? (s - .3) / .42 : s) * 9 : r - 3.7 - (s - .72) / .28 * 7; T.push([u, d, .6 + h2(i, n, 17) * .5, .7]); }
+    trees(a, b, 'poplar', P, 900); trees(a, b, 'oak', L, 800); trees(a, b, 'tuft', T, 300);
+    // pascoli con le mucche e una fattoria
+    const m = (a + b) / 2, F = [[m - 190, 1], [m + 40, n === 0 ? 1 : -1], [m + 250, 1]]; F.forEach(([d, s], i) => one(d - 30, d + 30, 520, function* (K) { for (let k = 0; k < 8; k++) { const dd = d + (h2(k, i, n + 5) - .5) * 52, u = rcAt(dd) + s * (s > 0 ? 15 + h2(k, i, n + 9) * 26 : 13 + h2(k, i, n + 9) * 24); if (seaK(dd) > .02 && u > 250) continue; cowK(K, roadX(dd) + u, terrain(u, dd), -dd, h2(k, i, 21) * 6.28, .95 + h2(k, i, 23) * .15); if (k % 3 === 2) yield; }
+      for (let k = -29; k < 29; k += 3.2) { const dd = d + k, u = rcAt(dd) + s * (s > 0 ? 12.6 : 10.4); K.cyl('wood', .06, .06, 1.15, roadX(dd) + u, terrain(u, dd), -dd, 6); } }));
+    for (const [dd, u, ry] of [[m + 130, 74, .3], [m - 70, -78, 1.2]]) one(dd - 14, dd + 14, 1300, function* (K) { if (seaK(dd) > .02 && u > 0) return; K.push(roadX(dd) + u, terrain(u, dd) - .1, -dd, ry); K.box('fBr', 11, 4.2, 9, 0, 0, 6, { c: 0xffffff }); gable(K, 'tile', 11, 5.2, 9, 0, 4.2, 6, true); K.box('fBr', 14, 4.4, 24, 0, 0, -11, { c: 0xe8d8cc }); gable(K, 'tile', 14, 7.5, 24, 0, 4.4, -11, false); K.box('plain', 4.2, 3.6, .12, 0, 0, 1.08, { c: 0x2c5a3c }); K.pop(); yield; });
+  });
+  // ponte levatoio bianco sul canale
+  one(DBR - 8, DBR + 8, 1000, function* (K) { const u0 = -17.5, u1 = 4.0, x = roadX(DBR); K.box('wood', u1 - u0, .24, 4.4, x + (u0 + u1) / 2, -.12, -DBR, { c: 0xb8a080 }); for (const s of [-1, 1]) { K.box('plain', u1 - u0, .1, .1, x + (u0 + u1) / 2, 1.05, -DBR + s * 2.2, { c: W }); for (let u = u0; u <= u1; u += 1.8) K.box('plain', .1, 1.1, .1, x + u, .05, -DBR + s * 2.2, { c: W }); K.box('plain', .42, 6.2, .42, x - 14.2, 0, -DBR + s * 2.5, { c: W }); K.box('plain', 13.5, .3, .3, x - 12.2, 6.2, -DBR + s * 2.0, { c: W, rz: .12 }); K.cyl('steel', .03, .03, 6.2, x - 6.2, .1, -DBR + s * 2.0, 6); for (const u of [-14, -3]) K.box('brick', 1.6, 3.4, 1.2, x + u, -3.6, -DBR + s * 1.5); } K.box('plain', .4, .4, 5.4, x - 14.2, 6.1, -DBR, { c: W }); K.box('plain', .8, .7, 4.4, x - 18.4, 5.0, -DBR, { c: 0x2a3a46 }); yield; });
+  // ciclisti sulla pista rossa
+  const C = [[0xe2572b, 0x2b3a55, 0x6a4a2c], [0x2f7d8c, 0x3a3a3c, 0xd9c08a], [0xf0c23c, 0x35507a, 0x2a1c14], [0xf2f0ea, 0x7a2230, 0x9a9a98]].map(c => { const g = bikeG(...c).build(new THREE.Group()); return g; });
+  NLS.forEach(([a, b], n) => { for (let i = 0; i < 5; i++) { const g = C[(i + n) % 4].clone(); g.visible = false; scene.add(g); BIKES.push({ g, a: a + 60, L: b - a - 150, p: h2(i, n, 41) * (b - a), dir: i % 2 ? 1 : -1, v: 4.4 + i * .3 }); } });
+}
+function bikesTick() { for (const k of BIKES) { const q = ((k.p + k.dir * k.v * S.t) % k.L + k.L) % k.L, d = k.a + q; k.g.visible = d > S.d - 60 && d < S.d + 420; if (!k.g.visible) continue; const p = pathAt(d, rcAt), u = 5.9 + k.dir * .5; k.g.position.set(p.x + p.rx * u, p.y, p.z + p.rz * u); k.g.rotation.y = Math.atan2(-p.fx * k.dir, -p.fz * k.dir); k.g.scale.setScalar(ss(0, 12, q) * (1 - ss(k.L - 12, k.L, q)) + .001); } }
 
 // ===================== stato del viaggio =====================
 const S = { film: -1, fin: -1, so: -1, sk: 0, pre: -1, hy: -1, hop: -1, home: false, d: START, hold: false, v: 0, lane: 0, laneV: 0, on: false, pause: false, rate: 6, eff: 1, view: 0, end: false, t: 0, brake: 0, roll: 0, pitch: 0, inT: 0, snd: true, low: false, yaw: .6, tilt: .22, dist: 7 };
@@ -2250,8 +2304,8 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const envMats = [];                                              // materiali dell'auto: riflessi regolabili a parte in galleria
 
 function vMax(d) { // velocità consigliata in ogni punto (m/s)
-  if (LEGR.some(([a, , b]) => d > a && d < b)) return 40; let v = 36; const q = detAt(d); // tra le due stazioni va il treno
-  if (q) { if (d < q.b) v = lerp(36, 13, ss(q.a + 60, q.b - 60, d)); else if (d < q.c) v = 12.5; else v = lerp(12.5, 36, ss(q.c + 40, q.e - 20, d)); }
+  if (LEGR.some(([a, , b]) => d > a && d < b)) return 40; const hi = inNL(d) ? 22 : 36; let v = hi; const q = detAt(d); // tra le due stazioni va il treno
+  if (q) { if (d < q.b) v = lerp(hi, 13, ss(q.a + 60, q.b - 60, d)); else if (d < q.c) v = 12.5; else v = lerp(12.5, hi, ss(q.c + 40, q.e - 20, d)); }
   if (d > TUN[0] - 40 && d < TUN[1]) v = min(v, 25);
   for (const s of SIGHTS) if (!s.road) { const k = 1 - ss(s.gate ? 12 : 20, s.gate ? 34 : 48, abs(d - s.d + (s.gate ? 0 : 6))); v = lerp(v, s.gate ? 7.5 : 5, k); }
   return v;
@@ -2333,15 +2387,18 @@ function moveCamera(p, dt) {
 const BADW = [[0, 1230], ...DET.slice(1).flatMap(q => [[q.a - 520, q.a + 200], [q.c + 50, q.e + 150]])];
 function moveTraffic(dt) {
   const near = DET.some((q, i) => i ? S.d > q.a - 330 && S.d < q.e + 150 : S.d < 1230); // vicino agli svincoli chi è davanti accelera e chi è dietro resta dietro
+  const nlT = inNL(S.d);
   for (const t of traffic) {
     const gap = t.d - S.d;
+    if (t.nl) { t.d -= 20 * dt; if (!t.on || !nlT || gap < -110 || t.d < t.nl[0] + 24) { t.nl = null; t.on = false; t.g.visible = false; continue; } const q = pathAt(t.d, rcAt); t.g.position.set(q.x - q.rx * 1.75, q.y, q.z - q.rz * 1.75); t.g.rotation.set(0, Math.atan2(q.fx, q.fz), 0); continue; } // sulla provinciale: qualche auto in senso opposto
+    if (nlT) { if (t.on && abs(gap) < 1500 && t.d < NL0 + 60) { t.d += t.dir * 26 * dt; if (gap < -170) t.on = t.g.visible = false; continue; } t.on = false; t.g.visible = false; if (t.dir > 0 || t.T || S.so >= 0) continue; const d = S.d + rr(280, 560), m = (S.d + d) / 2, s = NLS.find(q => d < q[1] - 40 && S.d > q[0] && m > q[0] + 170); if (s && !traffic.some(o => o.nl && abs(o.d - d) < 150)) { t.nl = s; t.d = d; t.on = true; t.g.visible = true; } continue; }
     if (!t.on || gap < -170 || gap > 1500) { // riparte più avanti, dove l'auto lo incontrerà lontano dagli svincoli
       t.on = false; t.g.visible = false; const g = t.dir > 0 ? rr(260, 700) : rr(420, 1400), d = S.d + g, meet = S.d + g * 36 / 10;
-      if (d > END - 500 || d < 0) continue; if (t.dir > 0 && (S.v < 20 || BADW.some(w => meet > w[0] && meet < w[1] || d > w[0] && d < w[1]) || BADW.some(w => S.d < w[0] && meet > w[0]))) continue;
+      if (d > END - 500 || d < 0 || d > HW0 - 30 && d < HW1) continue; if (t.dir > 0 && (S.v < 20 || BADW.some(w => meet > w[0] && meet < w[1] || d > w[0] && d < w[1]) || BADW.some(w => S.d < w[0] && meet > w[0]))) continue;
       if (traffic.some(o => o !== t && o.on && o.dir === t.dir && o.u === t.u && abs(o.d - d) < 70)) continue; t.d = d; t.on = true; t.g.visible = true;
     }
     let tv = t.dir > 0 ? 26 : -(t.u < -7 ? 28 : 35); if (t.dir > 0) { if (near && gap > t.len / 2 + 8) tv = max(26, S.v + 6); else if (near && gap < -t.len / 2 - 5) tv = min(26, max(0, S.v - 3)); else if (S.v < 26) tv *= S.v / 26 * .9 + .1; }
-    t.d += tv * dt;
+    t.d += tv * dt; if (t.d > HW0 - 10 && t.d < HW1) { t.on = false; t.g.visible = false; continue; }
     const x1 = roadX(t.d + 1), x0 = roadX(t.d), a = Math.atan2(-(x1 - x0), 1); t.g.position.set(x0 + t.u, roadY(t.d), -t.d); t.g.rotation.set(0, t.dir > 0 ? a : a + PI, 0); t.g.rotation.order = 'YXZ'; t.g.rotation.x = Math.atan(roadY(t.d + 1) - roadY(t.d)) * t.dir;
   }
   // corsia di sorpasso
@@ -2393,8 +2450,10 @@ function initAudio() {
   A.eg = ac.createGain(); A.eg.gain.value = 0; A.ef = ac.createBiquadFilter(); A.ef.type = 'lowpass'; A.ef.frequency.value = 300; A.ef.connect(A.eg).connect(mast); A.os = [1, 2, 3, .5].map((m, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = i === 0 ? 'sawtooth' : 'triangle'; g.gain.value = [.3, .22, .1, .32][i]; o.connect(g).connect(A.ef); o.start(); o._m = m; return o; });
   const ir = ac.createBuffer(2, ac.sampleRate * 2.6, ac.sampleRate); for (let c = 0; c < 2; c++) { const x = ir.getChannelData(c); for (let i = 0; i < x.length; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / x.length) ** 2.6; } A.rev = ac.createConvolver(); A.rev.buffer = ir; A.mg = ac.createGain(); A.mg.gain.value = .5; const w = ac.createGain(); w.gain.value = .4; A.mg.connect(mast); A.mg.connect(A.rev); A.rev.connect(w).connect(mast); A.next = ac.currentTime + .2; A.step = 0;
 }
-// quattro temi originali, uno per zona: mandolino in Italia, fisarmonica in Francia, chitarra nelle Ardenne, carillon nelle Fiandre
+// cinque temi originali: notte elettrica da Torino a Digione, poi uno per zona: mandolino in Italia, fisarmonica in Francia, chitarra nelle Ardenne, carillon nelle Fiandre
 const TUNES = {
+  nt: { n: 8, s8: .3, ch: [[40, 59, 62, 67], [36, 59, 64, 67], [43, 59, 62, 69], [38, 57, 62, 66]],
+    mel: [76, 0, 0, 74, 0, 71, 0, 0, 72, 0, 71, 0, 67, 0, 0, 0, 74, 0, 0, 71, 0, 67, 0, 69, 0, 0, 66, 0, 62, 0, 0, 0, 76, 0, 0, 79, 0, 78, 0, 74, 72, 0, 0, 0, 74, 0, 76, 0, 74, 0, 0, 0, 71, 0, 0, 0, 69, 0, 0, 66, 0, 0, 0, 0] },
   it: { n: 6, s8: .205, ch: [[43, 59, 62, 67], [43, 59, 62, 67], [38, 60, 62, 66], [43, 59, 62, 67], [48, 60, 64, 67], [43, 59, 62, 67], [38, 60, 62, 66], [43, 59, 62, 67], [40, 59, 64, 67], [47, 59, 63, 66], [40, 59, 64, 67], [48, 60, 64, 67], [43, 59, 62, 67], [48, 60, 64, 67], [38, 60, 62, 66], [43, 59, 62, 67]],
     mel: [71, 0, 74, 79, 0, 78, 76, 0, 74, 71, 0, 0, 72, 0, 74, 78, 0, 76, 74, 0, 72, 71, 0, 0, 72, 0, 76, 79, 0, 81, 79, 0, 76, 74, 0, 0, 69, 71, 72, 74, 0, 78, 79, 0, 0, 0, 0, 0, 76, 75, 76, 79, 0, 76, 75, 0, 78, 71, 0, 0, 76, 0, 78, 79, 0, 81, 81, 0, 79, 76, 0, 0, 74, 0, 79, 83, 0, 81, 79, 0, 76, 72, 0, 0, 74, 72, 71, 69, 0, 66, 67, 0, 0, 0, 0, 0] },
   fr: { n: 6, s8: .172, ch: [[45, 60, 64, 69], [45, 60, 64, 69], [38, 62, 65, 69], [38, 62, 65, 69], [40, 59, 62, 68], [40, 59, 62, 68], [45, 60, 64, 69], [45, 60, 64, 69], [45, 61, 64, 67], [45, 61, 64, 67], [38, 62, 65, 69], [38, 62, 65, 69], [45, 60, 64, 69], [40, 59, 62, 68], [45, 60, 64, 69], [45, 60, 64, 69]],
@@ -2403,7 +2462,7 @@ const TUNES = {
   be: { n: 8, s8: .25, ch: [[50, 57, 62, 66], [43, 59, 62, 67], [45, 57, 61, 64], [50, 57, 62, 66], [47, 59, 62, 66], [43, 59, 62, 67], [45, 57, 61, 64], [50, 57, 62, 66]],
     mel: [86, 0, 81, 0, 78, 0, 81, 0, 83, 0, 79, 0, 86, 0, 83, 0, 85, 0, 81, 0, 88, 0, 85, 0, 86, 0, 0, 81, 78, 0, 74, 0, 83, 0, 86, 0, 90, 0, 86, 0, 91, 0, 90, 0, 86, 0, 83, 0, 88, 0, 85, 81, 83, 0, 85, 0, 86, 0, 0, 0, 0, 0, 0, 0] }
 };
-const zone = d => d < 3280 ? 'it' : d < LUX[0] ? 'fr' : d < Q.ieper.a ? 'ar' : 'be'; let tune = '';
+const zone = d => d < B.digione ? 'nt' : d < LUX[0] ? 'fr' : d < Q.ieper.a ? 'ar' : 'be'; let tune = '';
 function note(m, t, dur, vol, type = 'triangle', cut = 2400) { const o = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter(); o.type = type; o.frequency.value = 440 * 2 ** ((m - 69) / 12); f.type = 'lowpass'; f.frequency.value = cut; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .015); g.gain.exponentialRampToValueAtTime(.0004, t + dur); o.connect(f).connect(g).connect(A.mg); o.start(t); o.stop(t + dur + .05); }
 function reed(m, t, dur, vol) { // ancia di fisarmonica: due voci appena scordate, tenute col mantice
   const g = ac.createGain(), f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 2100; f.Q.value = .8; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .035); g.gain.setValueAtTime(vol, t + max(.04, dur - .05)); g.gain.linearRampToValueAtTime(0, t + dur + .03); f.connect(g).connect(A.mg);
@@ -2416,9 +2475,23 @@ function mandolin(m, t, dur, vol) { const n = dur > .5 ? floor(dur / .078) : 1; 
 function crank() { // motorino d'avviamento
   if (!ac) return; const t = ac.currentTime; for (let i = 0; i < 6; i++) { const o = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter(), q = t + i * .135; o.type = 'sawtooth'; o.frequency.setValueAtTime(105 + i * 5, q); o.frequency.linearRampToValueAtTime(150 + i * 6, q + .11); f.type = 'bandpass'; f.frequency.value = 620; f.Q.value = .7; g.gain.setValueAtTime(0, q); g.gain.linearRampToValueAtTime(.16, q + .03); g.gain.linearRampToValueAtTime(.01, q + .13); o.connect(f).connect(g).connect(A.mast); o.start(q); o.stop(q + .15); }
 }
+function pad(m, t, dur, vol, cut) { // tappeto di sintetizzatore: sale e scende piano
+  const g = ac.createGain(), f = ac.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(cut * .55, t); f.frequency.linearRampToValueAtTime(cut, t + dur * .5); f.frequency.linearRampToValueAtTime(cut * .55, t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .5); g.gain.setValueAtTime(vol, t + dur - .5); g.gain.linearRampToValueAtTime(0, t + dur + .3); f.connect(g).connect(A.mg);
+  for (const c of [-9, 8]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.detune.value = c; o.frequency.value = 440 * 2 ** ((m - 69) / 12); o.connect(f); o.start(t); o.stop(t + dur + .35); }
+}
+function drum(f0, f1, t, dur, vol, nz = 0, cut = 1800, gate = 0) { // tamburo: un tono che scende più un soffio; con gate la coda si tronca di colpo
+  const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur * .6); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0005, t + dur); o.connect(g).connect(A.mg); o.start(t); o.stop(t + dur + .02);
+  if (nz) { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), q = ac.createGain(); s.buffer = A.nb; f.type = 'bandpass'; f.frequency.value = cut; f.Q.value = .5; q.gain.setValueAtTime(vol * nz, t); if (gate) { q.gain.linearRampToValueAtTime(vol * nz * .55, t + gate); q.gain.linearRampToValueAtTime(0, t + gate + .02); } else q.gain.exponentialRampToValueAtTime(.0005, t + dur * .7); s.connect(f).connect(q).connect(A.mg); s.start(t, (t * 7.3) % 1.4); s.stop(t + max(dur, gate) + .05); }
+}
+const tom = (m, t, v) => { const f = 440 * 2 ** ((m - 69) / 12); drum(f * 1.7, f, t, .5, v, 1.6, 900, .16); };
+function rullata(t) { for (let i = 0; i < 8; i++) tom([57, 57, 52, 52, 48, 48, 43, 43][i], t + i * .15, .20 + i * .02); drum(140, 46, t + 1.2, .5, .36); drum(300, 200, t + 1.2, .05, .1, 9, 5200); return 1.2; } // i tamburi entrano all'uscita dal tunnel
 function beat(tn, s, t, night = 0) { // suona l'ottavo numero s del tema
   const T = TUNES[tn], n = T.n, k = s % n, bar = floor(s / n), c = T.ch[bar % T.ch.length], L = T.mel.length, m = T.mel[s % L], s8 = T.s8 * (night ? 1.3 : 1); let len = 1; while (len < 6 && !T.mel[(s + len) % L]) len++;
-  if (tn === 'it') { if (k === 0) note(c[0], t, .9, .20, 'triangle', 700); if (k === 3) note(c[0] + (c[0] < 43 ? 7 : -5), t, .7, .13, 'triangle', 700); if (k % 3) for (const x of c.slice(1)) note(x, t, .28, .032, 'triangle', 1800); if (m && bar > 1) mandolin(m, t, len * s8, .034); }
+  if (tn === 'nt') { const big = A.big, bl = 8 * s8; // notte: tappeto cupo e batteria elettronica sommessa; dopo il tunnel basso, tamburi e tema
+    if (k === 0) { for (const x of c.slice(1)) pad(x, t, bl, big ? .017 : .021, big ? 1500 : 780); pad(c[0], t, bl, .030, 420); }
+    if (!big) { if (k === 0 || k === 5) drum(110, 48, t, .3, .26); if (k === 2 || k === 7) drum(820, 760, t, .05, .05, 2.5, 2600); drum(400, 390, t, .03, .008, k % 2 ? 12 : 7, 6000); if (k === 3 && bar % 2) for (let i = 0; i < 3; i++) note(c[2 + (bar >> 1) % 2] + 12, t + i * .45, .8, .045 / (1 + i), 'triangle', 2600); }
+    else { if (k === 0 || k === 3 || k === 6) note(c[0], t, k ? .5 : .8, .17, 'triangle', 620); if (k === 0 || k === 5) drum(140, 46, t, .42, .30); if (k === 2 || k === 6) drum(230, 165, t, .2, .17, 4.2, 1500, .2); drum(400, 390, t, .03, .008, k % 2 ? 10 : 16, 6000); if (bar % 4 === 3 && k > 4) tom([52, 48, 43][k - 5], t, .20); if (m) { note(m, t, len * s8 * 1.3, .060, 'sawtooth', 1900); note(m, t + .45, len * s8, .018, 'sawtooth', 1400); } } }
+  else if (tn === 'it') { if (k === 0) note(c[0], t, .9, .20, 'triangle', 700); if (k === 3) note(c[0] + (c[0] < 43 ? 7 : -5), t, .7, .13, 'triangle', 700); if (k % 3) for (const x of c.slice(1)) note(x, t, .28, .032, 'triangle', 1800); if (m && bar > 1) mandolin(m, t, len * s8, .034); }
   else if (tn === 'fr') { if (k === 0) note(c[0], t, .55, .20, 'triangle', 600); if (k === 2 || k === 4) for (const x of c.slice(1)) reed(x, t, .13, .011); if (m) reed(m, t, len * s8 * .94, .030); }
   else if (tn === 'be') { if (k === 0) { note(c[0] - 12, t, 2.2, .13, 'triangle', 420); for (const x of c.slice(1)) note(x, t, 2.4, .026, 'sine'); } if (s % L === 0) bell(62, t, .075, 1.6); if (m && !(night && k % 2)) bell(m - (night ? 12 : 0), t, night ? .042 : .036); }
   else { if (k === 0) { note(c[0] - 12, t, 1.9, .20, 'triangle', 500); for (const x of c.slice(1, 4)) note(x, t, 2.3, .035, 'sine'); } note(c[1 + [0, 2, 1, 3, 2, 3, 1, 2][k]] + 12, t, .5, .045 + (k % 2 ? 0 : .02)); if (m && floor(bar / 4) % 2) note(m, t, .9, .055, 'triangle', 3000); }
@@ -2433,6 +2506,7 @@ function sound() {
   { const k = live ? seaNear(S.d) : 0, w = .5 + .5 * sin(S.t * .75) * (.7 + .3 * sin(S.t * .31)); A.sg.gain.setTargetAtTime(k * (.10 + .34 * w * w), t, .25); A.sf.frequency.setTargetAtTime(420 + 1100 * w, t, .3); A.fg.gain.setTargetAtTime(live && sosK() === 'waf' ? .28 : 0, t, .3); } // onde sulla spiaggia; le piastre dei waffle
   A.rg.gain.setTargetAtTime(live ? RAIN.value * .5 : 0, t, .4);
   A.mg.gain.setTargetAtTime(live || S.end && S.snd ? .5 : 0, t, .4); if (A.next < t - .3) A.next = t + .1;
+  if (S.d < TUN[1] - 700) A.big = 0; else if (!A.big && tune === 'nt' && live && S.d > TUN[1] - S.v * S.eff * 1.5) { A.big = 1; A.next = max(A.next, t + .05); A.next += rullata(A.next); A.step = 0; }
   while (A.next < t + .35) { // si cambia tema solo a fine battuta, con un respiro in mezzo
     const z = S.hy >= 0 || S.home ? 'it' : zone(S.d); if (z !== tune && (!tune || A.step % TUNES[tune].n === 0)) { A.next += tune ? .7 : 0; tune = z; A.step = 0; }
     if (live || S.end) A.next += beat(tune, A.step, A.next, S.d > Q.bruges2.a && S.d < ST1 + 1); else A.next += .2; if (live || S.end) A.step++;
@@ -2442,7 +2516,8 @@ function sound() {
 // ===================== pannelli =====================
 const PLACES = [[-1e9, 'Torino', 'Partenza', 'town it'], [710, 'A5', 'Torino–Aosta', 'it'], [2300, 'Verso il Monte Bianco', 'Valle d’Aosta', 'it'], [TUN[0], 'Tunnel del Monte Bianco', '11,6 km sotto le Alpi', 'it'], [3280, 'Tunnel del Monte Bianco', 'Benvenuti in Francia', ''], [TUN[1], 'Francia', 'Valle di Chamonix', ''], [4750, 'Borgogna', 'verso Digione', ''], [6000, 'Uscita Digione', 'si lascia l’autostrada', ''], [6450, 'Digione', 'Dijon', 'town'], [7250, 'A31', 'rientro in autostrada', ''], [7760, 'Lorena', 'verso Nancy', ''], [8900, 'Uscita Nancy', 'si lascia l’autostrada', ''], [9350, 'Nancy', 'Lorena', 'town'], [9960, 'A31', 'verso il Lussemburgo', ''], [LUX[0], 'Lussemburgo', 'solo di passaggio', ''], [LUX[1], 'Belgio', 'Ardenne, verso Dinant', '']];
 { const N = { dinant: ['Dinant', 'Vallonia', 'verso Ieper'], ieper: ['Ieper', 'Ypres, Fiandre', 'verso Leuven'], leuven: ['Leuven', 'Lovanio'], bruxelles: ['Bruxelles', 'Brussel'], leuven2: ['Leuven', 'Lovanio', 'verso Bruges'], bruges: ['Bruges', 'Brugge', 'verso Sluis, Olanda'], sluis: ['Sluis', 'Olanda', 'verso Cadzand'], cadzand: ['Cadzand', 'Olanda, la spiaggia', 'verso Breskens'], breskens: ['Breskens', 'Olanda, sul mare', 'di nuovo verso Bruges'], bruges2: ['Bruges', 'Brugge, i canali'], gent: ['Gent', 'Gand'], bruges3: ['Bruges', 'Brugge, i mulini', 'si torna a casa'] };
-  for (const k in N) { const q = Q[k], n = N[k], nl = k === 'sluis' || k === 'breskens' || k === 'cadzand'; if (!['bruxelles', 'leuven2', 'gent', 'bruges3'].includes(k)) PLACES.push([q.a, 'Uscita ' + n[0], 'si lascia l’autostrada', '']); PLACES.push([q.b, n[0], n[1], nl ? 'town nl' : 'town be']); if (n[2]) PLACES.push([q.c, 'In viaggio', n[2], '']); }
+  for (const k in N) { const q = Q[k], n = N[k], nl = k === 'sluis' || k === 'breskens' || k === 'cadzand'; if (!['bruxelles', 'leuven2', 'gent', 'bruges3'].includes(k)) PLACES.push(q.a > NL0 && q.a < NL1 ? [q.a, n[0], 'quasi arrivati', nl ? 'nl' : ''] : [q.a, 'Uscita ' + n[0], 'si lascia l’autostrada', '']); PLACES.push([q.b, n[0], n[1], nl ? 'town nl' : 'town be']); if (n[2]) PLACES.push([q.c, NLK.includes(k) ? 'Strade di campagna' : 'In viaggio', n[2], '']); }
+  PLACES.push([Q.bruges.e + 130, 'Olanda', 'per la campagna, verso Sluis', ''], [Q.breskens.e + 130, 'Belgio', 'per la campagna, verso Bruges', '']);
   for (const [, a, z, nx, cl, n] of GG) PLACES.push([a + .5, n, 'visita a piedi', cl], [z + .5, n, nx, cl]);
   PLACES.push([LA + .5, 'Leuven', 'visita a piedi', 'town be'], [BA + .5, 'Bruges', 'la sera a piedi sui canali', 'town be']);
   PLACES.push([LV1 + 90, 'In treno', 'da Leuven a Bruxelles', ''], [BXD + 90, 'In treno', 'da Bruxelles a Leuven', ''], [ST1 + 90, 'In treno', 'da Bruges a Gent', ''], [STOPD + 90, 'In treno', 'da Gent a Bruges', '']); PLACES.sort((a, b) => a[0] - b[0]);
@@ -2557,7 +2632,7 @@ function keepAwake() {
 setInterval(keepAwake, 1000); document.addEventListener('visibilitychange', keepAwake);
 let last = 0, slow = 0, seen = 0, shF = 0, wk = 0;
 function loop(ts) {
-  requestAnimationFrame(loop); const raw = (ts - last) / 1000; last = ts; if (S.hold) { sound(); return; } const dt = clamp(raw, .001, .15), w0 = wk; { const u = nextReg(S.d, .42, 0); wk = 0; if (!work(S.d, u ? 26 : S.on ? 2 + S.rate * 2.5 : 10) || workMs > 1) wk = workMs; else preload(S.so >= 0 || S.hy >= 0 ? 20 : 11); } if (shF % 90 === 0) release(S.d); for (const q of SPIN) q.o.rotation.z += dt * q.v; if (!S.pause) { if (S.film >= 0) film(dt); else if (S.on) roofTick(dt); hyTick(dt); finTick(dt); sosTick(dt); wipeTick(dt); swanTick(); ferryTick(); } const p = advance(dt);
+  requestAnimationFrame(loop); const raw = (ts - last) / 1000; last = ts; if (S.hold) { sound(); return; } const dt = clamp(raw, .001, .15), w0 = wk; { const u = nextReg(S.d, .42, 0); wk = 0; if (!work(S.d, u ? 26 : S.on ? 2 + S.rate * 2.5 : 10) || workMs > 1) wk = workMs; else preload(S.so >= 0 || S.hy >= 0 ? 20 : 11); } if (shF % 90 === 0) release(S.d); for (const q of SPIN) q.o.rotation.z += dt * q.v; if (!S.pause) { if (S.film >= 0) film(dt); else if (S.on) roofTick(dt); hyTick(dt); finTick(dt); sosTick(dt); wipeTick(dt); swanTick(); ferryTick(); bikesTick(); } const p = advance(dt);
   railTick(); battTick(); tgvTick(); gullTick(); showTick(); moveCamera(p, dt); cull(S.d); light(dt); shF++; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = shF % (S.low ? 3 : 2) === 0 || shotT < .1; hud(); sound(); if (hyPass) { hyPass.enabled = HYF.k.value > .01; hyPass.uniforms.k.value = HYF.k.value; hyPass.uniforms.t.value = HYF.t.value; hyPass.uniforms.asp.value = camera.aspect; } composer ? composer.render(dt) : renderer.render(scene, camera); if (snapQ) polaroid();
   // la grafica resta quella scelta; se il computer fatica davvero la risoluzione cala una volta sola, di poco
   if (raw < .4 && !document.hidden && w0 < 1.5 && wk < 1.5) { seen++; slow = lerp(slow, raw, .03); if (seen > 160 && slow > .048 && prK > .95) { seen = 60; prK *= .88; size(); } }
@@ -2569,7 +2644,7 @@ const noSun = m => { // materiali dentro la galleria: niente sole né cielo, sol
   try {
     await document.fonts.load('800 40px Overpass').catch(() => {}); setShadow(2048, 72); setDay(S.d, true);
     await tick('Preparo l’asfalto…'); await makeMaterials(); for (const k of ['road', 'concrete']) MAT[k + 'T'] = noSun(MAT[k].clone());
-    await tick('Lucido la cabrio…'); makeCar(); makeTraffic(); buildWorld(); signsNorth(); buildCities(); tunnelLights(); makeRain(); makeFireworks(); makeTgv(); makeTrain(); makeSwans(); makeGulls(); makeFerry(); makeFrites(); showMats(); makeSnack(); makeCadzand(); preIdle();
+    await tick('Lucido la cabrio…'); makeCar(); makeTraffic(); buildWorld(); signsNorth(); buildCities(); tunnelLights(); makeRain(); makeFireworks(); makeTgv(); makeTrain(); makeSwans(); makeGulls(); makeFerry(); makeFrites(); showMats(); makeSnack(); makeCadzand(); makePolder(); preIdle();
     await ensure(START, p => { goBtn.textContent = 'Costruisco Torino e la strada… ' + Math.round(p * 100) + '%'; });
     gatherEnv(car); traffic.forEach(t => gatherEnv(t.g)); envMats.splice(0, envMats.length, ...envMats.filter(m => m !== CM.plate));
     for (const t of traffic) t.g.visible = false; quality(false); labels(); cull(S.d); step(.016); await tick('Accendo il motore…');
@@ -2580,5 +2655,5 @@ const noSun = m => { // materiali dentro la galleria: niente sole né cielo, sol
 goBtn.onclick = () => { window.__partito = true; initAudio(); S.on = true; $('start').style.opacity = 0; setTimeout(() => { $('start').hidden = true; }, 700); startFilm(); labels(); };
 $('skip').onclick = () => { if (S.film >= 0) { shot = ''; endFilm(); } else if (S.fin >= 0 && S.fin < FT.end) { S.fin = max(S.fin < FT.pose ? FT.pose - .01 : FT.end, S.fin); shot = ''; } };
 $('again').onclick = () => jump(START, 'Torino');
-if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') window.__v = { WK, LA, BA, SLD, GG, LV1, BXD, LV3, STOPD, ST1, ST3, railOn, TR, GT, HOPS, KEEP, HY0, HE, END, DJD, NAD, BSD, BATT, FT2: FT, ready, homeStart, hyStart, finTick, hyTick, vd, KM, VALS: () => [VAL, VAL2], HUG, PT, SM, SOS, CZD, BWD, duoG: () => duo, hood: setHood, FRD, SO, sosTick, GULL, FERRY, SHOW, showK, seaNear, TG, SWANS, tgvNose, tgvNear, awake: () => [!!wl, wlBusy, !!navigator.wakeLock], FT, FW, duo: () => duo, RAIN, setWipe, tune: () => [tune, A.step, ac && ac.state], TUNES, beat, initAudio, setAC: x => { const o = ac; ac = x; return o; }, A, film: () => S.film, setRoof: t => setRoof(t), startFilm, endFilm, nextReg, sg: () => [sgI, cdI], B, Q, REG, renderInfo: () => renderer.info, go: async (d, v = 0, t = 0) => { if (S.film >= 0) endFilm(); finStop(); preStop(); S.end = false; S.d = d; sosStop(); setDay(d); roofMv = 0; setRoof(RAIN.value > .3 ? 0 : 1); S.hold = true; await ensure(d); S.hold = false; S.on = true; S.pause = true; S.view = v; S.d = d; S.v = vMax(d); shot = ''; envAt = -1e9; cull(d); $('start').hidden = true; $('bar').hidden = $('top').hidden = $('mini').hidden = false; release(d); }, S, STOPD, camera_: camera, jump, scene, renderer, camera, SIGHTS, CART, step, advance, traffic, shot: () => shot };
+if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') window.__v = { rullata, BIKES, NLS, DBR, WK, LA, BA, SLD, GG, LV1, BXD, LV3, STOPD, ST1, ST3, railOn, TR, GT, HOPS, KEEP, HY0, HE, END, DJD, NAD, BSD, BATT, FT2: FT, ready, homeStart, hyStart, finTick, hyTick, vd, KM, VALS: () => [VAL, VAL2], HUG, PT, SM, SOS, CZD, BWD, duoG: () => duo, hood: setHood, FRD, SO, sosTick, GULL, FERRY, SHOW, showK, seaNear, TG, SWANS, tgvNose, tgvNear, awake: () => [!!wl, wlBusy, !!navigator.wakeLock], FT, FW, duo: () => duo, RAIN, setWipe, tune: () => [tune, A.step, ac && ac.state], TUNES, beat, initAudio, setAC: x => { const o = ac; ac = x; return o; }, A, film: () => S.film, setRoof: t => setRoof(t), startFilm, endFilm, nextReg, sg: () => [sgI, cdI], B, Q, REG, renderInfo: () => renderer.info, go: async (d, v = 0, t = 0) => { if (S.film >= 0) endFilm(); finStop(); preStop(); S.end = false; S.d = d; sosStop(); setDay(d); roofMv = 0; setRoof(RAIN.value > .3 ? 0 : 1); S.hold = true; await ensure(d); S.hold = false; S.on = true; S.pause = true; S.view = v; S.d = d; S.v = vMax(d); shot = ''; envAt = -1e9; cull(d); $('start').hidden = true; $('bar').hidden = $('top').hidden = $('mini').hidden = false; release(d); }, S, STOPD, camera_: camera, jump, scene, renderer, camera, SIGHTS, CART, step, advance, traffic, shot: () => shot };
 </script></body></html>
