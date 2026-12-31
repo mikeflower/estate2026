@@ -12,8 +12,8 @@ const LEGS = [
   ['Sluis', 'Cadzand', 'cadzand', 10, [[3.39, 51.31], [3.41, 51.367]]],
   ['Cadzand', 'Breskens', 'breskens', 15, [[3.41, 51.367], [3.55, 51.40]]],
   ['Breskens', 'Bruges', 'bruges2', 35, [[3.55, 51.40], [3.39, 51.31], [3.22, 51.21]]],
-  ['Bruges', 'Gent', 'gent', 50, [[3.22, 51.21], [3.72, 51.05]]],
-  ['Gent', 'Bruges', 'bruges3', 50, [[3.72, 51.05], [3.22, 51.21]]],
+  ['Bruges', 'Gent', 'gent', 40, [[3.22, 51.21], [3.72, 51.05]], 1],
+  ['Gent', 'Bruges', 'bruges3', 40, [[3.72, 51.05], [3.22, 51.21]], 1],
   ['Bruges', 'Torino', 'torino2', 1105, [[3.22, 51.21], [3.70, 51.01], [4.30, 50.80], [4.87, 50.47], [5.12, 50.12], [5.43, 49.84], [5.81, 49.68], [6.13, 49.61], [6.10, 49.468], [6.14, 49.36], [6.17, 49.12], [6.18, 48.69], [5.89, 48.68], [5.83, 48.20], [5.40, 47.86], [5.17, 47.52], [5.04, 47.32], [5.43, 47.05], [5.42, 46.66], [5.27, 46.20], [5.61, 46.15], [5.83, 46.11], [6.24, 46.17], [6.58, 46.06], [6.70, 45.91], [6.861, 45.90], [6.953, 45.818], [7.04, 45.76], [7.32, 45.735], [7.62, 45.745], [7.70, 45.62], [7.80, 45.60], [7.87, 45.45], [7.687, 45.07]]]
 ];
 const KM = LEGS.reduce((a, l) => a + l[3], 0), WAY = [], MARK = {}; // WAY = [lon, lat, km dalla partenza]
@@ -61,6 +61,6 @@ function buildMap(goTo) {
   drawMap($('mapB'), BE, 285, { names: [['BELGIO', 4.45, 50.62], ['FRANCIA', 3.35, 50.2], ['OLANDA', 4.7, 51.54], ['Mare del Nord', 2.82, 51.45, 'sea']],
     towns: [['Dinant', 4.91, 50.26, -13, 6, 'end'], ['Ieper', 2.89, 50.85, 2, 25, 'middle'], ['Leuven', 4.70, 50.88, 0, -13, 'middle'], ['Bruxelles', 4.35, 50.85, 0, 24, 'middle'], ['Bruges', 3.22, 51.21, -12, 14, 'end'], ['Sluis', 3.39, 51.31, 13, 9, 'start'], ['Cadzand', 3.41, 51.367, -12, -4, 'end'], ['Breskens', 3.55, 51.40, 13, -3, 'start'], ['Gent', 3.72, 51.05, 11, -8, 'start']] });
   drawMap($('mapC'), [1.3, 8.9, 44.65, 51.85], 100, { mini: 1 });
-  LEGS.forEach(([a, b, k, km], i) => { const e = document.createElement('button'); e.innerHTML = '<span></span><b></b>'; e.children[0].textContent = a + ' → ' + b; e.children[1].textContent = km + ' km'; e.setAttribute('aria-label', `Da ${a} a ${b}, circa ${km} chilometri. Vai a ${b}`); e.onclick = () => goTo(k, b); $('legs').append(e); });
+  LEGS.forEach(([a, b, k, km, , tr], i) => { const e = document.createElement('button'); e.innerHTML = '<span></span><b></b>'; e.children[0].textContent = a + ' → ' + b + (tr ? ', in treno' : ''); e.children[1].textContent = km + ' km'; e.setAttribute('aria-label', `Da ${a} a ${b}${tr ? ' in treno' : ''}, circa ${km} chilometri. Vai a ${b}`); e.onclick = () => goTo(k, b); $('legs').append(e); });
   for (const e of document.querySelectorAll('.kmTot')) e.textContent = nf(KM);
 }

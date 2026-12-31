@@ -49,9 +49,9 @@ const DET = [
   { key: 'nancy', a: 8900, b: 9350, c: 9880, e: 10300, w: d => -49.5 * ss(9722, 9822, d) }
 ];
 // tappe nuove: [chiave, metri di autostrada prima dell'uscita, metri di città]
-for (const [key, gap, len] of [['dinant', 1500, 640], ['ieper', 800, 480], ['leuven', 780, 480], ['bruxelles', 780, 700], ['bruges', 780, 480], ['sluis', 660, 360], ['cadzand', 660, 330], ['breskens', 640, 440], ['bruges2', 660, 420], ['gent', 780, 840], ['bruges3', 700, 420]]) { const a = DET[DET.length - 1].e + gap; DET.push({ key, a, b: a + 400, c: a + 400 + len, e: a + 820 + len }); }
+for (const [key, gap, len] of [['dinant', 1500, 640], ['ieper', 800, 480], ['leuven', 780, 480], ['bruxelles', 780, 700], ['bruges', 780, 480], ['sluis', 660, 360], ['cadzand', 660, 330], ['breskens', 640, 440], ['bruges2', 660, 540], ['gent', 780, 840], ['bruges3', 700, 550]]) { const a = DET[DET.length - 1].e + gap; DET.push({ key, a, b: a + 400, c: a + 400 + len, e: a + 820 + len }); }
 const B = Object.fromEntries(DET.map(q => [q.key, q.b])), Q = Object.fromEntries(DET.map(q => [q.key, q]));
-const STOPD = B.gent + 500, HY0 = Q.bruges3.e + 160, HE = HY0 + 1000, END = Math.ceil((HY0 + 2400) / 200) * 200, LUX = [10460, 11160];
+const ST1 = B.bruges2 + 452, ST3 = B.bruges3 + 42, STOPD = B.gent + 500, HY0 = Q.bruges3.e + 160, HE = HY0 + 1000, END = Math.ceil((HY0 + 2400) / 200) * 200, LUX = [10460, 11160];
 const PX = [[0, 0], [1150, 0], [1500, 60], [1900, -40], [2300, 40], [2700, -10], [3000, 0], [3560, 0], [3900, -70], [4300, 50], [4700, -30], [5200, 40], [5700, 0], [6000, 0], [7700, 0], [8100, 70], [8500, -20], [8900, 0], [10300, 0], [10700, 60], [11200, -40], [Q.dinant.a, 0]];
 const PY = [[0, 0], [1150, 0], [1500, 6], [2000, 22], [2600, 40], [3000, 46], [3560, 46], [4000, 34], [4700, 10], [5300, 4], [5600, 12], [6000, 0], [7700, 0], [8000, 8], [8400, 0], [8700, 5], [8900, 0], [10300, 0], [10650, 15], [10950, 7], [11250, 13], [Q.dinant.a - 100, 0]];
 for (let i = 3; i < DET.length; i++) { const e = DET[i].e, a = i + 1 < DET.length ? DET[i + 1].a : END; if (e > END) break; const m = (e + a) / 2; PX.push([e, 0], [m, i % 2 ? 46 : -46], [a, 0]); PY.push([e, 0], [m, 4], [a, 0]); }
@@ -75,9 +75,10 @@ const uR = d => 195 + 700 * ss(Q.dinant.c + 200, Q.dinant.c + 950, d) + 700 * (1
 const seaAt = (k, d) => ss(B[k] - 330, B[k] - 130, d) * (1 - ss(Q[k].c + 130, Q[k].c + 330, d)), seaK = d => max(seaAt('breskens', d), seaAt('cadzand', d));
 const duneY = (u, d) => { const k = seaAt('cadzand', d); return k ? k * ss(OFF + 13, OFF + 23, u) * (1 - ss(OFF + 33, OFF + 50, u)) * (1.5 + 3.1 * fbm((roadX(d) + u) / 17, d / 46, BIG, 3, 37)) : 0; }; // le dune di Cadzand
 const CUTS = [ // d0, d1, u0, u1
-  [B.gent + 80, B.gent + 200, OFF - 27, OFF - 13.5], [B.gent + 380, B.gent + 620, OFF - 40, OFF - 11.5], [B.bruges3 + 140, B.bruges3 + 336, OFF - 27, OFF - 13.5], [B.bruges2 + 80, B.bruges2 + 250, OFF + 11.5, OFF + 34]
+  [B.gent + 80, B.gent + 200, OFF - 27, OFF - 13.5], [B.gent + 380, B.gent + 620, OFF - 40, OFF - 11.5], [B.bruges3 + 270, B.bruges3 + 466, OFF - 27, OFF - 13.5], [B.bruges2 + 80, B.bruges2 + 250, OFF + 11.5, OFF + 34]
 ];
 const RAILU = -44, RAILD = [4560, 7400]; // la ferrovia del TGV: distanza dall'autostrada, inizio e fine
+const RAILB = [B.bruges2 - 100, END - 200], nearSt = d => max(...[ST1, STOPD, ST3].map(s => 1 - ss(74, 96, abs(d - s)))); // quella tra Bruges e Gent
 const inCut = (u, d) => CUTS.some(c => d >= c[0] - .01 && d <= c[1] + .01 && u >= c[2] - .01 && u <= c[3] + .01);
 const rollA = d => d < 10300 ? lerp(12, 34, ss(4900, 5300, d) * (1 - ss(7000, 9000, d))) : lerp(lerp(12, 62, ss(10300, 10700, d)), 2.6, ss(Q.dinant.e - 100, Q.dinant.e + 500, d));
 
@@ -106,6 +107,7 @@ function terrain(u, d) {
     const r = abs(u - uR(d)); h = y0 - .15 + (h - y0 + .15) * (u > uR(d) && cl > .01 ? lerp(ss(40, 150, r), 1, cl) : ss(40, 150, r)); h = lerp(y0 - 6, h, ss(32.2, 34, r)); }
   if (u > 0) { const k2 = seaK(d); if (k2) h = lerp(h, y0 - .15 - ss(286, 345, u) * 3.9 + ss(262, 274, u) * (1 - ss(280, 296, u)) * 1.1 * fbm(wx / 9, d / 9, BIG, 3, 33), k2) + duneY(u, d); }
   if (u < -10 && d > 4400 && d < 7520) { const q = abs(u - RAILU); h = lerp(h, y0 - .7, (1 - ss(8, 18, q)) * ss(RAILD[0] - 8, RAILD[0], d) * (1 - ss(RAILD[1], 7500, d))); h = max(h, h + (y0 + 12 - h) * (1 - ss(9, 23, q)) * ss(4420, 4490, d) * (1 - ss(RAILD[0] - 10, RAILD[0], d))); }
+  if (u < -10 && d > RAILB[0] - 120) { const q = abs(u - RAILU), n = nearSt(d), k = n && u < RAILU ? 60 : 8; h = lerp(h, y0 - .7, (1 - ss(k, k + 12, q)) * ss(RAILB[0] - 100, RAILB[0], d)); }
   if (inCut(u, d)) h = y0 - 3.6;
   return h;
 }

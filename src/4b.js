@@ -162,8 +162,9 @@ s9('bruges2', 340, { side: 0, u: 0, h: 16, gate: 1, t: 'Gentpoort', x: 'L’anti
 s9('gent', 140, { up: 2.2, side: -1, u: -44, h: 34, r: 80, t: 'Gravensteen', x: 'Gent: il castello dei Conti di Fiandra, circondato dall’acqua.' });
 s9('gent', 320, { side: 1, u: 34, h: 50, r: 60, t: 'Chiesa di San Nicola', x: 'La prima delle tre torri che disegnano il profilo di Gent.' });
 s9('gent', 500, { side: 0, u: 0, h: 14, r: 60, t: 'Graslei', x: 'Le case delle corporazioni sul canale, nel cuore di Gent, mentre sorge il sole.' });
-s9('bruges3', 80, { side: 0, u: 0, h: 16, gate: 1, t: 'Kruispoort', x: 'Di nuovo a Bruges: la porta medievale sul canale di ronda.' });
-s9('bruges3', 214, { up: 1.2, side: -1, u: -45, h: 28, r: 90, t: 'I mulini di Bruges', x: 'Sui bastioni del Kruisvest, un ultimo saluto prima di tornare a casa.' });
+s9('bruges2', 452, { side: 0, u: 0, h: 14, r: 60, t: 'Stazione di Bruges', x: 'La cabrio si riposa qui: a Gent si va in treno.' });
+s9('bruges3', 210, { side: 0, u: 0, h: 16, gate: 1, t: 'Kruispoort', x: 'Di nuovo a Bruges: la porta medievale sul canale di ronda.' });
+s9('bruges3', 326, { up: 1.2, side: -1, u: -45, h: 28, r: 90, t: 'I mulini di Bruges', x: 'Sui bastioni del Kruisvest, un ultimo saluto prima di tornare a casa.' });
 
 // ===================== le tappe nuove sulla mappa =====================
 function buildNorth() {
@@ -231,7 +232,7 @@ function buildNorth() {
   }
   { const b = B.bruges2, c = Q.bruges2.c; // --- Bruges, ritorno: i canali
   waterGlow(b + 80, b + 250, 11.5, 34, 34.4);
-  street(b - 20, c + 20, 'bruges', [[1, b + 70, b + 262, 110], [0, b + 322, b + 358, 0]]);
+  street(b - 20, c + 20, 'bruges', [[1, b + 70, b + 262, 110], [0, b + 322, b + 358, 0], [1, b + 402, b + 502, 80]]);
   one(b + 70, b + 262, 1200, function* (K) { K.push(OFF, 0, 0); canal(K, b + 80, b + 250, 11.5, 34); rail(K, b + 80, b + 250, 11.2); for (let d = b - 12; d < b + 260; d += 22) if (d > b + 72) { K.push(HALF + .75, .15, -d, -PI / 2); K.cyl('iron', .11, .07, .9, 0, 0, 0, 10); K.cyl('iron', .05, .04, 3.4, 0, .9, 0, 10); K.sph('warm', .2, 0, 4.62, 0, { sy: 1.2 }, 12, 10); K.cyl('iron', .24, .05, .22, 0, 4.82, 0, 10); K.cyl('iron', .08, .2, .16, 0, 4.26, 0, 10); K.pop(); } for (const [d, u, r, q] of [[118, 20, .2, 0x3a4a3c], [160, 25, PI - .1, 0x6a2a22], [206, 18, .1, 0x2a3f5a], [178, 30, PI, 0x3a4a3c]]) boat(K, u, -1.9, -(b + d), r, q); yield;
     let i = 0; for (let d = b + 72; d < b + 260; d += 12.2) { if (d > b + 196 && d < b + 216) { i++; continue; } K.push(34.4, 0, -(d + 6), -PI / 2); const w = i % 3 === 1 ? 12 : 12; house(K, ST.bruges, w, i % 2 ? 2 : 3, { step: i % 4 !== 1, brick: 1, fac: 'fBr', tint: pick([0xffffff, 0xf4d8b8, 0xf0c8a4]) }); K.pop(); i++; if (i % 3 === 0) yield; } K.push(74, 0, -(b + 214), -PI / 2); olv(K); K.pop(); yield; K.push(96, 0, -(b + 110), -PI / 2); torre(K, { w: 12, H: 44, mat: 'brick', c: 0xf4d9b4, sp: 26, cl: 0 }); K.pop(); K.pop(); });
   trees(b + 74, b + 256, 'plane', [[9.2, b + 100, .6], [9.2, b + 124, .6], [9.2, b + 226, .6], [38, b + 206, 1.1], [44, b + 210, 1]]);

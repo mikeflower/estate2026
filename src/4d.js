@@ -83,7 +83,7 @@ function pose(p, ph, w, o) { // ph = passo, w = quanto cammina
 }
 const num = n => String(Math.round(n)).replace(/\B(?=\d{3}$)/, '.');
 { const e = $('credR'), row = (a, b) => { const p = document.createElement('p'), i = document.createElement('span'), j = document.createElement('b'); i.textContent = a; j.textContent = b; p.append(i, j); e.append(p); }, hd = t => { const h = document.createElement('h3'); h.textContent = t; e.append(h); };
-  hd('Le tappe'); row('Torino', 'partenza'); for (const [, n, k] of LEGS) { row({ bruges2: 'Bruges, i canali', bruges3: 'Bruges, i mulini', torino2: 'Torino, a casa' }[k] || n, num(MARK[k]) + ' km'); }
+  hd('Le tappe'); row('Torino', 'partenza'); for (const [, n, k] of LEGS) { row({ bruges2: 'Bruges, i canali', gent: 'Gent, in treno', bruges3: 'Bruges, i mulini', torino2: 'Torino, a casa' }[k] || n, num(MARK[k]) + ' km'); }
   hd('Di passaggio'); for (const t of ['Tunnel del Monte Bianco', 'Vigneti di Borgogna', 'Lussemburgo']) { const p = document.createElement('p'); p.textContent = t; e.append(p); }
   hd('Il viaggio'); row('Strada', 'circa ' + num(KM) + ' km'); row('Paesi', '5'); { const p = document.createElement('p'); p.textContent = 'Italia, Francia, Lussemburgo, Belgio, Paesi Bassi'; e.append(p); } }
 function credits(T) {

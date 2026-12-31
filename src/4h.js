@@ -1,5 +1,5 @@
 // ===================== soste: a Digione, Nancy, Bruges, Cadzand, Breskens e Gent l'auto si ferma e loro scendono =====================
-const DJD = 6922, NAD = 9713, BSD = B.breskens + 243, GT = { out: 1.4, dawn: 5.6, end: 10.6 };
+const DJD = 6922, NAD = 9713, BSD = B.breskens + 243, GT = { st: 3.2, gr: 6.4, out: 9.5, dawn: 12.9, end: 18.0 };
 const upright = d => { const n = d === DJD || d === NAD ? .15 : 0; return u => max(n, u > 11 && d === BSD ? terrain(OFF + u, d) + .02 : n); };
 const duoAt = (p, d, u, y, ry) => { p.G.position.set(roadX(d) + OFF + u, y, -d); p.G.rotation.set(0, ry, 0); };
 const still = p => { p.C.rotation.set(0, 0, 0); p.H.rotation.set(0, 0, 0); };
@@ -47,21 +47,13 @@ function bkTick(T, o) {
 function polaroid() { // la foto è proprio quello che si vede in quel momento
   snapQ = false; const c = $('pola').children[0], x = c.getContext('2d'), v = renderer.domElement, P = v.height > v.width, n = min(v.width, v.height) * (P ? .99 : .92); try { x.drawImage(v, (v.width - n) / 2, max(0, (v.height - n) * (P ? .66 : .42)), n, n, 0, 0, c.width, c.height); } catch (e) { return; } $('pola').classList.add('on'); HYF.f = .9;
 }
-// --- Gent: l'alba sul canale
-function gtTick(T, o) {
-  const on = T >= GT.out && T < GT.end - .9, m = duo.m, w = duo.w; showDuo(on); if (o < GT.dawn && T >= GT.dawn || o < GT.end - .9 && T >= GT.end - .9) envAt = -1e9; if (!on) return;
-  const X = roadX(STOPD) + OFF, q = clamp((T - GT.out) / (GT.dawn - GT.out), 0, 1), walk = T < GT.dawn, u = walk ? lerp(-3.7, -10.0, q) : -10.35, d = STOPD + (walk ? lerp(.6, 3.3, q) : 3.5), dir = walk ? Math.atan2(6.3, 2.7) : PI * .86, ph = (T - GT.out) * 1.85 * PI, fx = -sin(dir), fz = -cos(dir); // affiancati: lei alla destra di lui, come in auto
-  [[m, -.23], [w, .25]].forEach(([p, s]) => { const x = X + u - fz * s, z = -d + fx * s; p.G.position.set(x, .03 + .12 * ss(-HALF + .25, -HALF - .1, x - X) + (walk ? abs(cos(ph)) * .022 : 0), z); p.G.rotation.set(0, dir, 0); });
-  if (walk) { pose(m, ph, 1, { ax: [0, -.05], az: [0, .16] }); pose(w, ph + .25, .92, { ax: [-.05, 0], az: [-.16, 0] }); m.H.rotation.set(0, -.25 * ss(.25, .6, q), 0); w.H.rotation.set(0, .35 * ss(.15, .5, q), 0); m.C.rotation.y = sin(ph) * .05; w.C.rotation.y = -sin(ph) * .06; }
-  else { const e = ss(.5, 2.2, T - GT.dawn), br = sin(S.t * 1.5) * .008; pose(m, 0, 0, { ax: [.06, lerp(0, .32, e)], az: [-.08, lerp(.12, .62, e)], kx: [.12, lerp(.1, .15, e)], kz: [0, .75 * e] }); pose(w, 0, 0, { ax: [lerp(.05, .25, e), .55], az: [-.05, .12], kx: [.2, .5] }); w.G.rotation.z = .075 * e; w.H.rotation.set(-.02, .12 * e, .30 * e); m.H.rotation.set(br, -.10 * e, -.10 * e); w.G.position.x += fz * .07 * e; w.G.position.z -= fx * .07 * e; m.C.rotation.y = w.C.rotation.y = 0; }
-}
 const SOS = [
   { k: 'dij', d: DJD, end: DJ.end, tick: djTick, shot: T => T < DJ.on || T >= DJ.end - .8 ? 'dij' : T < DJ.on + 2.05 ? 'dij2' : 'dij3' },
   { k: 'nan', d: NAD, end: NY.end, tick: nyTick, shot: T => T < NY.on || T >= NY.end - .8 ? 'nan' : T < NY.spin ? 'nan2' : 'nan3' },
   { k: 'waf', d: FRD, end: SO.end, tick: waffleTick, shot: T => T < SO.walk || T >= SO.end - .9 ? 'sosta' : T < SO.eat ? 'sosta2' : 'sosta3' },
   { k: 'mare', d: CZD, end: SM.end, tick: mareTick, shot: T => T < SM.walk || T >= SM.end - .9 ? 'mare' : T < SM.shore ? 'mare2' : T < SM.back ? 'mare3' : 'mare4' },
   { k: 'self', d: BSD, end: BK.end, tick: bkTick, shot: T => T < BK.on || T >= BK.end - .7 ? 'self' : T < BK.cam ? 'self2' : 'self3' },
-  { k: 'gent', d: STOPD, end: GT.end, tick: gtTick, shot: T => T < GT.out || T >= GT.end - .9 ? 'fin' : T < GT.dawn ? 'passeggio' : 'alba' }
+  { k: 'gent', d: STOPD, end: GT.end, tick: gtTick, rail: T => T < GT.st, shot: T => T < GT.st ? 'stz3' : T < GT.gr ? 'gcast' : T < GT.out ? 'gchi' : T < GT.dawn ? 'passeggio' : 'alba' }
 ].map(s => Object.assign(s, { done: false }));
 const nextSos = () => SOS.find(s => !s.done && S.d < s.d), sosK = () => S.so >= 0 ? SOS[S.sk].k : '';
 function sosTick(dt) { if (!(S.so >= 0)) return; const s = SOS[S.sk], o = S.so; S.so += dt; if (S.so >= s.end) return sosStop(true); s.tick(S.so, o); }
@@ -95,7 +87,7 @@ function battTick() { const on = shot === 'battello'; if (BATT.r) BATT.r.visible
 
 // ===================== Bruges, terza volta: Kruispoort e i mulini sui bastioni =====================
 function makeBruges3() {
-  const b = B.bruges3, c = Q.bruges3.c; street(b - 20, c + 20, 'bruges', [[0, b + 62, b + 98, 0], [-1, b + 128, b + 346, 999]]);
+  const b = B.bruges3 + 130, c = Q.bruges3.c; street(B.bruges3 - 20, c + 20, 'bruges', [[1, ST3 - 50, ST3 + 50, 80], [0, b + 62, b + 98, 0], [-1, b + 128, b + 346, 999]]);
   one(b + 60, b + 100, 900, K => { sq(K, b + 62, b + 98, -30, -HALF - WALK); sq(K, b + 62, b + 98, HALF + WALK, 30); at(K, b + 80, 0, 0, gentpoort); });
   one(b + 130, b + 344, 1200, function* (K) { K.push(OFF, 0, 0); canal(K, b + 140, b + 336, -27, -13.5); rail(K, b + 140, b + 336, -13); K.pop(); });
   for (const [d, u, a] of [[b + 192, -45, .3], [b + 286, -46, .25]]) region(d - 30, d + 30, 1200, function* () { const K = new Kit(), ry = PI / 2 - a; at(K, d, u, ry, mulino, .8); yield; const G = yield* K.gen(), R = new THREE.Group(), P = pale(); R.position.set(roadX(d) + OFF + u, 20.2, -d); R.rotation.y = ry; R.scale.setScalar(.8); P.position.z = 6; R.add(P); G.add(R); SPIN.push({ o: P, v: .7 }); addChunk(G, d - 30, d + 30, 1200); });

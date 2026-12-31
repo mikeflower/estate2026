@@ -19,13 +19,15 @@ function trackX(d) { return roadX(d) + RAILU; }
 function makeTgv() {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .32, metalness: .15, side: THREE.DoubleSide }), gp = tgvGeo(true), gc = tgvGeo(false); TG.g = new THREE.Group(); TG.g.visible = false; scene.add(TG.g); let s = 0;
   for (let i = 0; i < 11; i++) { const p = i === 0 || i === 10, L = p ? 22 : 18.7, q = new THREE.Mesh(p ? gp : gc, m); q.castShadow = true; q.receiveShadow = true; q.rotation.order = 'YXZ'; TG.g.add(q); TG.cars.push([q, s + L / 2, i === 10 ? PI : 0]); s += L; } TG.len = s;
-  // rilevato, binario, pali e linea elettrica
-  const bal = MAT.concrete.clone(); bal.color.set(0x8d8478); bal.roughness = 1; bal.side = THREE.DoubleSide; const [R0, R1] = RAILD;
+  const [R0, R1] = RAILD; binario(R0, R1, -1);
+  region(R0 - 20, R0, 900, function* () { const K = new Kit(), d = R0 - 2; K.push(trackX(d), roadY(d), -d, PI); K.box('ashlar', 17, 10.4, 3, 0, -1, 0); K.box('stone', 18, .7, 3.6, 0, 9.4, 0); K.ext('plain', new THREE.Shape(archHole(0, 0, 6.4, 7.2).getPoints(16)), .12, 0, .3, 1.46, { c: 0x050506 }); K.pop(); yield; addChunk(yield* K.gen(), R0 - 20, R0, 900); });
+}
+function binario(R0, R1, sd) { // rilevato, binario, pali (sd = da che parte) e linea elettrica
+  const bal = MAT.concrete.clone(); bal.color.set(0x8d8478); bal.roughness = 1; bal.side = THREE.DoubleSide;
   for (let d0 = R0; d0 < R1; d0 += 400) { const d1 = min(R1, d0 + 400); region(d0, d1, 1500, function* () {
     ribbon(d0, d1, 10, [[-6.2, -1.5, 0], [-2.5, .56, .3], [2.5, .56, .7], [6.2, -1.5, 1]], trackU, 5, bal, 1500); yield;
     for (const s of [-.72, .72]) ribbon(d0, d1, 10, [[s - .045, .56, 0], [s - .04, .74, .3], [s + .04, .74, .6], [s + .045, .56, 1]], trackU, 4, MAT.rail, 700); ribbon(d0, d1, 10, [[-.02, 5.55, 0], [.02, 5.55, 1]], trackU, 4, MAT.rail, 500); ribbon(d0, d1, 10, [[-.02, 6.5, 0], [.02, 6.5, 1]], trackU, 4, MAT.rail, 500); yield;
-    const K = new Kit(); for (let d = d0 + 20; d < d1; d += 50) { K.push(trackX(d), roadY(d), -d); K.cyl('steel', .16, .12, 7.4, -3.1, 0, 0, 8); K.box('steel', 3.3, .09, .09, -1.5, 6.55, 0); K.box('steel', 3.0, .06, .06, -1.6, 5.95, 0, { rz: .22 }); K.pop(); } for (let d = d0 + 3; d < d1; d += 1.6) K.box('concrete', 2.5, .10, .30, trackX(d), roadY(d) + .53, -d); yield; addChunk(yield* K.gen(), d0, d1, 700); }); }
-  region(R0 - 20, R0, 900, function* () { const K = new Kit(), d = R0 - 2; K.push(trackX(d), roadY(d), -d, PI); K.box('ashlar', 17, 10.4, 3, 0, -1, 0); K.box('stone', 18, .7, 3.6, 0, 9.4, 0); K.ext('plain', new THREE.Shape(archHole(0, 0, 6.4, 7.2).getPoints(16)), .12, 0, .3, 1.46, { c: 0x050506 }); K.pop(); yield; addChunk(yield* K.gen(), R0 - 20, R0, 900); });
+    const K = new Kit(); for (let d = d0 + 20; d < d1; d += 50) { K.push(trackX(d), roadY(d), -d); K.cyl('steel', .16, .12, 7.4, sd * 3.1, 0, 0, 8); K.box('steel', 3.3, .09, .09, sd * 1.5, 6.55, 0); K.box('steel', 3.0, .06, .06, sd * 1.6, 5.95, 0, { rz: -sd * .22 }); K.pop(); } for (let d = d0 + 3; d < d1; d += 1.6) K.box('concrete', 2.5, .10, .30, trackX(d), roadY(d) + .53, -d); yield; addChunk(yield* K.gen(), d0, d1, 700); }); }
 }
 const tgvNose = d => TG.a + (d - TG.a) * 1.62;
 function tgvTick() {
