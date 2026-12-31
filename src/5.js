@@ -231,7 +231,7 @@ let lineX = -1;
 let plI = -1, cdI = -2;
 // schede e cartelli restano a schermo un tempo minimo reale, qualunque sia la velocità del viaggio
 let cdT = 0, sgQ = [], sgI = -1, sgT = 0, sgD = -1e9;
-function cards() { if (finOn() || S.hy >= 0) return; if (railOn() || S.so > (SOS[S.sk].g >= 0 || ['cena', 'bd', 'bb'].includes(sosK()) ? .3 : 2) && !(sosK() === 'gent' && S.so < GT.dawn && !ride.k || sosK() === 'bru' || SOS[S.sk].w)) { $('card').classList.remove('on'); return; } // scesi dall'auto: niente scritte sopra di loro
+function cards() { if (finOn() || S.hy >= 0) return; if (railOn() || ntOn() || S.so > (SOS[S.sk].g >= 0 || ['cena', 'bd', 'bb'].includes(sosK()) ? .3 : 2) && !(sosK() === 'gent' && S.so < GT.dawn && !ride.k || sosK() === 'bru' || SOS[S.sk].w)) { $('card').classList.remove('on'); return; } // scesi dall'auto: niente scritte sopra di loro
   const now = performance.now() / 1000, ah = S.pause ? 0 : S.v * (S.eff - 1) * .7; let c = -1; const ho = SOS.find(s => s.g >= 0 && !s.done && s.d > S.d - 3), lim = ho ? ho.d : 1e9; if (S.on) SIGHTS.forEach((s, k) => { if (s.d < lim && S.d > s.d - s.r - ah && S.d < cardEnd(s)) c = k; });
   const wk = S.so >= 0 && SOS[S.sk].w; if (wk) c = wk.sn ? -1 : SIGHTS.findIndex(s => abs(s.d - S.d) < 26); // a piedi la scheda cambia insieme alla scena
   if (c === cdI) return; const far = wk || cdI >= 0 && abs(S.d - SIGHTS[cdI].d) > 700; if (cdI >= 0 && !far && now - cdT < (c < 0 ? 4.5 : 2.8)) return;

@@ -219,12 +219,16 @@ const DAY = [   // d, altezza sole, azimut (0 = dietro l'auto, + = da destra), c
   [ST3 + 1.01, 14, -40, 0x3570b8, 0xd8dcd8, 0xffe2b4, .46, .00062, 3.2, 0, 0],               // mattina sui mulini di Bruges
   [HY0, 34, 20, 0x2d6cbf, 0xc9dbe8, 0xffeccc, .46, .00062, 3.6, 0, 0],
   [END, 34, 20, 0x2d6cbf, 0xc9dbe8, 0xffeccc, .46, .00062, 3.6, 0, 0],
+  // la sera che scende in un attimo: tramonto, poi la luna
+  [N0 - 200, 5, -66, 0x24396e, 0xe08e6c, 0xff8a50, .52, .00080, 1.1, .85, .05], [N0 - 90, .5, -72, 0x18285a, 0x8c6480, 0x0a0a0c, .48, .00080, 0, .95, .45], [N0 - 89, 34, -52, 0x18285a, 0x8c6480, 0x0a0a0c, .48, .00080, 0, .95, .45],
   [N0, 34, -52, 0x0b1636, 0x2e3458, 0xa9bfe8, .42, .00080, .5, 1, .9],
   [N0 + 100, 34, -52, 0x0b1636, 0x2e3458, 0xa9bfe8, .42, .00080, .5, 1, .9],
   [N0 + 300, 34, -52, 0x15224c, 0x6a5670, 0x0a0a0c, .42, .00080, 0, .9, .55],
   [N0 + 301, .5, -46, 0x15224c, 0x6a5670, 0x0a0a0c, .42, .00080, 0, .9, .55],
   [N0 + 520, 5, -44, 0x2e4680, 0xf0a48c, 0xff9468, .44, .00080, 1.6, .5, .1],
-  [N0 + 800, 14, -40, 0x3570b8, 0xd8dcd8, 0xffe2b4, .46, .00062, 3.2, 0, 0]
+  [N0 + 800, 14, -40, 0x3570b8, 0xd8dcd8, 0xffe2b4, .46, .00062, 3.2, 0, 0],
+  // la stessa sera a Leuven: smette di piovere e si apre il cielo
+  [N0 + 1000, 8, -20, 0x26324a, 0x56607a, 0x9aa6bc, .97, .00130, .4, 1, .35], [N0 + 1070, 8, -20, 0x1c2742, 0x46506c, 0x0a0a0c, .90, .00115, 0, 1, .6], [N0 + 1071, 34, -52, 0x1c2742, 0x46506c, 0x0a0a0c, .90, .00115, 0, 1, .6], [N0 + 1200, 34, -52, 0x0b1636, 0x2e3458, 0xa9bfe8, .42, .00080, .5, 1, .9]
 ];
 const NRAIN = { v: 0 }; // la pioggia nella notte in hotel
 const c1 = new THREE.Color(), c2 = new THREE.Color();
