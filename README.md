@@ -17,11 +17,11 @@ perché la libreria 3D e il carattere delle scritte si caricano dalla rete.
 Il viaggio parte a 6× con la grafica alta e tiene sempre la velocità scelta: dura circa 10 minuti
 (di più a velocità più basse). Si parte da Torino di notte, dopo aver caricato le valigie nel cofano, e si arriva a Digione al mattino.
 Ogni tappa ha la sua giornata: a Digione, Nancy, Dinant, Ieper e Bruges si arriva, si lasciano auto e valigie in hotel, si visita la città a piedi fino al tramonto, si dorme e il mattino dopo si riparte. Lui ha il berretto blu, lei rosa.
-A Digione ci si ferma per un brindisi con il Borgogna, a Nancy per due passi in Place Stanislas; a Dinant si passeggia tra i sassofoni del ponte e il lungofiume, accanto a un battello, e la sera si cena all'aperto sulla Mosa, a lume di candela con una birra d'abbazia; a Ieper si arriva alla Porta di Menin al tramonto.
+A Digione ci si ferma per un brindisi con il Borgogna, a Nancy per due passi in Place Stanislas; a Dinant si passeggia tra i sassofoni del ponte e il lungofiume, si fa una gita in battello sulla Mosa sotto la Collegiata e la Cittadella, e la sera si cena all'aperto sulla Mosa, a lume di candela con una birra d'abbazia; a Ieper si arriva alla Porta di Menin al tramonto.
 In Borgogna il TGV sorpassa l'auto tra i vigneti. A Leuven si arriva di sera sotto la pioggia, con la capote chiusa: si lascia l'auto in hotel e si gira sotto l'ombrello; il mattino dopo c'è l'arcobaleno e si va in treno a Bruxelles:
 l'Atomium, il Manneken Pis e, la sera, la Grand-Place illuminata a colori. Si torna in treno a dormire a Leuven, e al mattino si riparte in cabrio con la capote aperta.
-A Bruges ci si ferma a mangiare un waffle con la panna sotto il Belfort. Il giorno dopo si va in gita in Olanda, senza autostrada: una provinciale tra canali, pioppi, mucche e piste ciclabili. A Sluis si scende a vedere il mulino, a Cadzand si cammina tra le dune fino alla spiaggia e a Breskens i gabbiani girano intorno al faro mentre passa il traghetto: lì ci scappa anche un selfie. La sera si torna in hotel a Bruges e si passeggia lungo i canali, con i cigni e i fuochi d'artificio.
-Il mattino dopo si va in treno a Gent, si passeggia tra il castello e la chiesa di San Nicola, si guarda il tramonto sul canale e la sera si torna a Bruges.
+A Bruges ci si ferma a mangiare un waffle con la panna sotto il Belfort. Il giorno dopo si va in gita in Olanda, senza autostrada: una provinciale tra canali, pioppi, mucche e piste ciclabili. A Sluis si scende a vedere il mulino, a Cadzand si cammina tra le dune fino alla spiaggia e a Breskens i gabbiani girano intorno al faro mentre passa il traghetto: lì ci scappa anche un selfie. La sera si torna in hotel a Bruges e si passeggia lungo i canali, con i cigni e i fuochi d'artificio, visti anche dalla barca.
+Il mattino dopo si va in treno a Gent, si passeggia tra il castello e la chiesa di San Nicola, si fa un giro in barca lungo la Graslei, si guarda il tramonto sul canale e la sera si torna a Bruges.
 Il mattino seguente si riprende l'auto, si passa tra i mulini, e via: rientro lampo a Torino, dove si scaricano le valigie piene di adesivi delle tappe, con i titoli di coda.
 Alla fine si apre l'album: 12 polaroid scattate durante il viaggio si dispongono intorno alla cartina, e toccandole si ingrandiscono. Sul telefono lo schermo resta acceso finché il viaggio va.
 
@@ -30,7 +30,7 @@ I cartelli stradali compaiono anche in grande sullo schermo, così si leggono a 
 Il bottone con i tre puntini apre le opzioni; la cartina mostra il percorso reale e i chilometri (circa 2.715 tra andata e ritorno, stimati).
 
 La musica è originale e cambia con i luoghi: da Torino a Digione è notturna, con i tamburi che entrano all'uscita dal tunnel del Monte Bianco.
-Quando si va a piedi si abbassa e si sentono i luoghi: i passi sul selciato, le campane, i campanelli delle bici in Olanda, le gocce sull'ombrello a Leuven, il brusio della cena.
+Quando si va a piedi si abbassa e si sentono i luoghi: i passi sul selciato, le campane, i campanelli delle bici in Olanda, le gocce sull'ombrello a Leuven, il brusio della cena, il motore delle barche e la sirena del battello.
 
 ## Come si modifica
 

@@ -112,9 +112,10 @@ function bruTick(T, o) { // Bruxelles in giornata: Atomium, Manneken Pis e la Gr
   hug(sX(b + 468) - 8.6, .16, b + 468, PI / 2, T - BT.mp); m.H.rotation.x = w.H.rotation.x = -.22;
 }
 function gtTick(T, o) { // Gent a piedi: stazione, castello, San Nicola e l'alba sul canale
-  const b = B.gent, m = duo.m, w = duo.w; for (const c of [GT.st, GT.gr, GT.out, GT.dawn]) if (o < c && T >= c) envAt = -1e9; S.d = T < GT.st ? STOPD - .3 : T >= GT.out ? STOPD + 1.2 : T < GT.gr ? b + 138 : b + 318;
+  const b = B.gent, m = duo.m, w = duo.w; S.cap = null; for (const c of [GT.st, GT.gr, GT.bo, GT.out, GT.dawn]) if (o < c && T >= c) envAt = -1e9; S.d = T < GT.st ? STOPD - .3 : T >= GT.out ? STOPD + 1.2 : T < GT.gr ? b + 138 : b + 318;
   if (T < GT.st) return alight(STOPD, T); showDuo(true);
   if (T < GT.gr) { const q = T - GT.st, d = b + 131.5 + q * 1.5; stroll(sX(d) - 8.6, .15, d, 0, T); m.H.rotation.set(-.14, .75, 0); w.H.rotation.set(-.16, .60, 0); return; }
+  if (T >= GT.bo && T < GT.out) return rideTick('gent', T - GT.bo); if (o < GT.out && T >= GT.out) { ride.k = ''; duo.w.G.rotation.z = 0; }
   if (T < GT.out) { const q = T - GT.gr, d = b + 306 + q * 1.5; stroll(sX(d) + 8.6, .15, d, 0, T); m.H.rotation.set(-.28, -.55, 0); w.H.rotation.set(-.30, -.60, 0); return; }
   const X = sX(STOPD), q = clamp((T - GT.out) / (GT.dawn - GT.out), 0, 1), walk = T < GT.dawn, u = walk ? lerp(-5.4, -10.0, q) : -10.35, d = STOPD + (walk ? lerp(1.3, 3.3, q) : 3.5), dir = walk ? Math.atan2(4.6, 2.0) : PI * .86, fx = -sin(dir), fz = -cos(dir);
   if (walk) { stroll(X + u, .03 + .12 * ss(-HALF + .25, -HALF - .1, u), d, dir, T, .24); m.H.rotation.y = -.25 * ss(.25, .6, q); w.H.rotation.y = .35 * ss(.15, .5, q); return; }

@@ -1,5 +1,5 @@
 // ===================== soste: a Digione, Nancy, Bruges, Cadzand, Breskens e Gent l'auto si ferma e loro scendono =====================
-const DJD = 6922, NAD = 9713, BSD = B.breskens + 243, GT = { st: 3.2, gr: 6.4, out: 9.5, dawn: 12.9, end: 18.0 };
+const DJD = 6922, NAD = 9713, BSD = B.breskens + 243, GT = { st: 3.2, gr: 6.4, bo: 9.5, out: 19.9, dawn: 23.3, end: 28.4 };
 const upright = d => { const n = d === DJD || d === NAD ? .15 : 0; return u => max(n, u > 11 && d === BSD ? terrain(OFF + u, d) + .02 : n); };
 const duoAt = (p, d, u, y, ry) => { p.G.position.set(roadX(d) + OFF + u, y, -d); p.G.rotation.set(0, ry, 0); };
 const still = p => { p.C.rotation.set(0, 0, 0); p.H.rotation.set(0, 0, 0); };
@@ -10,7 +10,7 @@ function makeProps() { // calici di Borgogna e telefono del selfie
   for (const p of [duo.m, duo.w]) { const G = new THREE.Group(); add(G, new THREE.CylinderGeometry(.034, .036, .004, 20), gm, 0, -.055, 0); add(G, new THREE.CylinderGeometry(.0035, .0035, .085, 8), gm, 0, -.012, 0); add(G, new THREE.LatheGeometry([[.004, .03], [.030, .045], [.044, .075], [.045, .10], [.034, .145]].map(q => new THREE.Vector2(...q)), 22), gm); add(G, new THREE.LatheGeometry([[0, .034], [.028, .047], [.042, .076], [.043, .090], [0, .090]].map(q => new THREE.Vector2(...q)), 22), wm); G.traverse(o => { o.castShadow = false; }); G.scale.setScalar(1.15); G.position.set(0, -.315, -.035); p.arms[1][1].add(G); G.visible = false; gls.push(G); }
   phone = new THREE.Group(); add(phone, rbx(.078, .16, .010, .006), CM.black); add(phone, new THREE.PlaneGeometry(.070, .148), CM.screen, 0, 0, .0056); phone.position.set(0, -.36, -.03); phone.rotation.set(-1.45, 0, 0); duo.m.arms[1][1].add(phone); phone.visible = false;
 }
-const propsOff = () => { beers.forEach(g => { g.visible = false; }); gls.forEach(g => { g.visible = false; }); if (phone) phone.visible = false; };
+const propsOff = () => { BATT.q = null; ride.k = ''; beers.forEach(g => { g.visible = false; }); gls.forEach(g => { g.visible = false; }); if (phone) phone.visible = false; };
 // --- Digione: un bicchiere di Borgogna davanti al Palazzo dei Duchi
 const DJ = { on: 1.3, end: 8.4 };
 function djTick(T) {
@@ -53,7 +53,7 @@ const SOS = [
   { k: 'waf', d: FRD, ft: 1, ch: 1, t0: SO.walk, end: SO.end - .9, tick: waffleTick, shot: T => T < SO.walk || T >= SO.end - .9 ? 'sosta' : T < SO.eat ? 'sosta2' : 'sosta3' },
   { k: 'mare', d: CZD, end: SM.end, tick: mareTick, shot: T => T < SM.walk || T >= SM.end - .9 ? 'mare' : T < SM.shore ? 'mare2' : T < SM.back ? 'mare3' : 'mare4' },
   { k: 'self', d: BSD, end: BK.end, tick: bkTick, shot: T => T < BK.on || T >= BK.end - .7 ? 'self' : T < BK.cam ? 'self2' : 'self3' },
-  { k: 'gent', d: STOPD, end: GT.end, tick: gtTick, rail: T => T < GT.st, shot: T => T < GT.st ? 'stz3' : T < GT.gr ? 'gcast' : T < GT.out ? 'gchi' : T < GT.dawn ? 'passeggio' : 'alba' }
+  { k: 'gent', d: STOPD, end: GT.end, tick: gtTick, rail: T => T < GT.st, shot: T => T < GT.st ? 'stz3' : T < GT.gr ? 'gcast' : T < GT.bo ? 'gchi' : T < GT.out ? RSH(T - GT.bo) : T < GT.dawn ? 'passeggio' : 'alba' }
 ].map(s => Object.assign(s, { done: false }));
 const nextSos = () => SOS.find(s => !s.done && S.d < s.d), sosK = () => S.so >= 0 ? SOS[S.sk].k : '';
 function sosTick(dt) { if (!(S.so >= 0)) return; const s = SOS[S.sk], o = S.so; S.so += dt; if (S.so >= s.end) return sosStop(true); s.tick(S.so, o); }
@@ -70,11 +70,11 @@ const BATT = { o: null, r: null, a: B.dinant + 138, b: B.dinant + 292 };
 const battD = () => BATT.a + 30 + (S.d - BATT.a) * .84;
 function makeBatt() {
   const c = Q.dinant.c; region(BATT.a - 60, BATT.b + 60, 900, function* () { const K = new Kit(), W = 0xf7f5ee, N = 0x16406e; // la prua verso +x, poi si gira
-    K.ext('plain', [[-13, .1], [11.4, .1], [14.2, 1.7], [-13.4, 1.5]], 4.8, 0, 0, 0, { c: N }); K.ext('plain', [[-13.5, 1.35], [14, 1.5], [14.4, 1.85], [-13.5, 1.65]], 4.95, 0, 0, 0, { c: W }); K.box('plain', 19, 1.95, 4.3, -2, 1.6, 0, { c: W }); for (let i = 0; i < 9; i++) for (const s of [-1, 1]) K.box('warm', 1.65, 1.05, .08, -10.2 + i * 2.06, 2.15, s * 2.14); K.box('plain', 20, .16, 4.8, -2, 3.55, 0, { c: W });
+    battBow(K); K.box('plain', 19, 1.95, 4.3, -2, 1.6, 0, { c: W }); for (const s of [-1, 1]) { K.box('steel', .05, 1.02, 1.16, 7.5, 2.10, s * 1.32); K.box('glass', .06, .90, 1.04, 7.51, 2.16, s * 1.32); } K.box('plain', .05, 1.72, .86, 7.5, 1.63, 0, { c: N }); K.box('glass', .06, .62, .56, 7.51, 2.55, 0); K.box('plain', .04, .10, 4.3, 7.5, 3.38, 0, { c: N }); for (let i = 0; i < 9; i++) for (const s of [-1, 1]) K.box('warm', 1.65, 1.05, .08, -10.2 + i * 2.06, 2.15, s * 2.14); K.box('plain', 20, .16, 4.8, -2, 3.55, 0, { c: W });
     K.box('plain', 2.7, 2.0, 2.9, 6.2, 3.7, 0, { c: W }); K.box('glass', 2.76, .9, 2.96, 6.2, 4.45, 0); K.box('plain', 3.2, .14, 3.4, 6.2, 5.7, 0, { c: N }); for (const s of [-1, 1]) { for (let x = -11.6; x < 5; x += 1.5) K.cyl('steel', .025, .025, .95, x, 3.7, s * 2.25, 6); K.box('steel', 16.6, .05, .05, -3.4, 4.62, s * 2.25); K.box('steel', 16.6, .03, .03, -3.4, 4.2, s * 2.25); }
     K.cyl('steel', .035, .025, 2.4, -13, 1.6, 0, 8); for (let i = 0; i < 3; i++) K.box('plain', .42, .85, .03, -13.25 - i * .42, 3.05, 0, { c: [0x15161a, 0xf4c81e, 0xd6202c][i] }); yield; const cl = [0xc4483c, 0x2f5f8a, 0xe8e2d2, 0xd9a13c, 0xb86a8a, 0x3f8a7a];
     for (let i = 0; i < 13; i++) { const x = -11 + i * 1.18, z = (i % 3 - 1) * 1.5, h = .95 + (i * 37 % 10) * .012; K.push(x, 3.7, z, i * 1.7, h); for (const q of [-1, 1]) { K.cyl('plain', .055, .085, .86, q * .09, 0, 0, 8, { c: 0x2a3448 }); K.cyl('plain', .038, .05, .58, q * .235, .84, 0, 8, { rz: q * .08, c: cl[i % 6] }); } K.lathe('plain', [[0, .84], [.15, .85], [.185, 1.3], [.17, 1.42], [.05, 1.54]], 0, 0, 0, 12, { sz: .66, c: cl[i % 6] }); K.sph('plain', .11, 0, 1.63, 0, { sy: 1.15, c: 0xd9a07c }, 10, 8); K.sph('plain', .118, 0, 1.67, -.02, { c: [0x2a1a10, 0x6a4424, 0xb08a50][i % 3] }, 10, 8); K.pop(); } yield;
-    const G = yield* K.gen(), H = new THREE.Group(); H.add(G); BATT.o = G; addChunk(H, BATT.a - 60, BATT.b + 60, 900); });
+    const G = yield* K.gen(), H = new THREE.Group(); H.add(G); BATT.o = G; { const w = wake(28, 4.95, .47, 62); w.rotation.y = -PI / 2; G.add(w); BATT.w = w.userData.m; } addChunk(H, BATT.a - 60, BATT.b + 60, 900); });
   const sh = { name: 'mosa', uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, nz: { value: null }, t: { value: 0 }, hor: { value: new THREE.Color() } },
     vertexShader: 'uniform mat4 textureMatrix;varying vec4 v;varying vec3 w;void main(){v=textureMatrix*vec4(position,1.);vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
     fragmentShader: `uniform sampler2D tDiffuse,nz;uniform float t;uniform vec3 hor;varying vec4 v;varying vec3 w;void main(){vec3 e=cameraPosition-w;float D=length(e);e/=D;vec2 n=vec2(texture2D(nz,w.xz*vec2(.050,.020)+vec2(t*.012,t*.006)).r+texture2D(nz,w.xz*vec2(.17,.07)-vec2(t*.02,-t*.013)).r*.6-.8,texture2D(nz,w.xz*vec2(.035,.055)+vec2(-t*.01,t*.012)).r-.5);
@@ -84,7 +84,7 @@ function makeBatt() {
       }` };
   const R = BATT.r = new Reflector(new THREE.PlaneGeometry(64.6, 760), { textureWidth: 1024, textureHeight: 768, clipBias: .002, shader: sh }); R.material.uniforms.nz = skyU.nz; R.material.uniforms.t = skyU.t; R.rotation.x = -PI / 2; R.position.set(roadX(B.dinant + 300) + 195.1, -2.55, -(B.dinant + 330)); R.visible = false; scene.add(R);
 }
-function battTick() { const on = shot === 'battello'; if (BATT.r) BATT.r.visible = on; const o = BATT.o; if (!o || S.d < BATT.a - 300 || S.d > BATT.b + 200) return; const d = battD(); o.position.set(roadX(d) + 216, -2.95 + sin(S.t * .9) * .03, -d); o.rotation.set(sin(S.t * .7) * .010, PI / 2, 0); }
+function battTick() { const on = shot === 'battello' || /^bt\d/.test(shot); if (BATT.r) BATT.r.visible = on; const o = BATT.o; if (!o || S.d < BATT.a - 300 || S.d > BATT.b + 200) return; const at = BATT.q || (S.so >= 0 && S.d > B.dinant + 150 && S.d < B.dinant + 290 ? battQ(0) : null), d = at ? at[1] : battD(); o.position.set(at ? at[0] : roadX(d) + 216, -2.95 + sin(S.t * .9) * .03, -d); o.rotation.set(sin(S.t * .7) * .010, PI / 2, 0); }
 
 // ===================== Bruges, terza volta: Kruispoort e i mulini sui bastioni =====================
 function makeBruges3() {
