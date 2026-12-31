@@ -48,9 +48,9 @@ function polaroid() { // la foto è proprio quello che si vede in quel momento
   snapQ = false; const c = $('pola').children[0], x = c.getContext('2d'), v = renderer.domElement, P = v.height > v.width, n = min(v.width, v.height) * (P ? .99 : .92); try { x.drawImage(v, (v.width - n) / 2, max(0, (v.height - n) * (P ? .66 : .42)), n, n, 0, 0, c.width, c.height); } catch (e) { return; } $('pola').classList.add('on'); HYF.f = .9;
 }
 const SOS = [
-  { k: 'dij', d: DJD, end: DJ.end, tick: djTick, shot: T => T < DJ.on || T >= DJ.end - .8 ? 'dij' : T < DJ.on + 2.05 ? 'dij2' : 'dij3' },
-  { k: 'nan', d: NAD, end: NY.end, tick: nyTick, shot: T => T < NY.on || T >= NY.end - .8 ? 'nan' : T < NY.spin ? 'nan2' : 'nan3' },
-  { k: 'waf', d: FRD, end: SO.end, tick: waffleTick, shot: T => T < SO.walk || T >= SO.end - .9 ? 'sosta' : T < SO.eat ? 'sosta2' : 'sosta3' },
+  { k: 'dij', d: DJD, ft: 1, ch: 1, t0: DJ.on, end: DJ.end - .8, tick: djTick, shot: T => T < DJ.on || T >= DJ.end - .8 ? 'dij' : T < DJ.on + 2.05 ? 'dij2' : 'dij3' },
+  { k: 'nan', d: NAD, ft: 1, ch: 1, t0: NY.on, end: NY.end - .8, tick: nyTick, shot: T => T < NY.on || T >= NY.end - .8 ? 'nan' : T < NY.spin ? 'nan2' : 'nan3' },
+  { k: 'waf', d: FRD, ft: 1, ch: 1, t0: SO.walk, end: SO.end - .9, tick: waffleTick, shot: T => T < SO.walk || T >= SO.end - .9 ? 'sosta' : T < SO.eat ? 'sosta2' : 'sosta3' },
   { k: 'mare', d: CZD, end: SM.end, tick: mareTick, shot: T => T < SM.walk || T >= SM.end - .9 ? 'mare' : T < SM.shore ? 'mare2' : T < SM.back ? 'mare3' : 'mare4' },
   { k: 'self', d: BSD, end: BK.end, tick: bkTick, shot: T => T < BK.on || T >= BK.end - .7 ? 'self' : T < BK.cam ? 'self2' : 'self3' },
   { k: 'gent', d: STOPD, end: GT.end, tick: gtTick, rail: T => T < GT.st, shot: T => T < GT.st ? 'stz3' : T < GT.gr ? 'gcast' : T < GT.out ? 'gchi' : T < GT.dawn ? 'passeggio' : 'alba' }
@@ -59,7 +59,8 @@ const nextSos = () => SOS.find(s => !s.done && S.d < s.d), sosK = () => S.so >= 
 function sosTick(dt) { if (!(S.so >= 0)) return; const s = SOS[S.sk], o = S.so; S.so += dt; if (S.so >= s.end) return sosStop(true); s.tick(S.so, o); }
 function sosStop(done) {
   if (S.so >= 0) { seatG.visible = true; for (const p of [duo.m, duo.w]) { p.G.visible = false; p.G.rotation.set(0, 0, 0); still(p); } cones.forEach(c => { c.visible = false; }); fryG.forEach(f => { f.visible = false; }); propsOff(); VAL.visible = VAL2.visible = false; envAt = -1e9; if (done) { const q = SOS[S.sk]; q.done = true; if (q.g >= 0) S.d = q.d + .6; } }
-  S.day = S.cap = null; HTL.v = 0; if (umbr) umbr.visible = false; S.so = -1; $('pola').classList.remove('on'); document.body.classList.remove('foto'); if (!done) SOS.forEach(s => { s.done = S.d > s.d - .5; });
+  S.day = S.cap = null; HTL.v = 0; if (umbr) umbr.visible = false; S.so = -1; $('pola').classList.remove('on'); document.body.classList.remove('foto'); if (!done) return SOS.forEach(s => { s.done = S.d > s.d - .5; });
+  const q = SOS[S.sk], n = SOS[S.sk + 1]; if (q.ch && n) { S.sk++; S.so = n.t0 || 0; S.d = n.d; n.tick(S.so, S.so); } // si prosegue a piedi, senza risalire in auto
 }
 function click() { if (!ac || !A.nb || !S.snd) return; const t = ac.currentTime; for (const q of [0, .07]) { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = A.nb; f.type = 'bandpass'; f.frequency.value = q ? 2600 : 3800; g.gain.setValueAtTime(.35, t + q); g.gain.exponentialRampToValueAtTime(.0005, t + q + .04); s.connect(f).connect(g).connect(A.mast); s.start(t + q, .3); s.stop(t + q + .05); } }
 function ting() { if (!ac || !S.snd) return; const t = ac.currentTime; for (const [f, v] of [[2350, .05], [3720, .035], [5480, .018]]) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0002, t + 1.1); o.connect(g).connect(A.mast); o.start(t); o.stop(t + 1.15); } }
@@ -153,7 +154,6 @@ const SHOTS = {
   self() { const X = roadX(BSD) + OFF, P = camera.aspect < 1; wantP.set(X - (P ? 8.6 : 5.4), 2.0, -(BSD - (P ? 3.5 : 6.6))); wantT.set(X + 9, P ? 5.0 : 4.4, -(BSD + 5)); wantF = 56; },
   self2() { const [dx, dz] = BKDIR, X = roadX(BSD) + OFF + BKU, Z = -(BSD + 1.5), y = terrain(OFF + BKU, BSD + 1.5), q = S.so - BK.on, R = camera.aspect < 1 ? 4.3 : 3.7; wantP.set(X - dx * R - dz * (1.7 - q * .1), y + 1.35, Z - dz * R + dx * (1.7 - q * .1)); wantT.set(X + dx * .4, y + 1.9, Z + dz * .4); wantF = 54; },
   self3() { const [dx, dz] = BKDIR, X = roadX(BSD) + OFF + BKU, Z = -(BSD + 1.5), y = terrain(OFF + BKU, BSD + 1.5), P = camera.aspect < 1; wantP.set(X - dx * (P ? 1.6 : .98), y + 1.70, Z - dz * (P ? 1.6 : .98)); wantT.set(X + dx * 2, y + 2.06, Z + dz * 2); wantF = P ? 58 : 60; },
-  battello() { const P = camera.aspect < 1, d = S.d - (P ? 62 : 34); wantP.set(roadX(S.d) + (P ? 211 : 208), .55, -d); wantT.set(roadX(S.d) + (P ? 229 : 232.5), P ? 5 : 3.4, -(d + (P ? 62 : 55))); wantF = P ? 60 : 54; },
   hy() { const a = camera.aspect < 1 ? 1.3 : 1, l = S.hop % 2 === 0; along(wantP, S.d - 6.6 * a, l ? -.9 : .4, l ? 1.15 : 2.0); along(wantT, S.d + 12, 0, l ? 1.7 : 1.1); wantF = lerp(54, 76, ss(.2, 2.2, S.hy)); },
   casa1() { const P = camera.aspect < 1; wantP.set(pX(P ? 2.6 : 3.7), 1.25, pZ(P ? 9.4 : 7.4)); wantT.set(car.position.x + (P ? 0 : -.9), 1.0, lerp(car.position.z, pZ(0), .35)); wantF = 46; },
   casa2() { const q = S.fin - FT.un, e = camera.aspect < 1 ? 1.25 : 1; wantP.set(pX(-3.7 * e - q * .06), 1.7, pZ(1.4 + 3.9 * e)); wantT.set(pX(.35), .95, pZ(1.6)); wantF = 46; },

@@ -4,7 +4,7 @@ const TR = { g: null, cars: [], no: 40, y: .72, gl: { value: .2 }, was: false },
 const HA = { cut: 5.0, on: 5.5, off: 7.2, dawn: 7.4, day: 9.5, out: 9.5, plat: 11.7, turn: 14.1, end: 16.0 }, HB = { cut: 3.0, night: 5.6, on: 6.0, off: 7.4, dawn: 7.6, day: 9.3, out: 9.0, end: 14.4 }, BT = { st: 3.2, at: 6.8, mp: 9.8, gp: 15.0 };
 const railOff = d => RAILU, TP = (o, d, u, y) => o.set(trackX(d) + u, roadY(d) + y, -d), doorD = d => d + 12.1;
 const railOn = () => S.on && !S.home && S.hy < 0 && S.film < 0 && (S.so >= 0 ? !!SOS[S.sk].rail && SOS[S.sk].rail(S.so) : LEGR.some(([a, , b]) => SOS.find(s => s.d === a).done && !SOS.find(s => s.d === b).done)); // dall'imbarco alla discesa
-const way = d => railOn() ? pathAt(d, railOff) : pathAt(d), carOut = () => railOn() || ['gent', 'bru'].includes(sosK());
+const way = d => railOn() ? pathAt(d, railOff) : pathAt(d), carOut = () => railOn() || S.so >= 0 && !!SOS[S.sk].ft || ['gent', 'bru'].includes(sosK());
 function coach(K, cab) { // carrozza lunga 24,6 m, avanti = -z; finestrini veri e interni illuminati
   const W = 1.45, G = 0xdfe2e4, B = 0x1d3f86, Y = 0xf3c21c, R = 0xc21f2c, L = 24.6, box = (x0, y0, x1, y1) => { const p = new THREE.Path(); p.moveTo(x0, y0); p.lineTo(x1, y0); p.lineTo(x1, y1); p.lineTo(x0, y1); p.closePath(); return p; };
   for (const s of [-1, 1]) { const hs = []; for (let i = 0; i < 8; i++) { const c = 8.19 - 2.34 * i; hs.push(box(c - .98, 1.93, c + .98, 2.98)); } K.ext('trS', [[-L / 2, .95], [L / 2, .95], [L / 2, 3.35], [-L / 2, 3.35]], .06, s * W, 0, 0, { ry: PI / 2, c: G }, hs); for (let i = 0; i < 8; i++) { K.box('trG', .02, 1.06, 1.98, s * (W - .01), 1.925, -8.19 + 2.34 * i); for (const q of [-1, 1]) K.box('trD', .075, 1.13, .05, s * W, 1.89, -8.19 + 2.34 * i + q * 1.0); for (const y of [1.89, 2.97]) K.box('trD', .075, .05, 2.05, s * W, y, -8.19 + 2.34 * i); }
@@ -51,7 +51,7 @@ function stBrux(K) { // Bruxelles centrale: pietra bianca, linee dritte e finest
 const HST = { // mattoni e frontoni a gradoni nelle Fiandre, tegole smaltate a Digione, pietra e mansarda altrove
   leuven: { c: 0xf6ead0, sg: '#4a1019', aw: 0x5a1420 }, bruges: { b: 1, c: 0xf0c8a4, sg: '#4a1019', aw: 0x5a1420, sh: 0x23503f }, digione: { c: 0xf4e4c4, sg: '#5a0f22', aw: 0x6a1428, sh: 0x7c8a96, poly: 1 },
   nancy: { c: 0xfffaf0, sg: '#14254f', aw: 0x1a2c5c }, dinant: { c: 0xc4cad0, sg: '#0f3d34', aw: 0x14483c, sh: 0x8a2a24 }, ieper: { b: 1, c: 0xf6dfa8, sg: '#1c2026', aw: 0x2a3038 } };
-const hotSt = d => HST[d === LV1 || d === LV3 ? 'leuven' : GG.find(g => g[1] === d || g[2] === d)?.[0] ?? 'bruges'];
+const hotSt = d => HST[d === LA || d === LV1 || d === LV3 ? 'leuven' : GG.find(g => g[1] === d || g[2] === d)?.[0] ?? 'bruges'];
 function hotel(K, st) { const brug = st.b;
   const W = 27.6, H = 14.6, c = st.c, trim = { c: brug ? 0xf3e8d2 : 0xffffff }, X = i => -12.25 + i * 3.5; K.box(brug ? 'brick' : 'ashlar', W, H, 12, 0, 0, -6, { c }); K.box('stone', W + .3, .35, 12.4, 0, 4.15, -6, trim); K.box('stone', W + .4, .45, 12.8, 0, H, -6, trim); K.box('stone', W + .1, .7, .16, 0, 0, .04);
   if (brug) { gable(K, 'tile', W, 6, 12, 0, H + .4, -6, true); for (const x of [-9.2, 0, 9.2]) { const P = []; for (let i = 0; i < 6; i++) P.push([-4.4 + i * .75, i * 1.25], [-4.4 + i * .75, (i + 1) * 1.25]); const R = P.map(([a, b]) => [-a, b]).reverse(); K.ext('brick', [...P, ...R], .5, x, H + .4, -.24, { c }); for (let i = 0; i < 6; i++) for (const s of i < 5 ? [-1, 1] : [0]) K.box('stone', s ? .85 : 1.4, .14, .7, x + s * (4.05 - i * .75), H + .4 + (i + 1) * 1.25, -.24, trim); K.box('stone', 1.5, 2.1, .2, x, H + 1.6, .06, trim); K.box(x ? 'warm' : 'glass', 1.05, 1.65, .2, x, H + 1.82, .1); } }
@@ -66,7 +66,7 @@ function stGent(K) { // Gent-Sint-Pieters: palazzo in stile medievale con la tor
 }
 // --- i due a piedi, affiancati e per mano
 function stroll(x, y, d, ry, t, gap = .29) { const fx = -sin(ry), fz = -cos(ry), ph = t * 1.85 * PI; [[duo.m, -gap], [duo.w, gap]].forEach(([p, s], i) => { p.G.position.set(x - fz * s, y + abs(cos(ph + i * .25)) * .02, -d + fx * s); p.G.rotation.set(0, ry, 0); still(p); }); pose(duo.m, ph, 1, { ax: [0, -.05], az: [0, .16] }); pose(duo.w, ph + .25, .92, { ax: [-.05, 0], az: [-.16, 0] }); duo.m.C.rotation.y = sin(ph) * .05; duo.w.C.rotation.y = -sin(ph) * .06; }
-const PLY = 1.37;
+const PLY = 1.37, _tv = new THREE.Vector3();
 function alight(d0, T) { const D = doorD(d0), on = T > .45; showDuo(on); if (!on) return; const q = (T - .45) * 1.55, u = -1.25 - q; stroll(trackX(D) + u, roadY(D) + lerp(PLY + .52, PLY, ss(.35, .75, q)), D, PI / 2, T); duo.w.H.rotation.y = -.3; } // scendono dal treno
 let umbr = null; const HTL = { v: 0 }; // la luce della loro finestra
 const gone = () => { duo.m.G.visible = duo.w.G.visible = seatG.visible = VAL.visible = VAL2.visible = false; umbr.visible = false; }, CAP = (a, b) => [0, a, b, 'town be'];
@@ -79,7 +79,7 @@ function bagWalk(x, y, d, ry, t, um) { // a piedi con le valigie al seguito, sot
 const hotY = u => .02 + .13 * ss(HALF - .1, HALF + .2, u), win = (T, H) => ss(H.on, H.on + .25, T) * (1 - ss(H.off, H.off + .15, T)), dawnD = (T, H) => N0 + 90 + 710 * clamp((T - H.dawn) / (H.day - H.dawn), 0, 1);
 function hotOut(T, o) { // arrivo in hotel, notte, mattina e treno
   const d = SOS[S.sk].d, rain = d === LV1; for (const c of [HA.cut, HA.plat]) if (o < c && T >= c) envAt = -1e9; if (o < HA.plat && T >= HA.plat) chime(); HTL.v = win(T, HA);
-  if (T < HA.cut) { S.day = null; if (T < .9) { showDuo(false); return; } showDuo(true); const q = T - .9, u = 2.5 + q * 1.9; if (u > 10.1) return gone(); rain ? bagWalk(sX(d) + u, hotY(u), d + .1, -PI / 2, T, 1) : stroll(sX(d) + u, hotY(u), d + .1, -PI / 2, T); duo.m.H.rotation.set(-.08, .1, 0); duo.w.H.rotation.set(-.10, 0, 0); return; }
+  if (T < HA.cut) { S.day = null; S.cap = CP.sera; return footHome(d, T, HA.cut, rain); }
   if (T < HA.plat) { NRAIN.v = rain ? 1 - ss(HA.dawn, HA.dawn + .8, T) : 0; S.day = T < HA.dawn ? N0 + 50 : dawnD(T, HA); S.cap = T < HA.dawn ? CP.notte : rain ? CP.bx : CP.gt; if (T < HA.out - .2) return gone(); showDuo(true); const u = 10.1 - (T - HA.out + .2) * 1.65; stroll(sX(d) + u, hotY(u), d + .1, PI / 2, T); return; }
   S.day = null; S.d = d + 1.2; S.cap = null; const D = doorD(S.d), on = T < HA.end - .35; showDuo(on); if (!on) return; // sul binario
   if (T < HA.turn) { const q = HA.turn - T; stroll(trackX(D) - 4.1, roadY(D) + PLY, D - q * 1.6, 0, T); duo.w.H.rotation.y = -.35 * ss(1.2, .3, q); } else { const q = T - HA.turn, e = ss(0, .5, q), u = lerp(-4.1, -1.05, clamp((q - .15) / 1.4, 0, 1)); stroll(trackX(D) + u, roadY(D) + PLY + .5 * ss(-2.2, -1.5, u), D, -PI / 2 * e, T); }
@@ -90,11 +90,14 @@ function hotBack(T, o) { // la sera si scende dal treno, si dorme e la mattina s
   if (T < HB.out) return gone(); const u = 10.1 - (T - HB.out) * 1.72, on = u > 1.95; if (!on) { VAL.visible = VAL2.visible = false; return showDuo(false); } showDuo(true); bagWalk(sX(d) + u, hotY(u), d - .3, PI / 2, T);
 }
 // un giorno per tappa: al mattino si lasciano le valigie, la sera si torna a dormire e la mattina dopo si riparte
-const HC = { cut: 3.1, on: 3.5, off: 4.7, dawn: 4.8, day: 6.3, out: 6.2, end: 11.2 }, HAE = 4.9, GGC = GG.map(([, , , nx, cl, n]) => ({ a: [0, n, 'arrivo in hotel', cl], m: [0, 'Il mattino dopo', nx, cl] }));
-function hotArr(T) { const d = SOS[S.sk].d; S.cap = GGC[SOS[S.sk].g].a; if (T < .7) return showDuo(false); showDuo(true); const u = 2.5 + (T - .7) * 1.9; if (u > 10.1) return gone(); bagWalk(sX(d) + u, hotY(u), d + .1, -PI / 2, T); duo.m.H.rotation.set(-.08, .1, 0); duo.w.H.rotation.set(-.10, 0, 0); }
+const HC = { cut: 4.0, on: 4.4, off: 5.6, dawn: 5.7, day: 7.2, out: 7.1, end: 12.1 }, HAE = 4.9, GGC = GG.map(([, , , nx, cl, n]) => ({ a: [0, n, 'arrivo in hotel', cl], m: [0, 'Il mattino dopo', nx, cl] }));
+function footHome(d, T, cut, um) { // la sera tornano a piedi lungo il marciapiede fino al portone
+  const r = cut - T, q = clamp(1 - r, 0, 1), dd = max(0, r - 1) * 1.6, u = lerp(8.6, 10.5, q); showDuo(true); (um ? umbWalk : stroll)(sX(d) + u, .15, d + .1 - dd, -PI / 2 * ss(0, .35, q), T); }
+function umbWalk(x, y, d, ry, t) { const a = duo.m.arms[0][0], b = duo.w.arms[1][0]; bagWalk(x, y, d, ry, t, 1); VAL.visible = VAL2.visible = false; a.rotation.set(sin(t * 1.85 * PI) * -.25, 0, -.08); b.rotation.set(0, 0, .10); }
+function hotArr(T) { const s = SOS[S.sk], d = s.d; S.cap = s.cp || GGC[s.g].a; if (T < .7) return showDuo(false); showDuo(true); const u = 2.5 + (T - .7) * 1.9; if (u > 10.1) return gone(); s.nb ? stroll(sX(d) + u, hotY(u), d + .1, -PI / 2, T) : bagWalk(sX(d) + u, hotY(u), d + .1, -PI / 2, T, s.um); }
 function hotNight(T, o) {
   const s = SOS[S.sk], d = s.d; if (o < HC.cut && T >= HC.cut) envAt = -1e9; NRAIN.v = 0; HTL.v = win(T, HC); S.day = T < HC.cut ? null : T < HC.dawn ? N0 + 50 : dawnD(T, HC); S.cap = T < HC.cut ? CP.sera : T < HC.dawn ? CP.notte : GGC[s.g].m;
-  if (T < HC.cut) { if (T < .6) return showDuo(false); showDuo(true); const u = 2.5 + (T - .6) * 1.9; return stroll(sX(d) + u, hotY(u), d + .1, -PI / 2, T); }
+  if (T < HC.cut) return footHome(d, T, HC.cut);
   if (T < HC.out) return gone(); const u = 10.1 - (T - HC.out) * 1.72; if (u < 1.95) { VAL.visible = VAL2.visible = false; return showDuo(false); } showDuo(true); s.g === 4 ? stroll(sX(d) + u, hotY(u), d - .3, PI / 2, T) : bagWalk(sX(d) + u, hotY(u), d - .3, PI / 2, T);
 }
 function hug(X, y, d, dir, s) { // abbracciati, guardando verso dir
@@ -119,10 +122,30 @@ function gtTick(T, o) { // Gent a piedi: stazione, castello, San Nicola e l'alba
 }
 const shOut = T => T < HA.cut ? 'hot1' : T < HA.out ? 'hot2' : T < HA.plat ? 'hot4' : 'stz2', shBack = T => T < HB.cut ? 'stz3' : T < HB.night ? 'hot1' : T < HB.out + .3 ? 'hot2' : 'hot3';
 for (const [k, d] of [['lv1', LV1], ['tr1', ST1]]) SOS.push({ k, d, end: HA.end, tick: hotOut, rail: T => T >= HA.plat, shot: shOut, done: false }); for (const [k, d] of [['lv3', LV3], ['tr3', ST3]]) SOS.push({ k, d, end: HB.end, tick: hotBack, rail: T => T < HB.cut, shot: shBack, done: false });
-GG.forEach(([k, a, z], g) => SOS.push({ k: 'ha' + g, g, d: a, end: HAE, tick: hotArr, shot: () => g % 2 ? 'hot3' : 'hot1', done: false }, { k: 'hn' + g, g, d: z, end: HC.end, tick: hotNight, shot: T => T < HC.cut ? g % 2 || camera.aspect < 1 ? 'hot1' : 'hot4' : T < HC.out + .3 ? 'hot2' : 'hot3', done: false }));
-SOS.push({ k: 'bru', d: BXD, end: BT.gp, tick: bruTick, rail: T => T < BT.st, shot: T => T < BT.st ? 'stz3' : T < BT.at ? 'batom' : T < BT.mp ? 'bmann' : 'bgran', done: false }); SOS.sort((a, b) => a.d - b.d);
+GG.forEach(([k, a, z], g) => SOS.push({ k: 'ha' + g, g, ch: 1, d: a, end: HAE, tick: hotArr, shot: () => g % 2 ? 'hot3' : 'hot1', done: false }, { k: 'hn' + g, g, d: z, end: HC.end, tick: hotNight, shot: T => T < HC.cut ? g % 2 || camera.aspect < 1 ? 'hot1' : 'hot4' : T < HC.out + .3 ? 'hot2' : 'hot3', done: false }));
+SOS.push({ k: 'bru', d: BXD, end: BT.gp, tick: bruTick, rail: T => T < BT.st, shot: T => T < BT.st ? 'stz3' : T < BT.at ? 'batom' : T < BT.mp ? 'bmann' : 'bgran', done: false }); 
+// le citta' si visitano a piedi: [chiave, ordine lungo la strada, da dove (d, u), direzione, cosa si guarda (d, u, h), camera (indietro, a destra, altezza), quanto si gira verso il monumento, obiettivo, altro]
+const WK = (() => { const D = B.dinant, I = B.ieper, V = B.bruges, L = B.leuven, V2 = B.bruges2, G = 6496, c = (n, x, cl) => [0, n, x || 'visita a piedi', cl || 'town be'], di = c('Digione', 0, 'town'), na = c('Nancy', 0, 'town'), dn = c('Dinant'), ie = c('Ieper'), br = c('Bruges'), le = c('Leuven', 'a piedi sotto la pioggia'), bs = c('Bruges', 'la sera a piedi sui canali');
+  return [['w1', 6540, 6518, 2.2, 0, [6545, 0, 8], [5.6, -1.5, 1.35], .55, 58, { cp: di }], ['w2', 6705, 6708, -8.4, PI / 2, [6703, -38, 18], [5.8, -1.9, 1.35], .55, 64, { cp: di }], ['w3', 7130, 7114, 8.6, 0, [7131, -16, 12], [5.4, 1.2, 1.45], .55, 60, { cp: di }],
+    ['w4', 9460, 9436, 2.2, 0, [9465, 0, 11], [5.6, -1.5, 1.35], .55, 60, { cp: na }], ['w5', 9665, 9645, 2.2, 0, [9670, 0, 8], [5.6, -1.5, 1.35], .5, 58, { cp: na }],
+    ['w6', D + 170, D - 128, 3.2, 0, [D - 108, 4.6, 2.4], [5.2, -1.9, 1.5], .45, 54, { cp: dn, at: D - 103, y: .0, day: D + 200 }], ['w7', D + 230, D + 205, -8.6, 0, [D + 300, -4, 13], [5.8, -2.6, 1.95], .5, 56, { cp: dn, sn: 'battello' }], ['w8', D + 326, D + 322, -8.4, -PI / 2, [D + 330, 19, 33], [6.4, -1.6, 1.3], .46, 70, { cp: dn }],
+    ['w9', I + 310, I + 286, 13, -.62, [I + 316, 40, 26], [5.8, -1.7, 1.3], .55, 66, { cp: ie }], ['wa', I + 400, I + 50, 1.6, 0, [I + 80, 0, 9], [5.8, -1.6, 1.3], .55, 60, { cp: ie, at: I + 74, day: I + 415 }],
+    ['wb', V + 146, V + 126, 13, -.85, [V + 150, 44, 34], [5.8, -1.7, 1.25], .55, 70, { cp: br }], ['wc', V + 328, V + 333, -6.8, PI / 2, [V + 329, -27, 13], [5.8, -1.8, 1.35], .5, 66, { cp: br }],
+    ['wd', L + 128, L + 137, -10.5, PI / 2 - .1, [L + 129, -48, 22], [5.8, -1.8, 1.3], .55, 66, { cp: le, um: 1 }], ['we', L + 336, L + 331, -7, -PI / 2, [L + 336, 20, 17], [5.8, -1.7, 1.3], .55, 66, { cp: le, um: 1 }],
+    ['wf', V2 + 150, V2 + 131, 8.4, 0, [V2 + 200, 44, 14], [5.4, -1.6, 1.6], .45, 58, { cp: bs }], ['wg', V2 + 168, V2 + 166, 10.3, -PI / 2 - .35, [V2 + 176, 34, 7], [3.7, .2, 1.75], .35, 60, { cp: bs, hug: 1, T: 5.4 }], ['wh', V2 + 336, V2 + 313, 2.2, 0, [V2 + 340, 0, 8], [5.6, -1.5, 1.35], .55, 60, { cp: bs }]
+  ].map(([k, d, D0, u, ry, lk, cm, mix, f, o]) => Object.assign({ k, d, D: D0, u, ry, lk, cm, mix, f, end: o.T || 4.6 }, o)); })();
+const wkPos = (w, T) => { const q = w.hug ? 0 : T * 1.38; return [w.D + cos(w.ry) * q, w.u - sin(w.ry) * q]; };
+function wkTick(T) { const w = SOS[S.sk].w, [d, u] = wkPos(w, T), x = sX(w.D) + u, y = w.y ?? .02 + .13 * ss(6.2, 6.6, abs(u)); S.cap = w.cp; S.day = w.day ?? null; S.d = w.at ?? (w.sn ? w.d + T * 1.4 : w.d); showDuo(true);
+  if (w.hug) hug(x, y, d, w.ry, T + .6); else (w.um ? umbWalk : stroll)(x, y, d, w.ry, T); const dx = sX(w.lk[0]) + w.lk[1] - x, dz = -w.lk[0] + d, a = Math.atan2(-dx, -dz) - w.ry, yw = clamp(Math.atan2(sin(a), cos(a)), -.85, .85), pt = clamp(Math.atan2(w.lk[2] - 1.6, hypot(dx, dz)), -.1, .38), e = ss(.5, 1.6, T); if (!w.hug) { duo.m.H.rotation.set(pt * e, yw * e, 0); duo.w.H.rotation.set(pt * .9 * e, yw * .9 * e, 0); } }
+function wkShot() { const w = SOS[S.sk].w, T = S.so, P = camera.aspect < 1, [d, u] = wkPos(w, T * .82), fx = -sin(w.ry), fz = -cos(w.ry), x0 = sX(w.D), [b, s, h] = w.cm, B1 = b * (P ? 1.12 : 1), s1 = s * (P ? .6 : 1); wantP.set(x0 + u - fx * B1 - fz * s1, h, -d - fz * B1 + fx * s1);
+  const [d1, u1] = wkPos(w, T), k = _tv.set(x0 + u1, 1.05, -d1).sub(wantP).normalize().clone(), g = _tv.set(sX(w.lk[0]) + w.lk[1], w.lk[2], -w.lk[0]).sub(wantP).normalize(); g.lerp(k, 1 - w.mix).normalize(); wantT.copy(wantP).addScaledVector(g, 20); wantF = w.f; }
+for (const w of WK) SOS.push({ k: w.k, w, d: w.d, ft: 1, ch: 1, end: w.end, tick: wkTick, shot: () => w.sn || w.k, done: false });
+SOS.push({ k: 'la', d: LA, ch: 1, um: 1, cp: CAP('Leuven', 'arrivo in hotel'), end: HAE, tick: hotArr, shot: () => 'hot1', done: false }, { k: 'ba', d: BA, ch: 1, nb: 1, cp: CAP('Bruges', 'di nuovo in hotel'), end: HAE, tick: hotArr, shot: () => 'hot3', done: false });
+// a Sluis si scende un momento a vedere il mulino da vicino
+const SLD = B.sluis + 236, SLW = { k: 'slu', D: SLD + 9, u: -9.6, ry: PI / 2 - .12, lk: [B.sluis + 249, -32, 17], cm: [5.4, -1.8, 1.35], mix: .55, f: 62, cp: [0, 'Sluis', 'due passi al mulino', 'town nl'], d: SLD };
+SOS.push({ k: 'slu', w: SLW, d: SLD, end: 7.4, tick: T => { if (T < 1.2 || T > 6.6) { showDuo(false); S.cap = null; } else wkTick(T - 1.2); S.d = SLD; }, shot: T => T < 1.2 || T > 6.6 ? 'sight:' + SIGHTS.findIndex(s => s.d === B.sluis + 250) : 'slu', done: false });
+SOS.sort((a, b) => a.d - b.d);
 function chime() { if (!ac || !S.snd) return; [79, 76, 72].forEach((m, i) => bell(m, ac.currentTime + i * .32, .05, .7)); }
-const _tv = new THREE.Vector3();
 function seatIn(o, x, y, z) { const H = TR.cars[1][0]; return o.set(x, y, z).applyEuler(H.rotation).add(H.position); } // dalle misure della carrozza al mondo
 function railTick() { MAT.htl.emissiveIntensity = HTL.v * 3.4; // mette il treno sui binari e i due al finestrino
   const on = railOn(); TR.g.visible = on; if (!on) { if (TR.was && S.so < 0 && S.pre < 0 && S.fin < 0) { duo.m.G.visible = duo.w.G.visible = false; seatG.visible = true; } TR.was = false; return; } TR.was = true; TR.gl.value = lerp(.07, .62, max(EVE.value, NIGHT.value)); MAT.trL.emissiveIntensity = lerp(1.4, 3.2, EVE.value);
@@ -139,7 +162,7 @@ function railShot(d) {
   const l = d < Q.leuven2.e ? 0 : 1, [a, m, b] = LEGR[l], back = d > m + .5 ? 1 : 0, f = back ? (d - m) / (b - m) : (d - a) / (m - a);
   return [[[.24, 'rback'], [.50, 'rin'], [.74, 'rside'], [9, 'rfront']], [[.20, 'rside'], [.44, 'rfront'], [.78, 'rin'], [9, 'rback']], [[.18, 'rside'], [.38, 'rfront'], [.70, 'rin'], [.85, 'rback'], [9, 'rfront']], [[.22, 'rdrone'], [.60, 'rin'], [.80, 'rside'], [9, 'rfront']]][l * 2 + back].find(q => f < q[0])[1];
 }
-Object.assign(SHOTS, {
+for (const w of [...WK, SLW]) SHOTS[w.sn || w.k] = wkShot; Object.assign(SHOTS, {
   hot1() { const d = SOS[S.sk].d, X = sX(d), P = camera.aspect < 1, q = S.so - (SOS[S.sk].tick === hotBack ? HB.cut : 0); wantP.set(X - (P ? 7.4 : 4.6), P ? 3.5 : 1.75, -(d - (P ? 3.4 : 5.4) + q * .08)); wantT.set(X + 10.6, P ? 3.9 : 3.5, -(d + (P ? .9 : 1.0))); wantF = 54; },
   hot2() { const d = SOS[S.sk].d, X = sX(d), P = camera.aspect < 1, q = S.so - ({ lv1: HA.cut, tr1: HA.cut, lv3: HB.night, tr3: HB.night }[SOS[S.sk].k] ?? HC.cut); wantP.set(X - 5.4 + q * .12, 1.6 + q * .05, -(d - (P ? 10.5 : 9.0) + q * .15)); wantT.set(X + 9.5, P ? 8.4 : 8.0, -(d + (P ? .5 : 2.4))); wantF = 58; },
   hot3() { const d = SOS[S.sk].d, X = sX(d), P = camera.aspect < 1; wantP.set(X - (P ? 7.4 : 5.0), 2.0, -(d + (P ? 5.6 : 7.0))); wantT.set(X + 9, P ? 3.0 : 2.5, -(d - 1.0)); wantF = 54; },

@@ -80,8 +80,9 @@ const CUTS = [ // d0, d1, u0, u1
 const RAILU = -44, RAILD = [4560, 7400]; // la ferrovia del TGV: distanza dall'autostrada, inizio e fine
 // un giorno per tappa: [città, arrivo in hotel, ritorno in hotel la sera, prossima meta, classe del cartello, nome]
 const GG = [['digione', 6496, 7200, 'si riparte per Nancy', 'town', 'Digione'], ['nancy', 9416, 9931, 'si riparte per Dinant', 'town', 'Nancy'], ['dinant', B.dinant + 160, B.dinant + 600, 'si riparte per Ieper', 'town be', 'Dinant'], ['ieper', B.ieper + 150, B.ieper + 440, 'si riparte per Leuven', 'town be', 'Ieper'], ['bruges', B.bruges + 76, B.bruges + 430, 'gita in Olanda', 'town be', 'Bruges']];
+const LA = B.leuven + 58, BA = B.bruges2 + 38;                    // a Leuven e per la sera a Bruges: si lascia l'auto in hotel, poi solo a piedi
 const HOTS = k => GG.filter(g => g[0] === k).flatMap(g => [g[1], g[2]]).map(h => [1, h - 14, h + 14, 40]);
-const HOTD = [LV1, LV3, ST1, ST3, ...GG.flatMap(g => [g[1], g[2]])], LEGR = [[LV1, BXD, LV3], [ST1, STOPD, ST3]]; // hotel; gite in treno: partenza, meta, ritorno
+const HOTD = [LA, BA, LV1, LV3, ST1, ST3, ...GG.flatMap(g => [g[1], g[2]])], LEGR = [[LV1, BXD, LV3], [ST1, STOPD, ST3]]; // hotel; gite in treno: partenza, meta, ritorno
 const RAILB = [[B.leuven - 60, Q.leuven2.e], [B.bruges2 - 100, END - 200]], nearSt = d => max(...LEGR.flat().map(s => 1 - ss(74, 96, abs(d - s)))), railK = d => max(...RAILB.map(([a, b]) => ss(a - 100, a, d) * (1 - ss(b, b + 100, d))));
 const inCut = (u, d) => CUTS.some(c => d >= c[0] - .01 && d <= c[1] + .01 && u >= c[2] - .01 && u <= c[3] + .01);
 const rollA = d => d < 10300 ? lerp(12, 34, ss(4900, 5300, d) * (1 - ss(7000, 9000, d))) : lerp(lerp(12, 62, ss(10300, 10700, d)), 2.6, ss(Q.dinant.e - 100, Q.dinant.e + 500, d));

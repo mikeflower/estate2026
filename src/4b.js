@@ -190,7 +190,7 @@ function buildNorth() {
   people(crowd(b + 316, 24, 26, 70, 9)); people(crowd(b + 180, -8.6, 9, 50, .8)); people(crowd(b + 80, 14, 8, 16, 3));
   }
   { const b = B.leuven, c = Q.leuven.c; // --- Leuven
-  street(b - 20, c + 20, 'leuven', [[-1, b + 86, b + 172, 104], [1, b + 304, b + 368, 60], [-1, b + 304, b + 368, 70], [1, LV1 - 14, LV1 + 14, 40]]);
+  street(b - 20, c + 20, 'leuven', [[-1, b + 86, b + 172, 104], [1, b + 304, b + 368, 60], [-1, b + 304, b + 368, 70], [1, LV1 - 14, LV1 + 14, 40], [1, LA - 14, LA + 14, 40]]);
   wetStreet(b - 20, c + 20, [b + 86, b + 172, b + 304, b + 368], [b + 304, b + 368, 0, 0]);
   one(b + 84, b + 174, 1200, K => { sq(K, b + 86, b + 172, -96, -HALF - WALK); at(K, b + 129, -52, PI / 2, biblioteca); K.push(OFF, 0, 0); totem(K, -23, -(b + 114)); K.pop(); });
   one(b + 302, b + 370, 1100, function* (K) { sq(K, b + 304, b + 368, HALF + WALK, 50); sq(K, b + 304, b + 368, -60, -HALF - WALK); at(K, b + 336, 21, -PI / 2, stadhuisLeuven); yield; at(K, b + 336, -18, PI / 2, k => chiesaGotica(k, { L: 50 })); });
@@ -234,7 +234,7 @@ function buildNorth() {
   }
   { const b = B.bruges2, c = Q.bruges2.c; // --- Bruges, ritorno: i canali
   waterGlow(b + 80, b + 250, 11.5, 34, 34.4);
-  street(b - 20, c + 20, 'bruges', [[1, b + 70, b + 262, 110], [0, b + 322, b + 358, 0], [1, ST1 - 14, ST1 + 14, 40]]);
+  street(b - 20, c + 20, 'bruges', [[1, b + 70, b + 262, 110], [0, b + 322, b + 358, 0], [1, ST1 - 14, ST1 + 14, 40], [1, BA - 14, BA + 14, 40]]);
   one(b + 70, b + 262, 1200, function* (K) { K.push(OFF, 0, 0); canal(K, b + 80, b + 250, 11.5, 34); rail(K, b + 80, b + 250, 11.2); for (let d = b - 12; d < b + 260; d += 22) if (d > b + 72) { K.push(HALF + .75, .15, -d, -PI / 2); K.cyl('iron', .11, .07, .9, 0, 0, 0, 10); K.cyl('iron', .05, .04, 3.4, 0, .9, 0, 10); K.sph('warm', .2, 0, 4.62, 0, { sy: 1.2 }, 12, 10); K.cyl('iron', .24, .05, .22, 0, 4.82, 0, 10); K.cyl('iron', .08, .2, .16, 0, 4.26, 0, 10); K.pop(); } for (const [d, u, r, q] of [[118, 20, .2, 0x3a4a3c], [160, 25, PI - .1, 0x6a2a22], [206, 18, .1, 0x2a3f5a], [178, 30, PI, 0x3a4a3c]]) boat(K, u, -1.9, -(b + d), r, q); yield;
     let i = 0; for (let d = b + 72; d < b + 260; d += 12.2) { if (d > b + 196 && d < b + 216) { i++; continue; } K.push(34.4, 0, -(d + 6), -PI / 2); const w = i % 3 === 1 ? 12 : 12; house(K, ST.bruges, w, i % 2 ? 2 : 3, { step: i % 4 !== 1, brick: 1, fac: 'fBr', tint: pick([0xffffff, 0xf4d8b8, 0xf0c8a4]) }); K.pop(); i++; if (i % 3 === 0) yield; } K.push(74, 0, -(b + 214), -PI / 2); olv(K); K.pop(); yield; K.push(96, 0, -(b + 110), -PI / 2); torre(K, { w: 12, H: 44, mat: 'brick', c: 0xf4d9b4, sp: 26, cl: 0 }); K.pop(); K.pop(); });
   trees(b + 74, b + 256, 'plane', [[9.2, b + 100, .6], [9.2, b + 124, .6], [9.2, b + 226, .6], [38, b + 206, 1.1], [44, b + 210, 1]]);
