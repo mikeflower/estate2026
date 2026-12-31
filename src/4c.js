@@ -12,12 +12,14 @@ const LEGS = [
   ['Sluis', 'Cadzand', 'cadzand', 10, [[3.39, 51.31], [3.41, 51.367]]],
   ['Cadzand', 'Breskens', 'breskens', 15, [[3.41, 51.367], [3.55, 51.40]]],
   ['Breskens', 'Bruges', 'bruges2', 35, [[3.55, 51.40], [3.39, 51.31], [3.22, 51.21]]],
-  ['Bruges', 'Gent', 'gent', 50, [[3.22, 51.21], [3.72, 51.05]]]
+  ['Bruges', 'Gent', 'gent', 50, [[3.22, 51.21], [3.72, 51.05]]],
+  ['Gent', 'Bruges', 'bruges3', 50, [[3.72, 51.05], [3.22, 51.21]]],
+  ['Bruges', 'Torino', 'torino2', 1105, [[3.22, 51.21], [3.70, 51.01], [4.30, 50.80], [4.87, 50.47], [5.12, 50.12], [5.43, 49.84], [5.81, 49.68], [6.13, 49.61], [6.10, 49.468], [6.14, 49.36], [6.17, 49.12], [6.18, 48.69], [5.89, 48.68], [5.83, 48.20], [5.40, 47.86], [5.17, 47.52], [5.04, 47.32], [5.43, 47.05], [5.42, 46.66], [5.27, 46.20], [5.61, 46.15], [5.83, 46.11], [6.24, 46.17], [6.58, 46.06], [6.70, 45.91], [6.861, 45.90], [6.953, 45.818], [7.04, 45.76], [7.32, 45.735], [7.62, 45.745], [7.70, 45.62], [7.80, 45.60], [7.87, 45.45], [7.687, 45.07]]]
 ];
 const KM = LEGS.reduce((a, l) => a + l[3], 0), WAY = [], MARK = {}; // WAY = [lon, lat, km dalla partenza]
 { let k0 = 0; for (const [, , key, km, P] of LEGS) { const D = [0]; for (let i = 1; i < P.length; i++) D.push(D[i - 1] + hypot((P[i][0] - P[i - 1][0]) * cos(P[i][1] * PI / 180), P[i][1] - P[i - 1][1])); P.forEach((p, i) => { const k = k0 + km * D[i] / D[D.length - 1]; if (i || !k0) WAY.push([p[0], p[1], k]); if (p[2]) MARK[p[2]] = k; }); k0 += km; MARK[key] = k0; } }
 // metri del gioco -> chilometri veri: in città il conto si ferma
-const KA = [[START, 0], [TUN[0], MARK.tunA], [TUN[1], MARK.tunB]]; for (const [, , key] of LEGS) { if (key === 'dinant') KA.push([LUX[0], MARK.luxA], [LUX[1], MARK.luxB]); KA.push([Q[key].b, MARK[key]]); if (key !== 'gent') KA.push([Q[key].c, MARK[key]]); }
+const KA = [[START, 0], [TUN[0], MARK.tunA], [TUN[1], MARK.tunB]]; for (const [, , key] of LEGS) { if (key === 'torino2') { KA.push([HY0, MARK.bruges3], [HE, KM]); continue; } if (key === 'dinant') KA.push([LUX[0], MARK.luxA], [LUX[1], MARK.luxB]); KA.push([Q[key].b, MARK[key]]); KA.push([Q[key].c, MARK[key]]); }
 const kmAt = d => { if (d <= KA[0][0]) return 0; for (let i = 1; i < KA.length; i++) if (d <= KA[i][0]) return lerp(KA[i - 1][1], KA[i][1], (d - KA[i - 1][0]) / (KA[i][0] - KA[i - 1][0])); return KM; };
 const wayAt = k => { for (let i = 1; i < WAY.length; i++) if (k <= WAY[i][2]) { const A = WAY[i - 1], b = WAY[i], t = (k - A[2]) / (b[2] - A[2] || 1); return [lerp(A[0], b[0], t), lerp(A[1], b[1], t), i]; } const w = WAY[WAY.length - 1]; return [w[0], w[1], WAY.length]; };
 

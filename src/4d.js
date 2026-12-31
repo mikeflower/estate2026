@@ -67,7 +67,7 @@ function fireworks(dt) { // lampi colorati su cielo e acqua, e un botto per ogni
 }
 function boom(dist) { if (!ac || !A.nb || S.pause || !S.snd) return; const t = ac.currentTime + min(.6, dist / 340), v = .5 * clamp(90 / dist, .15, 1), s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = A.nb; f.type = 'lowpass'; f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(90, t + .5); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0005, t + .8); s.connect(f).connect(g).connect(A.mast); s.start(t, Math.random()); s.stop(t + .85); }
 
-// ===================== finale a Gent: scendono, guardano l'alba, titoli di coda =====================
+// ===================== i due in piedi e i titoli di coda =====================
 const seatG = new THREE.Group(); let duo = null; // seatG = i due seduti in auto
 function walker(f) { // la stessa persona dell'auto, in piedi e con le gambe che camminano; guarda verso -z
   const G = new THREE.Group(), T = new THREE.Group(), kM = manHead, kL = ladyHead, top = f ? CM.topF : CM.topM, skin = f ? CM.skinF : CM.skinM, leg = f ? CM.legF : CM.legM, shoe = f ? CM.white : CM.leather2; person(T, 0, 0, f); const H = f ? ladyHead : manHead; manHead = kM; ladyHead = kL; H.parent.remove(H); H.position.set(0, 1.575, -.012); G.add(H); bake(H, H.children.filter(o => o.material === CM.strand));
@@ -78,33 +78,17 @@ function walker(f) { // la stessa persona dell'auto, in piedi e con le gambe che
   G.scale.setScalar(f ? .965 : 1.03); G.rotation.order = 'YXZ'; return { G, H, C, legs, arms, f };
 }
 function makeDuo() { const sd = seed; duo = { m: walker(false), w: walker(true) }; seed = sd; for (const p of [duo.m, duo.w]) { p.G.visible = false; scene.add(p.G); } }
-const FT = { out: 3.0, dawn: 8.4, cred: 9.6, end: 31 }; // secondi: scendono, guardano l'alba, titoli, fine
-const finOn = () => S.fin >= FT.out;
 function pose(p, ph, w, o) { // ph = passo, w = quanto cammina
   p.legs.forEach(([h, k], i) => { const a = ph + i * PI; h.rotation.x = sin(a) * .46 * w; k.rotation.x = -max(0, cos(a)) * .75 * w - .04; }); p.arms.forEach(([h, k], i) => { const a = ph + i * PI; h.rotation.set(-sin(a) * .34 * w + (o.ax?.[i] || 0), 0, o.az?.[i] || 0); k.rotation.set((o.kx?.[i] || 0) + .30 * w, 0, o.kz?.[i] || 0); });
 }
-function finTick(dt) {
-  if (S.fin < 0) return; const o = S.fin; S.fin += dt; const T = S.fin, X = roadX(STOPD) + OFF, m = duo.m, w = duo.w;
-  if (o < FT.out && T >= FT.out) { seatG.visible = false; m.G.visible = w.G.visible = true; S.brake = 0; CM.led.emissiveIntensity = .25; $('card').classList.remove('on'); $('road').classList.remove('on'); panels(false); shot = ''; }
-  if (o < FT.dawn && T >= FT.dawn) envAt = -1e9;
-  if (T >= FT.out) { const q = clamp((T - FT.out) / (FT.dawn - FT.out), 0, 1), walk = T < FT.dawn, u = walk ? lerp(-3.7, -10.0, q) : -10.35, d = STOPD + (walk ? lerp(.6, 3.3, q) : 3.5), sp = hypot(6.3, 2.7), dir = walk ? Math.atan2(6.3, 2.7) : PI * .86 , ph = (T - FT.out) * 1.72 * PI, fx = -sin(dir), fz = -cos(dir);
-    // affiancati: lei alla destra di lui, come in auto
-    [[m, -.23], [w, .25]].forEach(([p, s]) => { const x = X + u - fz * s, z = -d + fx * s, uu = x - X; p.G.position.set(x, .03 + .12 * ss(-HALF + .25, -HALF - .1, uu) + (walk ? abs(cos(ph)) * .022 : 0), z); p.G.rotation.set(0, dir, 0); });
-    if (walk) { pose(m, ph, 1, { ax: [0, -.05], az: [0, .16] }); pose(w, ph + .25, .92, { ax: [-.05, 0], az: [-.16, 0] }); m.H.rotation.set(0, -.25 * ss(.25, .6, q), 0); w.H.rotation.set(0, .35 * ss(.15, .5, q), 0); m.C.rotation.y = sin(ph) * .05; w.C.rotation.y = -sin(ph) * .06; m.G.rotation.z = w.G.rotation.z = 0; }
-    else { const s = T - FT.dawn, e = ss(.8, 3.2, s), br = sin(S.t * 1.5) * .008; // lui le passa un braccio intorno alle spalle, lei appoggia la testa
-      pose(m, 0, 0, { ax: [.06, lerp(0, .32, e)], az: [-.08, lerp(.12, .62, e)], kx: [.12, lerp(.1, .15, e)], kz: [0, lerp(0, .75, e)] }); pose(w, 0, 0, { ax: [lerp(.05, .25, e), .55], az: [-.05, .12], kx: [.2, .5] }); w.G.rotation.z = lerp(0, .075, e); w.H.rotation.set(-.02, .12 * e, lerp(0, .30, e)); m.H.rotation.set(br, -.10 * e, lerp(0, -.10, e)); w.G.position.x += -fz * -.07 * e; w.G.position.z += fx * -.07 * e; m.C.rotation.y = w.C.rotation.y = 0; }
-  }
-  credits(T);
-}
-function finStop() { if (S.fin < 0) return; S.fin = -1; seatG.visible = true; duo.m.G.visible = duo.w.G.visible = false; CM.led.emissiveIntensity = 1.9; $('cred').hidden = true; $('again').hidden = true; $('skip').textContent = 'Salta'; envAt = -1e9; panels(true); }
 const num = n => String(Math.round(n)).replace(/\B(?=\d{3}$)/, '.');
 { const e = $('credR'), row = (a, b) => { const p = document.createElement('p'), i = document.createElement('span'), j = document.createElement('b'); i.textContent = a; j.textContent = b; p.append(i, j); e.append(p); }, hd = t => { const h = document.createElement('h3'); h.textContent = t; e.append(h); };
-  hd('Le tappe'); row('Torino', 'partenza'); for (const [, n, k] of LEGS) { row(k === 'bruges2' ? 'Bruges, i canali' : n, num(MARK[k]) + ' km'); }
+  hd('Le tappe'); row('Torino', 'partenza'); for (const [, n, k] of LEGS) { row({ bruges2: 'Bruges, i canali', bruges3: 'Bruges, i mulini', torino2: 'Torino, a casa' }[k] || n, num(MARK[k]) + ' km'); }
   hd('Di passaggio'); for (const t of ['Tunnel del Monte Bianco', 'Vigneti di Borgogna', 'Lussemburgo']) { const p = document.createElement('p'); p.textContent = t; e.append(p); }
   hd('Il viaggio'); row('Strada', 'circa ' + num(KM) + ' km'); row('Paesi', '5'); { const p = document.createElement('p'); p.textContent = 'Italia, Francia, Lussemburgo, Belgio, Paesi Bassi'; e.append(p); } }
 function credits(T) {
   const C = $('cred'), on = T >= FT.cred, end = T >= FT.end; if (C.hidden === on) C.hidden = !on; if (!on) return;
-  C.style.opacity = ss(FT.cred, FT.cred + 1.2, T); const R = $('credR'), h = $('credW').clientHeight, q = clamp((T - FT.cred - 3) / (FT.end - FT.cred - 4), 0, 1); C.classList.toggle('end', end);
+  C.style.opacity = ss(FT.cred, FT.cred + 1.2, T); const R = $('credR'), h = $('credW').clientHeight, q = clamp((T - FT.cred - 1.5) / (FT.end - FT.cred - 2.5), 0, 1); C.classList.toggle('end', end);
   if (reduced) { R.style.transform = 'none'; } else R.style.transform = `translateY(${h - q * (h + R.offsetHeight)}px)`;
   if (end && $('again').hidden) { $('again').hidden = false; panels(true); $('card').classList.remove('on'); }
 }

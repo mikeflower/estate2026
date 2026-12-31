@@ -17,13 +17,13 @@
   guarda(); document.addEventListener('visibilitychange', function () { if (!document.hidden) guarda(); });
 })();
 </script>
-<meta name="description" content="Il nostro viaggio da Torino a Gent, in cabrio.">
+<meta name="description" content="Il nostro viaggio da Torino a Gent e ritorno, in cabrio.">
 <meta property="og:type" content="website"><meta property="og:locale" content="it_IT">
-<meta property="og:title" content="Estate 2026"><meta property="og:description" content="Il nostro viaggio da Torino a Gent, in cabrio.">
+<meta property="og:title" content="Estate 2026"><meta property="og:description" content="Il nostro viaggio da Torino a Gent e ritorno, in cabrio.">
 <meta property="og:url" content="https://mikeflower.github.io/estate2026/"><meta property="og:image" content="https://mikeflower.github.io/estate2026/anteprima.jpg">
 <meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Una cabrio rossa davanti al Monte Bianco, con il titolo Estate 2026">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="claude:search" content="Viaggio panoramico in 3D su una cabrio sportiva rossa da Torino a Gent: autostrada A5 e tunnel del Monte Bianco, Digione, Nancy, passaggio in Lussemburgo, poi Dinant, Ieper, Leuven, Bruxelles, Bruges, Sluis, Cadzand e Breskens. L'auto guida da sola; si può mettere in pausa, accelerare, cambiare inquadratura e saltare alle tappe. Una cartina mostra il percorso reale con i chilometri. Un filmato interattivo di viaggio, con autostrade, svincoli e monumenti.">
+<meta name="claude:search" content="Viaggio panoramico in 3D su una cabrio sportiva rossa da Torino a Gent e ritorno: autostrada A5 e tunnel del Monte Bianco, Digione, Nancy, passaggio in Lussemburgo, poi Dinant, Ieper, Leuven, Bruxelles, Bruges, Sluis, Cadzand e Breskens. L'auto guida da sola; si può mettere in pausa, accelerare, cambiare inquadratura e saltare alle tappe. Una cartina mostra il percorso reale con i chilometri. Un filmato interattivo di viaggio, con autostrade, svincoli e monumenti.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
 <style>
@@ -51,7 +51,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #card p{margin:0}
 #bar{position:fixed;left:0;right:0;bottom:0;padding:26px 16px 14px;background:linear-gradient(transparent,rgba(10,16,24,.72))}
 #lw{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;margin:0 -16px 6px;padding:10px 0 0}#lw::-webkit-scrollbar{display:none}
-#line{position:relative;height:44px;margin:0 50px;min-width:920px}
+#line{position:relative;height:44px;margin:0 50px;min-width:1080px}
 #line u{position:absolute;top:28px;width:9px;height:9px;margin-left:-4px;border-radius:50%;background:#fff}
 #line i{position:absolute;left:0;top:30px;height:5px;border-radius:3px;width:100%;background:rgba(255,255,255,.38)}
 #line i+i{width:0;background:#fff}
@@ -77,6 +77,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #credR h3{margin:34px 0 8px;font-size:21px;font-weight:800}#credR p{display:flex;justify-content:space-between;gap:16px;margin:0;padding:5px 0;font-size:17px}#credR b{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 #cred.end{bottom:auto;background:none;text-shadow:0 2px 14px rgba(0,0,0,.6);top:112px;padding-top:0}#cred.end #credW{display:none}
 #again{pointer-events:auto;background:#d3121f;font-size:18px;font-weight:800;min-height:50px;padding:4px 24px 0}#again:hover{background:#ea1f2d}
+#pola{position:fixed;left:50%;top:47%;width:min(56vmin,430px);background:#fdfbf4;padding:14px 14px 0;box-shadow:0 18px 60px rgba(0,0,0,.55);translate:-50% -50%;transform:translateY(70vh) rotate(9deg);opacity:0;transition:transform .7s cubic-bezier(.2,.9,.3,1.1),opacity .3s;pointer-events:none}#pola.on{opacity:1;transform:rotate(-4deg)}#pola canvas{display:block;width:100%;height:auto}#pola p{margin:0;padding:12px 4px 12px;color:#23303c;font-weight:600;font-size:clamp(16px,2.6vmin,21px);text-align:center;line-height:1.2}
+#bar,#mini,#top{transition:opacity .4s}.foto #bar,.foto #mini,.foto #top{opacity:0;pointer-events:none}
 #mini{position:fixed;right:16px;top:16px;padding:6px 6px 0;width:132px;border-radius:10px;line-height:1}
 #mini svg{display:block;width:100%;border-radius:6px}#mini span{display:block;padding:9px 0 7px;font-size:15px;font-variant-numeric:tabular-nums}
 #mapD{border:0;padding:0;background:#10181f;color:#fff;border-radius:12px;width:min(1080px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto}
@@ -97,16 +99,16 @@ svg text{font-family:Overpass,Arial,sans-serif}.nat{font-size:17px;font-weight:6
 @media(max-width:620px),(max-height:560px){#mini{display:none}}
 @media(max-width:1010px){#road{top:92px}}
 @media(max-width:620px){#road{width:min(200px,60vw)}#road.on~#card{top:auto;bottom:132px}#card{bottom:auto;top:88px;padding:12px 14px}#speed{font-size:19px}#card h2{font-size:21px}}
-@media(prefers-reduced-motion:reduce){#road{transform:none}}
+@media(prefers-reduced-motion:reduce){#road,#pola{transform:none}}
 @media(max-height:480px){#card{bottom:112px;padding:10px 14px}#top{top:8px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head><body>
-<canvas id="view" aria-label="Viaggio in 3D su una cabrio rossa da Torino a Gent"></canvas>
+<canvas id="view" aria-label="Viaggio in 3D su una cabrio rossa da Torino a Gent e ritorno"></canvas>
 <div id="top" hidden><div id="sign">Torino</div><div id="speed">0 <small>km/h</small></div></div>
 <button id="mini" hidden aria-label="Apri la cartina del viaggio"><svg id="mapC" aria-hidden="true"></svg><span><b class="kmNow">0</b> km</span></button>
 <dialog id="mapD" aria-label="Cartina del viaggio"><div id="mapG">
-  <svg id="mapA" role="img" aria-label="Il percorso da Torino a Gent"></svg>
+  <svg id="mapA" role="img" aria-label="Il percorso da Torino a Gent e ritorno"></svg>
   <div id="mapR"><header><h2>Il nostro viaggio</h2><button id="mapX">Chiudi</button></header>
   <p><b class="kmNow">0</b> km percorsi su circa <b class="kmTot"></b></p>
   <svg id="mapB" role="img" aria-label="Ingrandimento delle tappe in Belgio e Olanda"></svg>
@@ -123,11 +125,12 @@ svg text{font-family:Overpass,Arial,sans-serif}.nat{font-size:17px;font-weight:6
   </div>
 </div>
 <div id="start"><h1>Estate 2026</h1>
-<h2>Torino – Gent in cabrio</h2>
-<p>Il tunnel del Monte Bianco, Digione e Nancy, poi il Lussemburgo e il Belgio: Dinant, Ieper, Leuven, Bruxelles, Bruges. Un salto in Olanda, a Sluis, sulla spiaggia di Cadzand e al faro di Breskens, e arrivo a Gent. L'auto va da sola, tu guarda il panorama.</p>
+<h2>Torino – Gent e ritorno in cabrio</h2>
+<p>Il tunnel del Monte Bianco, Digione e Nancy, poi il Lussemburgo e il Belgio: Dinant, Ieper, Leuven, Bruxelles, Bruges. Un salto in Olanda, a Sluis, sulla spiaggia di Cadzand e al faro di Breskens, l'alba a Gent, un ultimo giro a Bruges e il rientro a Torino. L'auto va da sola, tu guarda il panorama.</p>
 <button id="go" disabled>Preparo la strada…</button></div>
-<div id="cred" hidden><h2>Estate 2026</h2><p>Torino – Gent in cabrio</p><div id="credW"><div id="credR"></div></div><button id="again" hidden>Rivedi il viaggio</button></div>
+<div id="cred" hidden><h2>Estate 2026</h2><p>Torino – Gent e ritorno in cabrio</p><div id="credW"><div id="credR"></div></div><button id="again" hidden>Rivedi il viaggio</button></div>
 <button id="skip" hidden>Salta</button>
 <div id="flash"></div>
+<div id="pola" aria-hidden="true"><canvas width="640" height="640"></canvas><p>Al faro di Breskens, estate 2026</p></div>
 <div id="fade"></div>
 <script type="module">

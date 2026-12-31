@@ -69,7 +69,7 @@ function work(d, ms, k = 1, m = 420) { // lavora per qualche millisecondo; vero 
     if (performance.now() - t0 > ms) { workMs = performance.now() - t0; return false; } }
 }
 const freeG = g => g.traverse(o => { if (o.isInstancedMesh) o.dispose(); else if (o.geometry && !g.userData.shared) o.geometry.dispose(); if (o.material && o.material.userData.own) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } });
-function release(d) { for (const r of REG) if (r.st === 2 && (r.d1 < d - 1100 || r.d0 > d + r.near + 1600)) { for (const c of r.ch) { scene.remove(c.g); freeG(c.g); c.dead = 1; } r.ch = []; r.st = 0; for (let i = chunks.length - 1; i >= 0; i--) if (chunks[i].dead) chunks.splice(i, 1); } }
+function release(d) { for (const r of REG) if (r.st === 2 && !kept(r) && (r.d1 < d - 1100 || r.d0 > d + r.near + 1600)) { for (const c of r.ch) { scene.remove(c.g); freeG(c.g); c.dead = 1; } r.ch = []; r.st = 0; for (let i = chunks.length - 1; i >= 0; i--) if (chunks[i].dead) chunks.splice(i, 1); } }
 async function ensure(d, msg) { const tot = () => REG.reduce((n, r) => n + (r.st < 2 && r.d1 > d - 460 && r.d0 < d + r.near * .6 ? 1 : 0), 0), n0 = tot() || 1; while (!work(d, 45, .6, 0)) { msg && msg(1 - tot() / n0); await new Promise(r => setTimeout(r, 0)); } }
 const SPIN = [];                                                // pale che girano: mulini
 function scatter(kind, list, parent, cast = true) { // list: [x, y, z, scala, tinta]

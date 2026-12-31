@@ -89,8 +89,8 @@ function chiosco(K) { // banco dei waffle, fronte verso +z
 }
 function makeFrites() { const b = B.bruges, U = 17.2; region(FRD - 6, FRD + 6, 700, function* () { const K = new Kit(), d = FRD + 1.2; K.push(roadX(d) + OFF + U, .14, -d, -PI / 2); chiosco(K); K.pop(); yield; const G = yield* K.gen(), X = roadX(d) + OFF; panel(signTex([['WAFELS · GAUFRES', .62]], '#fff3dc', '#5a2a10', 1024, 190), 3.4, .62, X + U - 1.52, 3.42, -d + -.75 + .1, -PI / 2, G); panel(signTex([['wafel  3,50', .17], ['met slagroom  4,50', .17], ['met aardbeien  5,50', .17], ['met chocolade  5,00', .17]], '#1c2420', '#f6efdd', 512, 400), 1.35, 1.0, X + U + 1.16, 2.24, -d + 1.55, -PI / 2, G); addChunk(G, FRD - 6, FRD + 6, 700); });
   LAMPS.push([FRD + .4, OFF + 13.6]); people([[FRD + 3.4, OFF + 14.2, PI / 2 + .2], [FRD + 4.3, OFF + 13.7, PI / 2 - .3], [FRD + 5.4, OFF + 14.6, -.6]]); }
-function waffleTick(dt) {
-  const T = S.so += dt, m = duo.m, w = duo.w, X = roadX(FRD) + OFF, on = T >= SO.walk && T < SO.end - .9; if (T >= SO.end) return sosStop(true);
+function waffleTick(T) {
+  const m = duo.m, w = duo.w, X = roadX(FRD) + OFF, on = T >= SO.walk && T < SO.end - .9;
   if (on !== m.G.visible) { seatG.visible = !on; m.G.visible = w.G.visible = on; m.G.rotation.set(0, 0, 0); w.G.rotation.set(0, 0, 0); m.C.rotation.y = w.C.rotation.y = 0; } const eat = T >= SO.eat; cones.forEach(c => { c.visible = eat; }); fryG.forEach(f => { f.visible = false; }); if (!on) return;
   if (!eat) { const q = (T - SO.walk) / (SO.eat - SO.walk), u = lerp(7.6, 12.2, q), ph = (T - SO.walk) * 1.85 * PI; [[m, -.36], [w, .36]].forEach(([p, s]) => { p.G.position.set(X + u, .14 + abs(cos(ph)) * .02, -(FRD + .2) + s); p.G.rotation.set(0, -PI / 2, 0); }); pose(m, ph, 1, {}); pose(w, ph + .3, .92, {}); m.H.rotation.set(0, -.2, 0); w.H.rotation.set(0, .3, 0); m.C.rotation.y = sin(ph) * .05; w.C.rotation.y = -sin(ph) * .06; return; }
   const s = T - SO.eat; [[m, 12.88, .02, .36, .0], [w, 12.28, -.60, -.36, 1.15]].forEach(([p, u, dd, ry, off], i) => { p.G.position.set(X + u, .14, -(FRD - .3 + dd)); p.G.rotation.set(0, PI / 4 + ry, 0);

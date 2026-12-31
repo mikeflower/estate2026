@@ -203,7 +203,7 @@ function buildCities() {
   one(6670, 6740, 900, K => { sq(K, 6676, 6734, -96, -HALF - WALK); at(K, 6705, -41, PI / 2, notreDame); });
   one(6875, 6985, 1000, K => { sq(K, 6880, 6980, HALF + WALK, 104); at(K, 6930, 62, -PI / 2, ducs); K.push(OFF, 0, 0); for (const d of [6908, 6930, 6952]) fountain(K, 24, -d, 3.1); K.pop(); });
   one(7110, 7150, 800, K => { sq(K, 7112, 7148, -45, -HALF - WALK); at(K, 7130, -15, PI / 2, vogue); });
-  for (const c of [crowd(6705, -22, 16, 24, 9), crowd(6930, 18, 22, 44, 6), crowd(7130, -9, 7, 18, 1), crowd(6620, 8.6, 8, 40, .8), crowd(6500, -8.6, 6, 30, .8), crowd(7040, 8.6, 7, 40, .8)]) people(c);
+  for (const c of [crowd(6705, -22, 16, 24, 9), crowd(6930, 18, 22, 44, 6).filter(p => abs(p[0] - 6922) > 8 || p[1] > OFF + 21), crowd(7130, -9, 7, 18, 1), crowd(6620, 8.6, 8, 40, .8), crowd(6500, -8.6, 6, 30, .8), crowd(7040, 8.6, 7, 40, .8)]) people(c);
   // Nancy: la strada gira attorno alla statua ed esce dall'angolo della piazza
   street(9330, 9676, 'nancy', [[0, 9446, 9484, 0], [0, 9656, 9690, 0]]);
   one(9440, 9490, 900, K => { sq(K, 9446, 9484, -36, -HALF - WALK); sq(K, 9446, 9484, HALF + WALK, 36); at(K, 9465, 0, 0, craffe); });
@@ -212,5 +212,5 @@ function buildCities() {
   one(9690, 9900, 900, K => { for (let i = 0; i < 26; i++) { const s = i % 2 ? 1 : -1, x = s * rr(84, 150), d = rr(9690, 9880), H = rr(10, 15); K.push(OFF + x, 0, -d, pick([0, PI / 2])); K.box('fNa', 20, H, 13, 0, 0, 0, { c: 0xfaf0dc }); gable(K, 'slate', 20, 5, 13, 0, H, 0, true); K.pop(); } for (let i = 0; i < 14; i++) { const x = -130 + i * 20; if (abs(x + 49.5) < 19) continue; K.push(OFF + x, 0, -9880 - (i % 3) * 14, 0); K.box('fNa', 19, 14, 13, 0, 0, 0); gable(K, 'slate', 19, 5, 13, 0, 14, 0, true); K.pop(); } });
   region(9840, 9880, 1000, function* () { ribbon(9840, 9882, 6, [[-6.4, .02, 0], [6.4, .02, 12.8]], offAt, 1, MAT.pave, 900); });
   for (const c of [crowd(9775, 26, 20, 36, 12), crowd(9752, -40, 10, 24, 6), crowd(9590, 8.6, 9, 50, .8), crowd(9400, -8.6, 7, 40, .8)]) people(c);
-  buildNorth();
+  buildNorth(); makeBruges3(); makeDij(); makeBatt();
 }

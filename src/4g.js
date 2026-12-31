@@ -1,50 +1,45 @@
 // ===================== partenza: arrivano con la valigia e la caricano nel cofano davanti =====================
-const PT = { cut: 3.1, end: 7.6 }; let hoodG = null, hoodHole = null, VAL = null;
+const LOAD = 6.7, PT = { cut: 3.1, end: 3.1 + LOAD }; let hoodG = null, hoodHole = null, VAL = null, VAL2 = null;
 function makeHood(Y) { // cofano anteriore apribile: un coperchio sopra la carrozzeria, incernierato verso il parabrezza
   const patch = dy => { const p = [], ix = [], n = 14, m = 14; for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) { const z = lerp(-1.945, -.86, j / m), w = .552 - .12 * ss(-1.2, -2, z), x = lerp(-w, w, i / n); p.push(x, Y(x, z, dy), z); } for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i; ix.push(a, a + n + 1, a + 1, a + 1, a + n + 1, a + n + 2); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); return g; };
   const HZ = -.86, HY = Y(0, HZ); hoodHole = add(chassis, patch(.005), new THREE.MeshBasicMaterial({ color: 0x050506 })); hoodG = new THREE.Group(); hoodG.position.set(0, HY, HZ); chassis.add(hoodG); add(hoodG, patch(.011).translate(0, -HY, -HZ), CM.mir); setHood(0);
 }
 function setHood(t) { const on = t > .002; hoodG.visible = hoodHole.visible = on; hoodG.rotation.x = 1.0 * t; }
-function makeVal() { // valigia rigida con manico e rotelle; origine a terra, manico verso l'alto
-  const G = VAL = new THREE.Group(), M = mm(0x1f8a8c, .42), D = mm(0x17181a, .5); for (const s of [-1, 1]) add(G, rbx(.44, .64, .115, .05), M, 0, .39, s * .062); add(G, rbx(.445, .645, .016, .006), D, 0, .39, 0); for (let i = 0; i < 5; i++) for (const s of [-1, 1]) add(G, rbx(.022, .50, .012, .005), M, -.14 + i * .07, .39, s * .122);
+function makeVal(col) { // valigia rigida con manico e rotelle; origine a terra, manico verso l'alto
+  const G = new THREE.Group(), M = mm(col, .42), D = mm(0x17181a, .5); for (const s of [-1, 1]) add(G, rbx(.44, .64, .115, .05), M, 0, .39, s * .062); add(G, rbx(.445, .645, .016, .006), D, 0, .39, 0); for (let i = 0; i < 5; i++) for (const s of [-1, 1]) add(G, rbx(.022, .50, .012, .005), M, -.14 + i * .07, .39, s * .122);
   for (const x of [-.16, .16]) for (const s of [-1, 1]) add(G, new THREE.CylinderGeometry(.032, .032, .03, 14).rotateZ(PI / 2), D, x, .034, s * .07); add(G, rbx(.16, .03, .03, .012), D, 0, .735, 0); add(G, rbx(.09, .13, .004, .002), mm(0xe8c84a, .7), .10, .50, .130);
-  bake(G); const H = new THREE.Group(); for (const s of [-1, 1]) add(H, new THREE.CylinderGeometry(.008, .008, .36, 8), CM.steel, s * .09, .87, 0); add(H, rbx(.22, .03, .032, .013), D, 0, 1.05, 0); bake(H); G.add(H); G.userData.h = H; G.rotation.order = 'YXZ'; G.visible = false; scene.add(G);
+  bake(G); const H = new THREE.Group(); for (const s of [-1, 1]) add(H, new THREE.CylinderGeometry(.008, .008, .36, 8), CM.steel, s * .09, .87, 0); add(H, rbx(.22, .03, .032, .013), D, 0, 1.05, 0); bake(H); G.add(H); G.userData.h = H; G.rotation.order = 'YXZ'; G.visible = false; scene.add(G); return G;
 }
 const pX = u => roadX(START) + offAt(START) + u, pZ = d => -(START + d);
-function preSet(on) { seatG.visible = !on; duo.m.G.visible = duo.w.G.visible = VAL.visible = on; for (const p of [duo.m, duo.w]) { p.G.rotation.set(0, 0, 0); p.H.rotation.set(0, 0, 0); p.C.rotation.set(0, 0, 0); } }
+function preSet(on) { seatG.visible = !on; duo.m.G.visible = duo.w.G.visible = VAL.visible = VAL2.visible = on; for (const p of [duo.m, duo.w]) { p.G.rotation.set(0, 0, 0); p.H.rotation.set(0, 0, 0); p.C.rotation.set(0, 0, 0); } }
 function preWalk(d, ph, k, lean) { // lui a sinistra con la valigia al seguito, lei alla sua destra
   const Y = roadY(START); duo.m.G.position.set(pX(1.95), Y + .015 + abs(cos(ph)) * .02 * k, pZ(d)); duo.w.G.position.set(pX(2.72), Y + .015 + abs(cos(ph + .3)) * .02 * k, pZ(d + .12)); pose(duo.m, ph, k, { ax: [-.34 * lean - .05, 0], az: [-.10, .05], kx: [-.10, 0] }); if (lean > .5) duo.m.arms[0][0].rotation.set(-.42, 0, -.10); pose(duo.w, ph + .3, k * .92, {});
-  duo.m.C.rotation.y = sin(ph) * .05 * k; duo.w.C.rotation.y = -sin(ph) * .06 * k; VAL.position.set(pX(1.68), Y + .01, pZ(d - .88 * lean - .05)); VAL.rotation.set(-.66 * lean, 0, 0); VAL.userData.h.visible = true;
+  duo.m.C.rotation.y = sin(ph) * .05 * k; duo.w.C.rotation.y = -sin(ph) * .06 * k; VAL.position.set(pX(1.68), Y + .01, pZ(d - .88 * lean - .05)); VAL.rotation.set(-.66 * lean, 0, 0); if (lean > .5) duo.w.arms[1][0].rotation.set(-.42, 0, .10); VAL2.position.set(pX(2.95), Y + .01, pZ(d + .07 - .78 * lean)); VAL2.rotation.set(-.66 * lean, 0, 0); VAL.userData.h.visible = VAL2.userData.h.visible = true;
 }
 function preIdle() { preSet(true); preWalk(-5.9, 0, 0, .0); duo.m.H.rotation.y = -.25; duo.w.H.rotation.y = .30; } // prima di partire aspettano dietro l'auto
 function preStop() { if (!(S.pre >= 0) && !VAL.visible) return; S.pre = -1; preSet(false); setHood(0); }
 function preTick(dt) {
   const o = S.pre, T = S.pre += dt, m = duo.m, w = duo.w, Y = roadY(START); if (o === 0) preSet(true);
   if (T < PT.cut) { const q = T / PT.cut; preWalk(lerp(-5.6, -.7, q), T * 1.85 * PI, ss(0, .12, q), ss(0, .1, q)); m.H.rotation.y = -.15; w.H.rotation.y = .25 * sin(T * 1.2); return; }
-  const s = T - PT.cut; if (T >= PT.end) { preStop(); shot = ''; return; } // davanti all'auto: apre, solleva, posa, chiude
-  const op = ss(.25, 1.0, s) * (1 - ss(3.35, 3.95, s)); setHood(op); if (s > 3.9 && s - dt <= 3.9) boom(260);
-  m.G.position.set(pX(.02), Y + .015, pZ(2.66)); m.G.rotation.set(0, PI, 0); w.G.position.set(pX(1.42), Y + .015, pZ(2.25)); w.G.rotation.set(0, PI * .62, 0);
-  const up = ss(1.0, 1.9, s), inn = ss(1.8, 2.6, s), dn = ss(2.55, 3.05, s), hold = up * (1 - ss(2.85, 3.15, s)), lid = ss(3.05, 3.4, s) * (1 - ss(3.95, 4.3, s)), first = ss(.1, .4, s) * (1 - ss(.75, 1.0, s));
-  VAL.userData.h.visible = s < .9; const u = lerp(-.42, .0, up), y = lerp(.01, .86, up) + .16 * sin(PI * inn) - .62 * dn - .34 * ss(3.2, 3.75, s), d = lerp(2.52, 2.18, up) - .58 * inn; // appoggiata di piatto dentro il vano
-  VAL.position.set(pX(u), Y + y, pZ(d)); VAL.rotation.set(lerp(0, 1.45, ss(1.3, 2.4, s)), 0, 0); VAL.visible = s < 3.85;
-  const reach = max(hold, lid), a = lerp(lerp(.12, 1.22, hold + lid * (1 - hold)), .9, first), hi = lid * lerp(.95, .15, ss(3.35, 3.95, s)) + first * lerp(0, .75, ss(.25, 1.0, s)); pose(m, 0, 0, { ax: [a + hi, a + hi], az: [.10 * hold, -.10 * hold], kx: [lerp(.2, .32, reach), lerp(.2, .32, reach)] }); m.G.rotation.x = -.10 * max(hold, lid); m.H.rotation.set(-.22 * max(hold, lid, first), 0, 0); m.C.rotation.y = 0;
+  if (T >= PT.end) { preStop(); shot = ''; return; } const s = T - PT.cut; loadPose(s); if (s > 5.95 && s - dt <= 5.95) boom(260);
+}
+function loadPose(s) { // davanti all'auto: apre, solleva e posa le due valigie, chiude. All'arrivo la stessa scena va al contrario
+  const m = duo.m, w = duo.w, Y = roadY(START); setHood(ss(.25, 1.0, s) * (1 - ss(5.35, 5.95, s)));
+  m.G.position.set(pX(.02), Y + .015, pZ(2.66)); m.G.rotation.set(0, PI, 0); w.G.position.set(pX(1.42), Y + .015, pZ(2.25)); w.G.rotation.set(0, PI * .62, 0); let hold = 0;
+  for (const [V, s0, x0, sk] of [[VAL, 1.0, -.42, .34], [VAL2, 3.0, .50, .40]]) { const q = s - s0, up = ss(0, .9, q), inn = ss(.8, 1.6, q), dn = ss(1.55, 2.05, q); hold = max(hold, up * (1 - ss(1.85, 2.15, q)));
+    V.position.set(pX(lerp(x0, 0, up)), Y + lerp(.01, .86, up) + .16 * sin(PI * inn) - .62 * dn - sk * ss(2.1, 2.55, q), pZ(lerp(2.52, 2.18, up) - .58 * inn)); V.rotation.set(1.45 * ss(.3, 1.4, q), 0, 0); V.userData.h.visible = q < -.1; V.visible = q < 2.6; }
+  const lid = ss(5.05, 5.4, s) * (1 - ss(5.95, 6.3, s)), first = ss(.1, .4, s) * (1 - ss(.75, 1.0, s)), reach = max(hold, lid), a = lerp(lerp(.12, 1.22, hold + lid * (1 - hold)), .9, first), hi = lid * lerp(.95, .15, ss(5.35, 5.95, s)) + first * lerp(0, .75, ss(.25, 1.0, s));
+  pose(m, 0, 0, { ax: [a + hi, a + hi], az: [.10 * hold, -.10 * hold], kx: [lerp(.2, .32, reach), lerp(.2, .32, reach)] }); m.G.rotation.x = -.10 * reach; m.H.rotation.set(-.22 * max(reach, first), 0, 0); m.C.rotation.y = 0;
   pose(w, 0, 0, { ax: [.06, .25], az: [-.05, .05], kx: [.15, 1.5], kz: [0, -.9] }); w.H.rotation.set(-.08, .10 + sin(s * 1.3) * .06, 0); w.C.rotation.y = 0;
 }
 
 // ===================== soste: waffle a Bruges, passeggiata sulla spiaggia a Cadzand =====================
 const BWD = Math.round((B.cadzand + 176) / 10) * 10, CZD = BWD - 5, SM = { walk: 1.6, shore: 5.2, back: 9.4, end: 13.6 };
-const SOS = [{ d: FRD, end: SO.end, done: false }, { d: CZD, end: SM.end, done: false }];
-const nextSos = () => SOS.find(s => !s.done && S.d < s.d);
-function sosTick(dt) { if (!(S.so >= 0)) return; if (S.sk === 1) mareTick(dt); else waffleTick(dt); }
-function sosStop(done) {
-  if (S.so >= 0) { seatG.visible = true; for (const p of [duo.m, duo.w]) { p.G.visible = false; p.G.rotation.set(0, 0, 0); } cones.forEach(c => { c.visible = false; }); fryG.forEach(f => { f.visible = false; }); if (done) SOS[S.sk].done = true; }
-  S.so = -1; if (!done) SOS.forEach(s => { s.done = S.d > s.d - .5; });
-}
 const czX = () => roadX(BWD) + OFF, WALKU = 52, bwY = u => { let h = -9; for (let i = -2; i <= 2; i++) h = max(h, terrain(OFF + u + i * .8, BWD)); return max(h, -.2) + .22; }; // altezza della passerella sopra la sabbia
 const sandY = (u, d) => u < WALKU && abs(d - BWD) < 1.3 ? bwY(u) + .03 : terrain(OFF + u, d);
 const HUG = [-.62, .62, .55, .35], SHU = 78; // dove si fermano, a due passi dall'acqua
-function mareTick(dt) {
-  const T = S.so += dt, m = duo.m, w = duo.w, X = czX(), on = T >= SM.walk && T < SM.end - .9; if (T >= SM.end) return sosStop(true);
+function mareTick(T) {
+  const m = duo.m, w = duo.w, X = czX(), on = T >= SM.walk && T < SM.end - .9;
   if (on !== m.G.visible) { seatG.visible = !on; m.G.visible = w.G.visible = on; } if (!on) return;
   const put = (p, u, d, ry, bob = 0) => { p.G.position.set(X + u, sandY(u, d) + bob, -d); p.G.rotation.set(0, ry, 0); };
   if (T < SM.shore) { const q = (T - SM.walk) / (SM.shore - SM.walk), u = lerp(19.5, 25.2, q), ph = (T - SM.walk) * 1.75 * PI; put(m, u, BWD + .36, -PI / 2, abs(cos(ph)) * .02); put(w, u + .05, BWD - .36, -PI / 2, abs(cos(ph + .25)) * .02); pose(m, ph, 1, { ax: [0, -.05], az: [0, .16] }); pose(w, ph + .25, .92, { ax: [-.05, 0], az: [-.16, 0] }); m.H.rotation.set(0, -.3 * ss(.3, .6, q), 0); w.H.rotation.set(0, .4 * ss(.4, .7, q), 0); m.C.rotation.y = sin(ph) * .05; w.C.rotation.y = -sin(ph) * .06; return; }
