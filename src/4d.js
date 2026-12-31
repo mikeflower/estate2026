@@ -79,6 +79,7 @@ function walker(f) { // la stessa persona dell'auto, in piedi e con le gambe che
 }
 function makeDuo() { const sd = seed; duo = { m: walker(false), w: walker(true) }; seed = sd; for (const p of [duo.m, duo.w]) { p.G.visible = false; scene.add(p.G); } }
 function pose(p, ph, w, o) { // ph = passo, w = quanto cammina
+  stepsOf(p, ph, w);
   p.legs.forEach(([h, k], i) => { const a = ph + i * PI; h.rotation.x = sin(a) * .46 * w; k.rotation.x = -max(0, cos(a)) * .75 * w - .04; }); p.arms.forEach(([h, k], i) => { const a = ph + i * PI; h.rotation.set(-sin(a) * .34 * w + (o.ax?.[i] || 0), 0, o.az?.[i] || 0); k.rotation.set((o.kx?.[i] || 0) + .30 * w, 0, o.kz?.[i] || 0); });
 }
 const num = n => String(Math.round(n)).replace(/\B(?=\d{3}$)/, '.');
@@ -90,5 +91,6 @@ function credits(T) {
   const C = $('cred'), on = T >= FT.cred, end = T >= FT.end; if (C.hidden === on) C.hidden = !on; if (!on) return;
   C.style.opacity = ss(FT.cred, FT.cred + 1.2, T); const R = $('credR'), h = $('credW').clientHeight, q = clamp((T - FT.cred - 1.5) / (FT.end - FT.cred - 2.5), 0, 1); C.classList.toggle('end', end);
   if (reduced) { R.style.transform = 'none'; } else R.style.transform = `translateY(${h - q * (h + R.offsetHeight)}px)`;
-  if (end && $('again').hidden) { $('again').hidden = false; panels(true); $('card').classList.remove('on'); }
+  if (end && $('again').hidden) { $('again').hidden = $('albO').hidden = false; panels(true); $('card').classList.remove('on'); }
+  if (T > FT.end + 1.2 && !albSeen) albOpen();
 }

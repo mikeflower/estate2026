@@ -96,7 +96,7 @@ function footHome(d, T, cut, um) { // la sera tornano a piedi lungo il marciapie
 function umbWalk(x, y, d, ry, t) { const a = duo.m.arms[0][0], b = duo.w.arms[1][0]; bagWalk(x, y, d, ry, t, 1); VAL.visible = VAL2.visible = false; a.rotation.set(sin(t * 1.85 * PI) * -.25, 0, -.08); b.rotation.set(0, 0, .10); }
 function hotArr(T) { const s = SOS[S.sk], d = s.d; S.cap = s.cp || GGC[s.g].a; if (T < .7) return showDuo(false); showDuo(true); const u = 2.5 + (T - .7) * 1.9; if (u > 10.1) return gone(); s.nb ? stroll(sX(d) + u, hotY(u), d + .1, -PI / 2, T) : bagWalk(sX(d) + u, hotY(u), d + .1, -PI / 2, T, s.um); }
 function hotNight(T, o) {
-  const s = SOS[S.sk], d = s.d; if (o < HC.cut && T >= HC.cut) envAt = -1e9; NRAIN.v = 0; HTL.v = win(T, HC); S.day = T < HC.cut ? null : T < HC.dawn ? N0 + 50 : dawnD(T, HC); S.cap = T < HC.cut ? CP.sera : T < HC.dawn ? CP.notte : GGC[s.g].m;
+  const s = SOS[S.sk], d = s.d; if (o < HC.cut && T >= HC.cut) envAt = -1e9; NRAIN.v = 0; HTL.v = win(T, HC); S.day = T < HC.cut ? s.g === 2 ? DUSK : null : T < HC.dawn ? N0 + 50 : dawnD(T, HC); S.cap = T < HC.cut ? CP.sera : T < HC.dawn ? CP.notte : GGC[s.g].m;
   if (T < HC.cut) return footHome(d, T, HC.cut);
   if (T < HC.out) return gone(); const u = 10.1 - (T - HC.out) * 1.72; if (u < 1.95) { VAL.visible = VAL2.visible = false; return showDuo(false); } showDuo(true); s.g === 4 ? stroll(sX(d) + u, hotY(u), d - .3, PI / 2, T) : bagWalk(sX(d) + u, hotY(u), d - .3, PI / 2, T);
 }

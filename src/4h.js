@@ -10,7 +10,7 @@ function makeProps() { // calici di Borgogna e telefono del selfie
   for (const p of [duo.m, duo.w]) { const G = new THREE.Group(); add(G, new THREE.CylinderGeometry(.034, .036, .004, 20), gm, 0, -.055, 0); add(G, new THREE.CylinderGeometry(.0035, .0035, .085, 8), gm, 0, -.012, 0); add(G, new THREE.LatheGeometry([[.004, .03], [.030, .045], [.044, .075], [.045, .10], [.034, .145]].map(q => new THREE.Vector2(...q)), 22), gm); add(G, new THREE.LatheGeometry([[0, .034], [.028, .047], [.042, .076], [.043, .090], [0, .090]].map(q => new THREE.Vector2(...q)), 22), wm); G.traverse(o => { o.castShadow = false; }); G.scale.setScalar(1.15); G.position.set(0, -.315, -.035); p.arms[1][1].add(G); G.visible = false; gls.push(G); }
   phone = new THREE.Group(); add(phone, rbx(.078, .16, .010, .006), CM.black); add(phone, new THREE.PlaneGeometry(.070, .148), CM.screen, 0, 0, .0056); phone.position.set(0, -.36, -.03); phone.rotation.set(-1.45, 0, 0); duo.m.arms[1][1].add(phone); phone.visible = false;
 }
-const propsOff = () => { gls.forEach(g => { g.visible = false; }); if (phone) phone.visible = false; };
+const propsOff = () => { beers.forEach(g => { g.visible = false; }); gls.forEach(g => { g.visible = false; }); if (phone) phone.visible = false; };
 // --- Digione: un bicchiere di Borgogna davanti al Palazzo dei Duchi
 const DJ = { on: 1.3, end: 8.4 };
 function djTick(T) {
@@ -141,7 +141,7 @@ function finTick(dt) {
     VAL.position.set(pX(-1.24), Y + .01, pZ(D + .34)); VAL.rotation.set(0, .10, 0); VAL2.position.set(pX(-1.79), Y + .01, pZ(D + .46)); VAL2.rotation.set(0, -.16, 0); for (const V of [VAL, VAL2]) { V.visible = true; V.userData.h.visible = false; } }
   credits(T);
 }
-function finStop() { S.hy = -1; S.hop = -1; HYF.f = 0; if (!S.home && S.fin < 0) return; S.home = false; S.end = false; S.fin = -1; S.v = 0; preSet(false); setHood(0); for (const V of [VAL, VAL2]) V.userData.st.visible = false; CM.led.emissiveIntensity = 1.9; $('cred').hidden = true; $('again').hidden = true; envAt = -1e9; panels(true); }
+function finStop() { albReset(); S.hy = -1; S.hop = -1; HYF.f = 0; if (!S.home && S.fin < 0) return; S.home = false; S.end = false; S.fin = -1; S.v = 0; preSet(false); setHood(0); for (const V of [VAL, VAL2]) V.userData.st.visible = false; CM.led.emissiveIntensity = 1.9; $('cred').hidden = true; $('again').hidden = true; envAt = -1e9; panels(true); }
 
 // ===================== inquadrature delle scene nuove =====================
 const SHOTS = {

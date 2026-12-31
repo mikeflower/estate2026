@@ -78,6 +78,17 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #cred.end{bottom:auto;background:none;text-shadow:0 2px 14px rgba(0,0,0,.6);top:112px;padding-top:0}#cred.end #credW{display:none}
 #again{pointer-events:auto;background:#d3121f;font-size:18px;font-weight:800;min-height:50px;padding:4px 24px 0}#again:hover{background:#ea1f2d}
 #pola{position:fixed;left:50%;top:47%;width:min(56vmin,430px);background:#fdfbf4;padding:14px 14px 0;box-shadow:0 18px 60px rgba(0,0,0,.55);translate:-50% -50%;transform:translateY(70vh) rotate(9deg);opacity:0;transition:transform .7s cubic-bezier(.2,.9,.3,1.1),opacity .3s;pointer-events:none}#pola.on{opacity:1;transform:rotate(-4deg)}#pola canvas{display:block;width:100%;height:auto}#pola p{margin:0;padding:12px 4px 12px;color:#23303c;font-weight:600;font-size:clamp(16px,2.6vmin,21px);text-align:center;line-height:1.2}
+#albO{pointer-events:auto;margin-top:10px;font-size:18px;font-weight:800;min-height:50px;padding:4px 24px 0}
+#alb{position:fixed;inset:0;overflow:auto;background:#16222d;padding:16px 20px;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) auto minmax(0,1fr);gap:14px 22px}
+#alb header{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 20px}#alb h2{margin:0;font-size:clamp(26px,3.4vw,36px);line-height:1.05;font-weight:800}#alb header p{margin:4px 0 0;font-size:17px;font-variant-numeric:tabular-nums}
+#alb header button{background:#2a3b4a;margin-right:8px}#alb #albR{background:#d3121f}
+#albC{display:flex;flex-direction:column;align-items:center;gap:12px;min-height:0}#albC svg{display:block;border-radius:8px}#albB{height:calc((100dvh - 126px)*.46);max-width:40vw}#albA{height:calc((100dvh - 126px)*.51)}
+#albS,#albD{display:grid;grid-template:repeat(3,minmax(0,1fr))/1fr 1fr;gap:12px;place-items:center}
+.foto1,#albZ{background:#fdfbf4;color:#23303c;border-radius:2px;padding:7px 7px 0;box-shadow:0 6px 18px rgba(0,0,0,.4);min-height:0;text-align:center}.foto1:hover,#albZ:hover{background:#fff}
+.foto1{width:min(100%,calc((100dvh - 150px)/3 - 50px));transform:rotate(var(--r))}.foto1 canvas,#albZ canvas{display:block;width:100%;height:auto}.foto1 span{display:block;padding:9px 0 6px;font-size:16px;font-weight:800;line-height:1.05}.foto1 small{display:block;font-size:14px;font-weight:400;margin-top:2px}
+#albZ{position:fixed;left:50%;top:50%;translate:-50% -50%;width:min(86vw,calc(100dvh - 130px),560px);padding:14px 14px 0;box-shadow:0 0 0 200vmax rgba(8,14,22,.7)}#albZ span{display:block;padding:16px 0 13px;font-size:20px;font-weight:800}
+@media(max-width:820px),(max-height:560px){#alb{display:block}#albC{margin:14px 0}#albB{width:100%;height:auto;max-width:none}#albA{height:auto;width:min(100%,300px)}#albS,#albD{grid-template:none;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:12px}.foto1{width:100%;padding:5px 5px 0}}
+@media(min-width:621px) and (max-height:560px){#albS,#albD{grid-template-columns:repeat(6,minmax(0,1fr))}#albC{flex-direction:row;justify-content:center;align-items:flex-start}#albB{width:min(100%,560px)}}
 #bar,#mini,#top{transition:opacity .4s}.foto #bar,.foto #mini,.foto #top{opacity:0;pointer-events:none}
 #mini{position:fixed;right:16px;top:16px;padding:6px 6px 0;width:132px;border-radius:10px;line-height:1}
 #mini svg{display:block;width:100%;border-radius:6px}#mini span{display:block;padding:9px 0 7px;font-size:15px;font-variant-numeric:tabular-nums}
@@ -128,7 +139,10 @@ svg text{font-family:Overpass,Arial,sans-serif}.nat{font-size:17px;font-weight:6
 <h2>Torino – Gent e ritorno, in cabrio e in treno</h2>
 <p>Il tunnel del Monte Bianco, Digione e Nancy, poi il Lussemburgo e il Belgio: Dinant, Ieper, Leuven con la gita in treno a Bruxelles, Bruges. Un salto in Olanda, a Sluis, sulla spiaggia di Cadzand e al faro di Breskens, poi da Bruges in treno a vedere il tramonto di Gent e il rientro a Torino. A ogni tappa la cabrio resta in hotel e la città si gira a piedi. L'auto va da sola, tu guarda il panorama.</p>
 <button id="go" disabled>Preparo la strada…</button></div>
-<div id="cred" hidden><h2>Estate 2026</h2><p>Torino – Gent e ritorno, in cabrio e in treno</p><div id="credW"><div id="credR"></div></div><button id="again" hidden>Rivedi il viaggio</button></div>
+<div id="cred" hidden><h2>Estate 2026</h2><p>Torino – Gent e ritorno, in cabrio e in treno</p><div id="credW"><div id="credR"></div></div><button id="again" hidden>Rivedi il viaggio</button><button id="albO" hidden>Apri l’album</button></div>
+<div id="alb" role="dialog" aria-label="Album del viaggio" hidden><header><div><h2>L’album di Estate 2026</h2><p id="albT"></p></div><div><button id="albR">Rivedi il viaggio</button><button id="albX">Torna alla cabrio</button></div></header>
+<div id="albS"></div><div id="albC"><svg id="albB" role="img" aria-label="Le tappe in Belgio e Olanda"></svg><svg id="albA" role="img" aria-label="Il percorso da Torino a Gent e ritorno"></svg></div><div id="albD"></div>
+<button id="albZ" hidden aria-label="Chiudi la foto"><canvas></canvas><span></span></button></div>
 <button id="skip" hidden>Salta</button>
 <div id="flash"></div>
 <div id="pola" aria-hidden="true"><canvas width="640" height="640"></canvas><p>Al faro di Breskens, estate 2026</p></div>
