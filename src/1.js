@@ -208,7 +208,9 @@ function setDay(d, force) {
   RAIN.value = ss(Q.leuven.a - 120, Q.leuven.a + 120, d) * (1 - ss(Q.leuven.c + 60, Q.leuven.e + 60, d));
   skyU.cl.value.setRGB(1.12, 1.12, 1.12).lerp(c1.setRGB(.50, .36, .40), EVE.value).lerp(c1.setRGB(.055, .07, .12), NIGHT.value).lerp(c1.setRGB(.56, .60, .65), RAIN.value); scene.environmentIntensity *= 1 - RAIN.value * .3; if (MAT.shopNl) wetAndLit();
   scene.fog.color.copy(skyU.hor.value).lerp(skyU.top.value, .12); scene.fog.density = lerp(A[7], B[7], t);
-  if (force || abs(d - envAt) > 260) {
+  const sk = showK(d); if (sk) { // la Grand-Place: cala il buio e si accendono i fari colorati
+    EVE.value = lerp(EVE.value, .95, sk); NIGHT.value = lerp(NIGHT.value, .30, sk); skyU.top.value.lerp(c1.set(0x0e1840), sk); skyU.hor.value.lerp(c1.set(0x40406c), sk); skyU.glow.value.lerp(c1.set(0x7a5a6a), sk * .9); skyU.cl.value.lerp(c1.setRGB(.10, .10, .17), sk); sun.userData.base *= 1 - sk * .93; scene.environmentIntensity *= 1 - sk * .45; scene.fog.color.copy(skyU.hor.value).lerp(skyU.top.value, .12); if (MAT.shopNl) wetAndLit(); }
+  if (force || abs(d - envAt) > 260 || (sk > .5) !== (showK(envAt) > .5)) {
     envAt = d; skyU.disc.value = .15; const old = envRT; envRT = pmrem.fromScene(envScene, 0, .1, 200); scene.environment = envRT.texture; skyU.disc.value = 1; if (old) old.dispose();
   }
 }

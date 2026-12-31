@@ -14,9 +14,10 @@ Dinant → Ieper → Leuven → Bruxelles → Bruges → Sluis (mulino a vento) 
 
 Apri `index.html` con un browser recente e premi **Parti**. Serve la connessione a internet,
 perché la libreria 3D e il carattere delle scritte si caricano dalla rete.
-Il viaggio parte a 6× con la grafica alta e tiene sempre la velocità scelta: dura circa 4 minuti e mezzo
+Il viaggio parte a 6× con la grafica alta e tiene sempre la velocità scelta: dura circa 5 minuti
 (circa 7 a 4×, 27 a 1×). Si parte da Torino di notte e si arriva a Gent all'alba.
-Quando piove, a Leuven, la capote si chiude; poi si riapre davanti all'arcobaleno. In Borgogna il TGV sorpassa l'auto tra i vigneti. Di notte, sui canali di Bruges, ci sono i cigni e i fuochi d'artificio.
+Quando piove, a Leuven, la capote si chiude; poi si riapre davanti all'arcobaleno. In Borgogna il TGV sorpassa l'auto tra i vigneti. A Bruxelles la Grand-Place si accende di luci colorate,
+a Bruges ci si ferma a mangiare le patatine fritte sotto il Belfort e a Breskens i gabbiani girano intorno al faro mentre passa il traghetto. Di notte, sui canali di Bruges, ci sono i cigni e i fuochi d'artificio.
 A Gent il viaggio finisce davanti all'alba, con i titoli di coda. Sul telefono lo schermo resta acceso finché il viaggio va.
 
 Il link resta sempre lo stesso: all'apertura la pagina legge `versione.txt` e, se ne esiste una più nuova, si ricarica da sola. `build.py` scrive insieme `index.html` e `versione.txt`: vanno caricati tutti e due.

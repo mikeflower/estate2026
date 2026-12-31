@@ -147,14 +147,15 @@ s9('ieper', 316, { side: 1, u: 46, h: 46, r: 90, t: 'Lakenhalle', x: 'Il grande 
 s9('leuven', 128, { side: -1, u: -50, h: 48, r: 70, t: 'Biblioteca universitaria', x: 'Leuven: la biblioteca distrutta e rinata due volte e, davanti, il coleottero infilzato di Jan Fabre.' });
 s9('leuven', 336, { side: 1, u: 26, h: 34, r: 60, t: 'Municipio di Leuven', x: 'Un ricamo gotico di pietra con 236 statue in facciata.' });
 s9('bruxelles', 160, { side: -1, u: -95, h: 96, r: 110, t: 'Atomium', x: 'Bruxelles, 102 metri: un cristallo di ferro ingrandito 165 miliardi di volte, nato per l’Expo del 1958.' });
-s9('bruxelles', 462, { side: -1, u: -38, h: 66, r: 50, t: 'Grand-Place', x: 'L’Hôtel de Ville con la guglia di San Michele, alta 96 metri.' });
+s9('bruxelles', 462, { side: -1, u: -38, h: 66, r: 50, t: 'Grand-Place', x: 'L’Hôtel de Ville con la guglia di San Michele, alta 96 metri. Al vostro passaggio la piazza si accende di colori.' });
 s9('bruxelles', 517, { side: 1, u: 38, h: 34, r: 28, t: 'Maison du Roi', x: 'Di fronte al municipio, tra le case dorate delle corporazioni.' });
 s9('bruxelles', 624, { side: 1, u: 13, h: 5.4, r: 40, t: 'Manneken Pis', x: 'Il simbolo ribelle di Bruxelles: ha un guardaroba di oltre mille costumi, eccone uno.' });
 s9('bruges', 150, { side: 1, u: 50, h: 62, r: 80, t: 'Belfort di Bruges', x: 'Il Markt: 83 metri di torre, 366 gradini e le case colorate dai tetti a gradoni.' });
+s9('bruges', 185, { side: 1, u: 17, h: 4, r: 13, road: 1, t: 'Patatine fritte!', x: 'Sosta golosa sotto il Belfort: un cono di frieten con la maionese, appena fatte.' });
 s9('bruges', 330, { side: -1, u: -30, h: 26, r: 56, t: 'Municipio di Bruges', x: 'Sul Burg, uno dei più antichi municipi gotici dei Paesi Bassi storici.' });
 s9('sluis', 110, { side: 1, u: 17, h: 26, r: 50, t: 'Belfort di Sluis', x: 'Olanda: l’unico campanile civico medievale del paese.' });
 s9('sluis', 250, { side: -1, u: -32, h: 30, r: 64, t: 'Mulino De Brak', x: 'Il mulino a vento di Sluis, con la galleria in legno e le pale in movimento.' });
-s9('breskens', 262, { side: 1, u: 33, h: 22, r: 90, t: 'Faro di Breskens', x: 'Il faro in ghisa bianco e nero di Nieuwe Sluis, sulla foce della Schelda.' });
+s9('breskens', 262, { side: 1, u: 33, h: 22, r: 90, t: 'Faro di Breskens', x: 'Il faro in ghisa bianco e nero di Nieuwe Sluis, sulla foce della Schelda. I gabbiani girano intorno e passa il traghetto.' });
 s9('bruges2', 165, { up: 3.0, side: 1, u: 44, h: 30, r: 80, t: 'I canali di Bruges', x: 'Il Rozenhoedkaai con le barche, i cigni e, dietro, la torre di Nostra Signora.' });
 s9('bruges2', 340, { side: 0, u: 0, h: 16, gate: 1, t: 'Gentpoort', x: 'L’antica porta di Bruges sulla strada per Gent.' });
 s9('gent', 140, { up: 2.2, side: -1, u: -44, h: 34, r: 80, t: 'Gravensteen', x: 'Gent: il castello dei Conti di Fiandra, circondato dall’acqua.' });
@@ -203,7 +204,7 @@ function buildNorth() {
   street(b - 20, c + 20, 'bruges', [[1, b + 98, b + 202, 100], [-1, b + 98, b + 202, 48], [-1, b + 302, b + 358, 60]]);
   one(b + 96, b + 204, 1400, function* (K) { sq(K, b + 98, b + 202, HALF + WALK, 92); sq(K, b + 98, b + 202, -32, -HALF - WALK); at(K, b + 150, 46, -PI / 2, belfortBruges); yield; let i = 0; for (let d = b + 100; d < b + 200; d += 8.1) { K.push(OFF - 30, 0, -(d + 4), PI / 2); house(K, ST.bruges, 8, 2, { step: 1, brick: i % 3 === 2, fac: i % 3 === 2 ? 'fBr' : 'fPl', tint: i % 3 === 2 ? 0xf4d0b0 : [0xf0b860, 0xffffff, 0xc9584a, 0x9fc0a8, 0xf2dc98, 0xd98a68][i % 6], awn: pick([0x1f4a3c, 0x7a1f24, 0xe8dfcb]) }); K.pop(); i++; if (i % 3 === 0) yield; } K.push(OFF, 0, 0); K.box('stone', 3, 3, 3, 23, 0, -(b + 122)); K.statue('bronze', 2, 21.8, 3, -(b + 122), -PI / 2); K.statue('bronze', 2, 24.2, 3, -(b + 122), -PI / 2); K.pop(); });
   one(b + 300, b + 360, 900, K => { sq(K, b + 302, b + 358, -46, -HALF - WALK); at(K, b + 330, -28, PI / 2, stadhuisBruges); });
-  people(crowd(b + 150, 22, 24, 46, 8)); people(crowd(b + 150, -20, 14, 44, 5)); people(crowd(b + 330, -18, 12, 24, 5)); people(crowd(b + 250, 8.6, 9, 50, .8));
+  people(crowd(b + 150, 22, 24, 46, 8).filter(p => p[0] < b + 170)); people(crowd(b + 150, -20, 14, 44, 5)); people(crowd(b + 330, -18, 12, 24, 5)); people(crowd(b + 250, 8.6, 9, 50, .8));
   }
   { const b = B.sluis, c = Q.sluis.c; // --- Sluis
   street(b - 20, c + 20, 'sluis', [[1, b + 92, b + 128, 40], [-1, b + 214, b + 290, 90]], { back: { '1': 60, '-1': 60 } });
