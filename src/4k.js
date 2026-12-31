@@ -44,7 +44,7 @@ function placeInit() { // brusio della gente e sciabordio
 const TOLLS = { w2: [62, 2, 1.5, .10], w5: [64, 2, 1.4, .08], w8: [55, 2, 1.7, .12], w9: [57, 2, 1.6, .10], wb: [50, 2, 1.9, .13], wc: [62, 2, 1.3, .08], we: [59, 2, 1.5, .09], wh: [53, 2, 1.8, .10] };
 function placeSnd(t, live) {
   const k = sosK(), s = S.so >= 0 ? SOS[S.sk] : null, foot = live && s && (s.ft || ['mare', 'slu', 'bru', 'gent'].includes(k)), town = foot && !['mare', 'slu'].includes(k), v = .5 + .5 * sin(t * 5.3) * sin(t * 2.1 + 1) * sin(t * 8.7);
-  boatSnd(t, live); A.cg.gain.setTargetAtTime(town && !ride.k && k !== 'bd' ? (k === 'cena' ? .16 : .10) * (.55 + .75 * v) * (RAIN.value > .3 ? .5 : 1) : 0, t, .07); SN.duck = foot ? .62 : 1; // a piedi la musica si fa un po' indietro
+  boatSnd(t, live); A.cg.gain.setTargetAtTime(town && !ride.k && k !== 'bd' && k !== 'wa' ? (k === 'cena' ? .16 : .10) * (.55 + .75 * v) * (RAIN.value > .3 ? .5 : 1) : 0, t, .07); SN.duck = k === 'wa' ? .0001 : foot ? .62 : 1; // a piedi la musica si fa un po' indietro
   if (!live) return; if (k !== SN.key) { SN.key = k; if (TOLLS[k]) toll(...TOLLS[k]); if (k === 'bru') SN.bru = 0; }
   if (k === 'bru' && S.so > BT.mp + .4 && !SN.bru) { SN.bru = 1; toll(52, 3, 1.5, .11); }
   if (umbr && umbr.visible && RAIN.value > .2) while (SN.drop < t + .12) { SN.drop = max(SN.drop, t) + Math.random() * .034; puff(SN.drop, 900 + Math.random() * 1500, 2.4, (.10 + Math.random() * .22) * RAIN.value, .035); } // gocce sull'ombrello
@@ -55,7 +55,7 @@ function placeSnd(t, live) {
 // ===================== l'album: a fine viaggio gli scatti presi lungo la strada si posano accanto alla cartina =====================
 const snapT = (k, t) => () => sosK() === k && S.so >= t, ALB = [ // nome, longitudine, latitudine, didascalia, quando scattare, colori di riserva, centro dell'inquadratura
   ['Torino', 7.687, 45.07, 'la partenza', () => S.pre > PT.cut + 1.4, '#0b3a86', '#ffd23f', .5], ['Digione', 5.04, 47.32, 'giorno 1', snapT('dij', DJ.on + 1.25), '#7a1230', '#ffe9b8', .5], ['Nancy', 6.18, 48.69, 'giorno 2', snapT('nan', NY.spin + 1.6), '#1a2a5e', '#e8c24a', .5], ['Dinant', 4.91, 50.26, 'giorno 3', snapT('cena', 5.0), '#f0b020', '#17181c', .5],
-  ['Ieper', 2.89, 50.85, 'giorno 4', snapT('wa', 2.6), '#f4efe2', '#c4161c', .58], ['Leuven', 4.70, 50.88, 'giorno 5', snapT('we', 2.6), '#0f6a46', '#fff3d0', .58], ['Bruxelles', 4.35, 50.85, 'giorno 6', snapT('bru', BT.mp + 3), '#17181c', '#f4c81e', .5], ['Bruges', 3.22, 51.21, 'giorno 7', snapT('wb', 2.4), '#8a2a1a', '#ffefd0', .58],
+  ['Ieper', 2.89, 50.85, 'giorno 4', () => sosK() === 'wa' && S.so >= LPO.face + 2.2, '#f4efe2', '#c4161c', .58], ['Leuven', 4.70, 50.88, 'giorno 5', snapT('we', 2.6), '#0f6a46', '#fff3d0', .58], ['Bruxelles', 4.35, 50.85, 'giorno 6', snapT('bru', BT.mp + 3), '#17181c', '#f4c81e', .5], ['Bruges', 3.22, 51.21, 'giorno 7', snapT('wb', 2.4), '#8a2a1a', '#ffefd0', .58],
   ['Sluis', 3.39, 51.31, 'giorno 8', snapT('slu', 4), '#e8772a', '#ffffff', .58], ['Cadzand', 3.41, 51.367, 'giorno 8', snapT('mare', SM.back + 1.6), '#2f86a8', '#fff6dc', .5], ['Breskens', 3.55, 51.40, 'giorno 8', snapT('self', BK.snap + .1), '#2a3a46', '#ffffff', .5], ['Gent', 3.72, 51.05, 'giorno 9', snapT('gent', GT.dawn + 2.6), '#1f3f8a', '#ffffff', .5]
 ].map(([n, lon, lat, g, when, bg, fg, cx]) => ({ n, lon, lat, g, when, bg, fg, cx, cv: null }));
 let albOn = false, albSeen = false;

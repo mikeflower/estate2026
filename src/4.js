@@ -73,7 +73,7 @@ function bruggeLights(d0, d1, gaps) { // aloni e chiazze di luce sotto i lampion
 // passanti
 function people(list) { const D = list.map(p => p[0]); region(min(...D), max(...D), 420, () => peopleG(list)); }
 function* peopleG(list) { const K = new Kit(), sk = [0xd9a07c, 0xc98f6a, 0x8a5a3c, 0xe6b896], cl = [0xc4483c, 0x2f5f8a, 0xe8e2d2, 0x3c4a3a, 0xd9a13c, 0x23262c, 0x8a9fb4, 0xb86a8a], lg = [0x2a3448, 0x4a4a4c, 0xc9b896, 0x1d1f24];
-  list.forEach(([d, u, ry, gy]) => { const c = pick(cl), l = pick(lg), s = pick(sk), h = rr(.92, 1.06), st = rr(.1, .3); K.push(roadX(d) + u, gy ?? .03 + (abs(u - OFF) > HALF ? .12 : 0), -d, ry, h);
+  list.forEach(([d, u, ry, gy, fm]) => { const c = pick(cl), l = pick(lg), s = pick(sk), h = rr(.92, 1.06), st = rr(.1, .3) * (fm ?? 1); K.push(roadX(d) + u, gy ?? .03 + (abs(u - OFF) > HALF ? .12 : 0), -d, ry, h);
     for (const q of [-1, 1]) { K.cyl('plain', .055, .085, .86, q * .09, .04, q * st * .35, 8, { rx: -q * st, c: l }); K.box('plain', .1, .08, .26, q * .09, 0, q * st * .9 + .05, { c: 0x2b2420 }); K.cyl('plain', .038, .05, .58, q * .235, .84, -q * st * .3, 8, { rx: q * st * 1.2, rz: q * .08, c }); K.sph('plain', .045, q * .26, .82, -q * st * .6, { c: s }, 8, 6); }
     K.lathe('plain', [[0, .84], [.15, .85], [.15, 1], [.185, 1.3], [.17, 1.42], [.06, 1.48], [.05, 1.54]], 0, 0, 0, 14, { sz: .66, c }); K.sph('plain', .105, 0, 1.63, 0, { sy: 1.2, c: s }, 12, 10); K.sph('plain', .112, 0, 1.665, -.018, { sy: 1.1, c: pick([0x2a1a10, 0x6a4424, 0x15110e, 0xb08a50, 0x999590]) }, 12, 10); K.pop(); });
   yield; const ds = list.map(p => p[0]); addChunk(yield* K.gen(), min(...ds), max(...ds), 260); }

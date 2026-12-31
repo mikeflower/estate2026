@@ -58,7 +58,8 @@ const PY = [[0, 0], [1150, 0], [1500, 6], [2000, 22], [2600, 40], [3000, 46], [3
 for (let i = 3; i < DET.length; i++) { const e = DET[i].e, a = i + 1 < DET.length ? DET[i + 1].a : END; if (e > END) break; const m = (e + a) / 2; const w = i % 2 ? 36 : -36; if (NLK.includes(DET[i].key)) { PX.push([e, 0], [lerp(e, a, .3), w], [lerp(e, a, .7), -w], [a, 0]); PY.push([e, 0], [a, 0]); continue; } PX.push([e, 0], [m, i % 2 ? 46 : -46], [a, 0]); PY.push([e, 0], [m, 4], [a, 0]); }
 const roadX = pchip(PX), roadY = pchip(PY);
 const detAt = d => DET.find(q => d > q.a && d < q.e);
-const offAt = d => { const q = detAt(d); if (!q) return LANE; const o = OFF + (q.w ? q.w(d) : 0); return LANE + (o - LANE) * (d < q.b ? ss(q.a, q.b, d) : d > q.c ? 1 - ss(q.c, q.e, d) : 1); };
+const LXD = 10960, AIRE = 17, aireK = d => ss(LXD - 190, LXD - 48, d) * (1 - ss(LXD + 48, LXD + 190, d)); // l'area di servizio in Lussemburgo
+const offAt = d => { const q = detAt(d); if (!q) return LANE + AIRE * aireK(d); const o = OFF + (q.w ? q.w(d) : 0); return LANE + (o - LANE) * (d < q.b ? ss(q.a, q.b, d) : d > q.c ? 1 - ss(q.c, q.e, d) : 1); };
 const VIA = [[2130, 2450], [4010, 4290]];                       // viadotti
 const viaK = d => { let k = 0; for (const [a, b] of VIA) k = max(k, ss(a, a + 60, d) * (1 - ss(b - 60, b, d))); return k; };
 const alpK = d => ss(1050, 1900, d) * (1 - ss(4300, 5000, d));   // quanto siamo in montagna
@@ -99,7 +100,7 @@ function terrain(u, d) {
   let h = y0 - .15;
   const wx = roadX(d) + u;
   // pianura e colline dolci
-  const flat = q ? (u > 0 ? 430 : 40) : 30;
+  const flat = q ? (u > 0 ? 430 : 40) : u > 0 ? 30 + 70 * ss(LXD - 230, LXD - 90, d) * (1 - ss(LXD + 90, LXD + 230, d)) : 30;
   const roll = ss(flat, flat + 260, au) * (fbm(wx / 260, d / 260, BIG, 3, 5) - .28) * rollA(d) * plain(d) * (1 - ss(NL0 - 100, NL0, d) * (1 - ss(NL1, NL1 + 100, d)));
   h += roll;
   if (d > 4900 && d < 7600 && u < 0) h += ss(130, 640, au) * 62 * ss(4900, 5400, d) * (1 - ss(7100, 7600, d));     // la Côte d'Or

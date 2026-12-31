@@ -1,7 +1,7 @@
 // ===================== in treno: Leuven – Bruxelles – Leuven e Bruges – Gent – Bruges, con la cabrio davanti all'hotel =====================
 const TR = { g: null, cars: [], no: 40, y: .72, gl: { value: .2 }, was: false }, CL = 25.2, ZW = 1.17, FLR = 1.2; // no = quanto il muso sta davanti; ZW = il loro finestrino
 // l'hotel si vede solo a Digione; altrove la notte passa in un attimo sulla città (NT) e poi si prende il treno o si riparte
-const HA = { turn: 2.4, end: 4.3 }, HB = { cut: 3.0 }, BT = { st: 3.2, at: 6.8, mp: 9.8, gp: 15.0 };
+const HA = { turn: 2.4, end: 4.3 }, HB = { cut: 3.0 }, BT = { st: 3.2, at: 6.8, ch: 9.4, mp: 15.9, gp: 21.1 };
 const railOff = d => RAILU, TP = (o, d, u, y) => o.set(trackX(d) + u, roadY(d) + y, -d), doorD = d => d + 12.1;
 const railOn = () => S.on && !S.home && S.hy < 0 && S.film < 0 && (S.so >= 0 ? !!SOS[S.sk].rail && SOS[S.sk].rail(S.so) : LEGR.some(([a, , b]) => SOS.find(s => s.d === a).done && !SOS.find(s => s.d === b).done)); // dall'imbarco alla discesa
 const way = d => railOn() ? pathAt(d, railOff) : pathAt(d), carOut = () => railOn() || S.so >= 0 && (!!SOS[S.sk].ft || ntOn()) || ['gent', 'bru'].includes(sosK());
@@ -107,9 +107,10 @@ function hug(X, y, d, dir, s) { // abbracciati, guardando verso dir
 }
 const ATR = 1.158; // direzione dell'Atomium dalla piazza
 function bruTick(T, o) { // Bruxelles in giornata: Atomium, Manneken Pis e la Grand-Place accesa la sera
-  const b = B.bruxelles, m = duo.m, w = duo.w; for (const c of [BT.st, BT.at, BT.mp]) if (o < c && T >= c) envAt = -1e9; S.cap = CP.brux; if (T < BT.st) { S.d = BXD - .3; return alight(S.d, T); } showDuo(true); S.d = T < BT.at ? b + 128 : T < BT.mp ? b + 606 : b + 474; S.day = T < BT.at ? null : T < BT.mp ? b + 300 : null;
+  const b = B.bruxelles, m = duo.m, w = duo.w; for (const c of [BT.st, BT.at, BT.ch, BT.ch + CHO.gift, BT.mp]) if (o < c && T >= c) envAt = -1e9; S.cap = CP.brux; if (T < BT.st) { S.d = BXD - .3; return alight(S.d, T); } showDuo(true); S.d = T < BT.at ? b + 128 : T < BT.ch ? b + 606 : T < BT.mp ? CHD : b + 474; S.day = T < BT.at ? null : T < BT.mp ? b + 300 : null;
   if (T < BT.at) { const q = (T - BT.st) * 1.4; stroll(sX(b + 126) - 13.6 - sin(ATR) * q, .16, b + 124.8 + cos(ATR) * q, ATR, T); m.H.rotation.set(-.40, 0, 0); w.H.rotation.set(-.42, -.05, 0); return; }
-  if (T < BT.mp) { const q = T - BT.at; stroll(sX(b + 616) + 7.6, .15, b + 614.6 + q * 1.45, 0, T); m.H.rotation.set(-.02, -.75, 0); w.H.rotation.set(-.02, -.80, 0); return; }
+  if (T >= BT.ch && T < BT.mp) return chocoTick(T - BT.ch); if (o < BT.mp && T >= BT.mp) w.G.rotation.x = m.G.rotation.x = 0;
+  if (T < BT.ch) { const q = T - BT.at; stroll(sX(b + 616) + 7.6, .15, b + 614.6 + q * 1.45, 0, T); m.H.rotation.set(-.02, -.75, 0); w.H.rotation.set(-.02, -.80, 0); return; }
   hug(sX(b + 468) - 8.6, .16, b + 468, PI / 2, T - BT.mp); m.H.rotation.x = w.H.rotation.x = -.22;
 }
 function gtTick(T, o) { // Gent a piedi: stazione, castello, San Nicola e l'alba sul canale
@@ -126,20 +127,21 @@ const ntShot = T => NT[sosK()].car ? 'alba0' : 'notte';
 for (const [k, d] of [['lv1', LV1], ['tr1', ST1]]) SOS.push({ k, d, end: NT[k].end + HA.end, tick: hotOut, rail: T => T >= NT[k].end, shot: T => T < NT[k].end ? ntShot(T) : 'stz2', done: false }); for (const [k, d] of [['lv3', LV3], ['tr3', ST3]]) SOS.push({ k, d, end: NT[k].end, tick: hotBack, rail: T => T < HB.cut, shot: T => T < HB.cut ? 'stz3' : ntShot(T), done: false });
 const resta = () => shot || 'chase'; // l'auto si ferma e l'inquadratura non cambia: si scende e si va subito in città
 GG.forEach(([k, a, z], g) => SOS.push({ k: 'ha' + g, g, ch: 1, d: a, end: g ? FERMA : HAE, tick: hotArr, shot: g ? resta : () => 'hot1', done: false }, { k: 'hn' + g, g, d: z, end: g ? NT['hn' + g].end : HC.end, tick: hotNight, shot: g ? ntShot : T => T < HC.out + .3 ? 'hot2' : 'hot3', done: false }));
-SOS.push({ k: 'bru', d: BXD, end: BT.gp, tick: bruTick, rail: T => T < BT.st, shot: T => T < BT.st ? 'stz3' : T < BT.at ? 'batom' : T < BT.mp ? 'bmann' : 'bgran', done: false }); 
+SOS.push({ k: 'bru', d: BXD, end: BT.gp, tick: bruTick, rail: T => T < BT.st, shot: T => T < BT.st ? 'stz3' : T < BT.at ? 'batom' : T < BT.ch ? 'bmann' : T < BT.ch + CHO.gift ? 'bcio1' : T < BT.mp ? 'bcio2' : 'bgran', done: false }); 
 // le citta' si visitano a piedi: [chiave, ordine lungo la strada, da dove (d, u), direzione, cosa si guarda (d, u, h), camera (indietro, a destra, altezza), quanto si gira verso il monumento, obiettivo, altro]
 const WK = (() => { const D = B.dinant, I = B.ieper, V = B.bruges, L = B.leuven, V2 = B.bruges2, G = 6496, c = (n, x, cl) => [0, n, x || 'visita a piedi', cl || 'town be'], di = c('Digione', 0, 'town'), na = c('Nancy', 0, 'town'), dn = c('Dinant'), ie = c('Ieper'), br = c('Bruges'), le = c('Leuven', 'a piedi sotto la pioggia'), bs = c('Bruges', 'la sera a piedi sui canali');
-  return [['w1', 6540, 6518, 2.2, 0, [6545, 0, 8], [5.6, -1.5, 1.35], .55, 58, { cp: di }], ['w2', 6705, 6708, -8.4, PI / 2, [6703, -38, 18], [5.8, -1.9, 1.35], .55, 64, { cp: di }], ['w3', 7130, 7114, 8.6, 0, [7131, -16, 12], [5.4, 1.2, 1.45], .55, 60, { cp: di }],
-    ['w4', 9460, 9436, 2.2, 0, [9465, 0, 11], [5.6, -1.5, 1.35], .55, 60, { cp: na }], ['w5', 9665, 9645, 2.2, 0, [9670, 0, 8], [5.6, -1.5, 1.35], .5, 58, { cp: na }],
+  return [['w1', 6540, 6529, 1.6, PI, [6545, 0, 7], [-3.9, .9, 1.5], .30, 50, { cp: di, act: 'mappa' }], ['w2', 6705, 6708, -8.4, PI / 2, [6703, -38, 18], [5.8, -1.9, 1.35], .55, 64, { cp: di }], ['w3', 7130, 7114, 8.6, 0, [7131, -16, 12], [5.4, 1.2, 1.45], .55, 60, { cp: di }],
+    ['w4', 9460, 9436, 2.2, 0, [9465, 0, 11], [5.6, -1.5, 1.35], .55, 60, { cp: na }], ['w5', 9665, 9658, 1.8, PI, [9670, 0, 8], [-6.4, 1.6, 1.5], .42, 58, { cp: na, fr: 1 }],
     ['w6', D + 170, D - 128, 3.2, 0, [D - 108, 4.6, 2.4], [5.2, -1.9, 1.5], .45, 54, { cp: dn, at: D - 103, y: .0, day: D + 200 }], ['w7', D + 230, D + 205, -8.6, 0, [D + 300, -4, 13], [5.8, -2.6, 1.95], .5, 56, { cp: dn, sn: 'battello' }], ['w8', D + 326, D + 322, -8.4, -PI / 2, [D + 330, 19, 33], [6.4, -1.6, 1.3], .46, 70, { cp: dn }],
-    ['w9', I + 310, I + 286, 13, -.62, [I + 316, 40, 26], [5.8, -1.7, 1.3], .55, 66, { cp: ie }], ['wa', I + 400, I + 50, 1.6, 0, [I + 80, 0, 9], [5.8, -1.6, 1.3], .55, 60, { cp: ie, at: I + 74, day: I + 415 }],
-    ['wb', V + 146, V + 126, 13, -.85, [V + 150, 44, 34], [5.8, -1.7, 1.25], .55, 70, { cp: br }], ['wc', V + 328, V + 333, -6.8, PI / 2, [V + 329, -27, 13], [5.8, -1.8, 1.35], .5, 66, { cp: br }],
-    ['wd', L + 128, L + 137, -10.5, PI / 2 - .1, [L + 129, -48, 22], [5.8, -1.8, 1.3], .55, 66, { cp: le, um: 1 }], ['we', L + 336, L + 331, -7, -PI / 2, [L + 336, 20, 17], [5.8, -1.7, 1.3], .55, 66, { cp: le, um: 1 }],
-    ['wf', V2 + 150, V2 + 131, 8.4, 0, [V2 + 200, 44, 14], [5.4, -1.6, 1.6], .45, 58, { cp: bs }], ['wg', V2 + 168, V2 + 166, 10.3, -PI / 2 - .35, [V2 + 176, 34, 7], [3.7, .2, 1.75], .35, 60, { cp: bs, hug: 1, T: 5.4 }], ['wh', V2 + 336, V2 + 313, 2.2, 0, [V2 + 340, 0, 8], [5.6, -1.5, 1.35], .55, 60, { cp: bs }]
+    ['w9', I + 310, I + 288, 17.5, -.62, [I + 316, 40, 26], [3.6, -1.5, 1.6], .42, 64, { cp: ie, act: 'foto', T: 5.0 }],
+    ['wb', V + 146, V + 126, 13, -.85, [V + 150, 44, 34], [5.8, -1.7, 1.25], .55, 70, { cp: br }], ['wc', V + 328, V + 331, -12.5, -PI / 2, [V + 329, -27, 13], [-3.7, 1.1, 1.35], .30, 56, { cp: br, act: 'panca' }],
+    ['wd', L + 128, L + 137, -10.5, PI / 2 - .1, [L + 129, -48, 22], [5.8, -1.8, 1.3], .55, 66, { cp: le, um: 1 }], ['we', L + 336, L + 337, 9.6, PI / 2, [L + 336, 20, 17], [-6.6, 1.5, 1.4], .42, 62, { cp: le, um: 1, fr: 1 }],
+    ['wf', V2 + 150, V2 + 131, 8.4, 0, [V2 + 200, 44, 14], [5.4, -1.6, 1.6], .45, 58, { cp: bs }], ['wg', V2 + 168, V2 + 166, 10.3, -PI / 2 - .35, [V2 + 176, 34, 7], [3.7, .2, 1.75], .35, 60, { cp: bs, hug: 1, T: 5.4 }], ['wh', V2 + 336, V2 + 330, 1.8, PI, [V2 + 340, 0, 8], [-6.4, 1.6, 1.5], .42, 58, { cp: bs, fr: 1 }]
   ].map(([k, d, D0, u, ry, lk, cm, mix, f, o]) => Object.assign({ k, d, D: D0, u, ry, lk, cm, mix, f, end: o.T || 4.6 }, o)); })();
-const wkPos = (w, T) => { const q = w.hug ? 0 : T * 1.38; return [w.D + cos(w.ry) * q, w.u - sin(w.ry) * q]; };
-function wkTick(T) { const w = SOS[S.sk].w, [d, u] = wkPos(w, T), x = sX(w.D) + u, y = w.y ?? .02 + .13 * ss(6.2, 6.6, abs(u)); S.cap = w.cp; S.day = w.day ?? null; S.d = w.at ?? (w.sn ? w.d + T * 1.4 : w.d); showDuo(true);
-  if (w.hug) hug(x, y, d, w.ry, T + .6); else (w.um ? umbWalk : stroll)(x, y, d, w.ry, T); const dx = sX(w.lk[0]) + w.lk[1] - x, dz = -w.lk[0] + d, a = Math.atan2(-dx, -dz) - w.ry, yw = clamp(Math.atan2(sin(a), cos(a)), -.85, .85), pt = clamp(Math.atan2(w.lk[2] - 1.6, hypot(dx, dz)), -.1, .38), e = ss(.5, 1.6, T); if (!w.hug) { duo.m.H.rotation.set(pt * e, yw * e, 0); duo.w.H.rotation.set(pt * .9 * e, yw * .9 * e, 0); } }
+const wkPos = (w, T) => { const q = w.hug || w.act ? 0 : T * 1.38; return [w.D + cos(w.ry) * q, w.u - sin(w.ry) * q]; };
+function wkTick(T, o = T) { const w = SOS[S.sk].w, [d, u] = wkPos(w, T), x = sX(w.D) + u, y = w.y ?? .02 + .13 * ss(6.2, 6.6, abs(u)); S.cap = w.cp; S.day = w.day ?? null; S.d = w.at ?? (w.sn ? w.d + T * 1.4 : w.d); showDuo(true);
+  if (w.act) { w.o = o; return ACT[w.act](w, T, x, y, d); }
+  if (w.hug) hug(x, y, d, w.ry, T + .6); else (w.um ? umbWalk : stroll)(x, y, d, w.ry, T); const dx = sX(w.lk[0]) + w.lk[1] - x, dz = -w.lk[0] + d, a = Math.atan2(-dx, -dz) - w.ry, yw = clamp(Math.atan2(sin(a), cos(a)), -.85, .85), pt = clamp(Math.atan2(w.lk[2] - 1.6, hypot(dx, dz)), -.1, .38), e = ss(.5, 1.6, T); if (w.fr) { const q = ss(1.2, 1.9, T) * (1 - ss(3.2, 3.8, T)); duo.m.H.rotation.set(0, -.55 * q, 0); duo.w.H.rotation.set(.02, .60 * q, 0); } else if (!w.hug) { duo.m.H.rotation.set(pt * e, yw * e, 0); duo.w.H.rotation.set(pt * .9 * e, yw * .9 * e, 0); } }
 function wkShot() { const w = SOS[S.sk].w, T = S.so, P = camera.aspect < 1, [d, u] = wkPos(w, T * .82), fx = -sin(w.ry), fz = -cos(w.ry), x0 = sX(w.D), [b, s, h] = w.cm, B1 = b * (P ? 1.12 : 1), s1 = s * (P ? .6 : 1); wantP.set(x0 + u - fx * B1 - fz * s1, h, -d - fz * B1 + fx * s1);
   const [d1, u1] = wkPos(w, T), k = _tv.set(x0 + u1, 1.05, -d1).sub(wantP).normalize().clone(), g = _tv.set(sX(w.lk[0]) + w.lk[1], w.lk[2], -w.lk[0]).sub(wantP).normalize(); g.lerp(k, 1 - w.mix).normalize(); wantT.copy(wantP).addScaledVector(g, 20); wantF = w.f; }
 for (const w of WK) SOS.push({ k: w.k, w, d: w.d, ft: 1, ch: 1, end: w.end, tick: wkTick, shot: () => w.sn || w.k, done: false });
