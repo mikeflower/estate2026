@@ -35,6 +35,7 @@ const ST = {
   gent: { fac: 'fBr', roof: 'tile', rh: 5, fl: [2, 3], tint: [0xffffff, 0xf0d4b4, 0xe4d8c8, 0xf2e4c4], alt: 'fPl', step: .65, shop: 'shopNl', trees: 0 },
   nancy: { fac: 'fNa', mans: 1, trees: 1, roof: 'slate', rh: 4, fl: [2, 3], tint: [0xffffff, 0xfaf0dc, 0xf3e6cc] }
 };
+const sX = d => roadX(d) + offAt(d); // il centro della strada in città
 const LAMPS = []; // lampioni delle città che si attraversano all'alba, di sera e di notte
 function waterGlow(d0, d1, u0, u1, face, mode = 0) { // luci riflesse sull'acqua: il raggio riflesso incontra le facciate e i lampioni della riva
   region(d0, d1, 700, function* () { const g = new THREE.Group(), geo = new THREE.PlaneGeometry(abs(u1 - u0) - .8, d1 - d0 - .8).rotateX(-PI / 2);
@@ -46,7 +47,7 @@ function waterGlow(d0, d1, u0, u1, face, mode = 0) { // luci riflesse sull'acqua
       void main(){vec3 v=normalize(w-cameraPosition),s=vec3(0.);float F=.06+.94*pow(1.-abs(v.y),4.);for(int i=0;i<9;i++){float a=float(i);vec2 p=w.xz*(.05+.013*a);vec3 N=normalize(vec3(n(p+vec2(t*.013,a*.37))*.36,1.,n(p*1.7+vec2(a*.21,-t*.017))*.07));vec3 r=reflect(v,N);float h=(X-w.x)/r.x;if(h>0.)s+=facade(vec2(w.z+r.z*h,w.y+r.y*h));s+=fw*2.2*smoothstep(.16,.42,r.y);}gl_FragColor=vec4(s/9.*F*2.1*k,1.);}` });
     const q = new THREE.Mesh(geo, m); q.position.set(roadX((d0 + d1) / 2) + OFF + (u0 + u1) / 2, -1.58, -(d0 + d1) / 2); q.renderOrder = 2; q.onBeforeRender = () => {}; g.add(q); yield; addChunk(g, d0, d1, 700); });
 }
-function street(d0, d1, st, gaps, o) { if (['torino', 'leuven', 'bruges', 'sluis', 'gent'].includes(st)) bruggeLights(d0, d1, gaps); region(d0, d1, 1250, () => streetG(d0, d1, st, gaps, o)); }
+function street(d0, d1, st, gaps, o) { if (st !== 'bruxelles') bruggeLights(d0, d1, gaps); region(d0, d1, 1250, () => streetG(d0, d1, st, gaps, o)); }
 function* streetG(d0, d1, st, gaps, { near = 900, back = {}, lawn } = {}) {
   const S = ST[st], X = d => roadX(d) + OFF;
   for (let d = d0; d < d1; d += 50) { const e = min(d1, d + 50);
@@ -198,19 +199,22 @@ function buildCities() {
   trees(480, 720, 'plane', Array.from({ length: 12 }, (_, i) => [-13 - (i % 2) * 9, 512 + i * 16 + (i > 1 ? 42 : 0), .8]));
   one(1900, 2000, 1500, K => { const d = 1950, u = 185; K.push(roadX(d) + u, terrain(u, d) + 1, -d, -.45, .85); bard(K); K.pop(); });
   // Digione
-  street(6430, 7256, 'digione', [[0, 6534, 6556, 0], [-1, 6676, 6734, 104], [1, 6880, 6980, 100], [-1, 7112, 7148, 46]]);
+  street(6430, 7256, 'digione', [[0, 6534, 6556, 0], [-1, 6676, 6734, 104], [1, 6880, 6980, 100], [-1, 7112, 7148, 46], ...HOTS('digione')]);
   one(6530, 6560, 900, K => { sq(K, 6533, 6557, -34, -HALF - WALK); sq(K, 6533, 6557, HALF + WALK, 34); at(K, 6545, 0, 0, guillaume); });
   one(6670, 6740, 900, K => { sq(K, 6676, 6734, -96, -HALF - WALK); at(K, 6705, -41, PI / 2, notreDame); });
   one(6875, 6985, 1000, K => { sq(K, 6880, 6980, HALF + WALK, 104); at(K, 6930, 62, -PI / 2, ducs); K.push(OFF, 0, 0); for (const d of [6908, 6930, 6952]) fountain(K, 24, -d, 3.1); K.pop(); });
   one(7110, 7150, 800, K => { sq(K, 7112, 7148, -45, -HALF - WALK); at(K, 7130, -15, PI / 2, vogue); });
   for (const c of [crowd(6705, -22, 16, 24, 9), crowd(6930, 18, 22, 44, 6).filter(p => abs(p[0] - 6922) > 8 || p[1] > OFF + 21), crowd(7130, -9, 7, 18, 1), crowd(6620, 8.6, 8, 40, .8), crowd(6500, -8.6, 6, 30, .8), crowd(7040, 8.6, 7, 40, .8)]) people(c);
   // Nancy: la strada gira attorno alla statua ed esce dall'angolo della piazza
-  street(9330, 9676, 'nancy', [[0, 9446, 9484, 0], [0, 9656, 9690, 0]]);
+  street(9330, 9676, 'nancy', [[0, 9446, 9484, 0], [0, 9656, 9690, 0], ...HOTS('nancy')]);
   one(9440, 9490, 900, K => { sq(K, 9446, 9484, -36, -HALF - WALK); sq(K, 9446, 9484, HALF + WALK, 36); at(K, 9465, 0, 0, craffe); });
   one(9655, 9870, 900, function* (K) { sq(K, 9656, 9690, -40, -HALF - WALK); sq(K, 9656, 9690, HALF + WALK, 40); K.push(OFF, 0, 0); K.box('pave', 130, .5, 150, 0, -.36, -9768); K.box('slab', 5, .52, 28, -HALF - 5, -.36, -9704); K.box('slab', 5, .52, 122, HALF + 5, -.36, -9760); for (const d of [9724, 9826]) K.box('slab', 106, .53, 4, 0, -.36, -d); K.pop(); at(K, 9670, 0, 0, hereArc); at(K, 9775, 0, 0, stanislas, 1.15); yield;
     K.push(OFF, 0, 0); pavilion(K, 88, 0, -9836, 0, 1); yield; for (const s of [-1, 1]) { pavilion(K, 44, s * 55, -9746, -s * PI / 2); yield; pavilion(K, 44, s * 55, -9804, -s * PI / 2); yield; pavilion(K, 34, s * 30.5, -9698, PI); grille(K, s * 47, -9712, -s * PI * .75); yield; } K.pop(); });
   one(9690, 9900, 900, K => { for (let i = 0; i < 26; i++) { const s = i % 2 ? 1 : -1, x = s * rr(84, 150), d = rr(9690, 9880), H = rr(10, 15); K.push(OFF + x, 0, -d, pick([0, PI / 2])); K.box('fNa', 20, H, 13, 0, 0, 0, { c: 0xfaf0dc }); gable(K, 'slate', 20, 5, 13, 0, H, 0, true); K.pop(); } for (let i = 0; i < 14; i++) { const x = -130 + i * 20; if (abs(x + 49.5) < 19) continue; K.push(OFF + x, 0, -9880 - (i % 3) * 14, 0); K.box('fNa', 19, 14, 13, 0, 0, 0); gable(K, 'slate', 19, 5, 13, 0, 14, 0, true); K.pop(); } });
   region(9840, 9880, 1000, function* () { ribbon(9840, 9882, 6, [[-6.4, .02, 0], [6.4, .02, 12.8]], offAt, 1, MAT.pave, 900); });
+  region(9880, 9966, 1000, function* () { ribbon(9880, 9962, 20, [[-HALF, .0, 0], [HALF, .0, HALF * 2]], offAt, 1, MAT.pave, 900); for (const s of [-1, 1]) ribbon(9886, 9958, 18, s < 0 ? [[-HALF - WALK - .3, .15, 0], [-HALF - .25, .15, 4.2], [-HALF, .15, 4.5], [-HALF, 0, 4.7]] : [[HALF, 0, 0], [HALF, .15, .2], [HALF + .25, .15, .5], [HALF + WALK + .3, .15, 4.7]], offAt, 1, MAT.slab, 900); yield; // la via dell'hotel, all'uscita dalla piazza
+    const K = new Kit(); for (const [s, d] of [[-1, 9904], [-1, 9916], [-1, 9928], [-1, 9940], [1, 9946], [1, 9958]]) { K.push(sX(d) + s * (HALF + WALK), 0, -(d + 6), -s * PI / 2); house(K, ST.nancy, 12, s < 0 && d % 24 ? 3 : 2, { tint: pick(ST.nancy.tint), awn: pick([0x7a1f24, 0x1f4a3c, 0]) }); K.pop(); yield; }
+    for (const [s, d] of [[1, 9912], [1, 9950], [-1, 9906], [-1, 9931], [-1, 9951]]) { K.push(sX(d) + s * (HALF + .75), .15, -d, -s * PI / 2); K.cyl('iron', .11, .07, .9, 0, 0, 0, 10); K.cyl('iron', .05, .04, 3.4, 0, .9, 0, 10); K.sph('warm', .2, 0, 4.62, 0, { sy: 1.2 }, 12, 10); K.cyl('iron', .24, .05, .22, 0, 4.82, 0, 10); K.cyl('iron', .08, .2, .16, 0, 4.26, 0, 10); K.pop(); LAMPS.push([d, sX(d) - roadX(d) + s * (HALF + .75)]); } addChunk(yield* K.gen(), 9886, 9972, 900); });
   for (const c of [crowd(9775, 26, 20, 36, 12), crowd(9752, -40, 10, 24, 6), crowd(9590, 8.6, 9, 50, .8), crowd(9400, -8.6, 7, 40, .8)]) people(c);
   buildNorth(); makeBruges3(); makeDij(); makeBatt();
 }

@@ -14,13 +14,14 @@ Dinant → Ieper → Leuven → Bruxelles e ritorno a Leuven (in treno) → Brug
 
 Apri `index.html` con un browser recente e premi **Parti**. Serve la connessione a internet,
 perché la libreria 3D e il carattere delle scritte si caricano dalla rete.
-Il viaggio parte a 6× con la grafica alta e tiene sempre la velocità scelta: dura circa 8 minuti
-(di più a velocità più basse). Si parte da Torino di notte, dopo aver caricato le valigie nel cofano.
+Il viaggio parte a 6× con la grafica alta e tiene sempre la velocità scelta: dura circa 10 minuti
+(di più a velocità più basse). Si parte da Torino di notte, dopo aver caricato le valigie nel cofano, e si arriva a Digione al mattino.
+Ogni tappa ha la sua giornata: a Digione, Nancy, Dinant, Ieper e Bruges si arriva, si lasciano le valigie in hotel, si visita la città fino al tramonto, si dorme e il mattino dopo si riparte.
 A Digione ci si ferma per un brindisi con il Borgogna, a Nancy per due passi in Place Stanislas; Dinant si vede dalla Mosa, accanto a un battello.
 In Borgogna il TGV sorpassa l'auto tra i vigneti. A Leuven si arriva di sera sotto la pioggia, con la capote chiusa, e si va in hotel; il mattino dopo c'è l'arcobaleno e si va in treno a Bruxelles:
 l'Atomium, il Manneken Pis e, la sera, la Grand-Place illuminata a colori. Si torna in treno a dormire a Leuven, e al mattino si riparte in cabrio con la capote aperta.
-A Bruges ci si ferma a mangiare un waffle con la panna sotto il Belfort, a Cadzand si cammina tra le dune fino alla spiaggia e a Breskens i gabbiani girano intorno al faro mentre passa il traghetto: lì ci scappa anche un selfie. Di notte, sui canali di Bruges, ci sono i cigni e i fuochi d'artificio.
-Anche a Bruges si dorme in hotel: il mattino dopo si va in treno a Gent, si passeggia tra il castello e la chiesa di San Nicola, si guarda il tramonto sul canale e la sera si torna a Bruges.
+A Bruges ci si ferma a mangiare un waffle con la panna sotto il Belfort. Il giorno dopo si va in gita in Olanda: a Sluis c'è il mulino, a Cadzand si cammina tra le dune fino alla spiaggia e a Breskens i gabbiani girano intorno al faro mentre passa il traghetto: lì ci scappa anche un selfie. Di notte, sui canali di Bruges, ci sono i cigni e i fuochi d'artificio.
+La sera si torna in hotel a Bruges e il mattino dopo si va in treno a Gent, si passeggia tra il castello e la chiesa di San Nicola, si guarda il tramonto sul canale e la sera si torna a Bruges.
 Il mattino seguente si riprende l'auto, si passa tra i mulini, e via: rientro lampo a Torino, dove si scaricano le valigie piene di adesivi delle tappe, con i titoli di coda. Sul telefono lo schermo resta acceso finché il viaggio va.
 
 Il link resta sempre lo stesso: all'apertura la pagina legge `versione.txt` e, se ne esiste una più nuova, si ricarica da sola. `build.py` scrive insieme `index.html` e `versione.txt`: vanno caricati tutti e due.

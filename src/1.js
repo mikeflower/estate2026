@@ -46,7 +46,7 @@ const TUN = [3000, 3560], OFF = 240, LANE = 9.1, START = 600;
 const DET = [
   { key: 'torino', a: -900, b: -400, c: 700, e: 1150 },
   { key: 'digione', a: 6000, b: 6450, c: 7250, e: 7700 },
-  { key: 'nancy', a: 8900, b: 9350, c: 9880, e: 10300, w: d => -49.5 * ss(9722, 9822, d) }
+  { key: 'nancy', a: 8900, b: 9350, c: 9960, e: 10300, w: d => -49.5 * ss(9722, 9822, d) }
 ];
 // tappe nuove: [chiave, metri di autostrada prima dell'uscita, metri di città]
 for (const [key, gap, len] of [['dinant', 1500, 640], ['ieper', 800, 480], ['leuven', 780, 500], ['bruxelles', 780, 700], ['leuven2', 780, 240], ['bruges', 780, 480], ['sluis', 660, 360], ['cadzand', 660, 330], ['breskens', 640, 440], ['bruges2', 660, 540], ['gent', 780, 840], ['bruges3', 700, 550]]) { const a = DET[DET.length - 1].e + gap; DET.push({ key, a, b: a + 400, c: a + 400 + len, e: a + 820 + len }); }
@@ -78,7 +78,10 @@ const CUTS = [ // d0, d1, u0, u1
   [B.gent + 80, B.gent + 200, OFF - 27, OFF - 13.5], [B.gent + 380, B.gent + 620, OFF - 40, OFF - 11.5], [B.bruges3 + 270, B.bruges3 + 466, OFF - 27, OFF - 13.5], [B.bruges2 + 80, B.bruges2 + 250, OFF + 11.5, OFF + 34]
 ];
 const RAILU = -44, RAILD = [4560, 7400]; // la ferrovia del TGV: distanza dall'autostrada, inizio e fine
-const HOTD = [LV1, LV3, ST1, ST3], LEGR = [[LV1, BXD, LV3], [ST1, STOPD, ST3]]; // hotel; gite in treno: partenza, meta, ritorno
+// un giorno per tappa: [città, arrivo in hotel, ritorno in hotel la sera, prossima meta, classe del cartello, nome]
+const GG = [['digione', 6496, 7200, 'si riparte per Nancy', 'town', 'Digione'], ['nancy', 9416, 9931, 'si riparte per Dinant', 'town', 'Nancy'], ['dinant', B.dinant + 160, B.dinant + 600, 'si riparte per Ieper', 'town be', 'Dinant'], ['ieper', B.ieper + 150, B.ieper + 440, 'si riparte per Leuven', 'town be', 'Ieper'], ['bruges', B.bruges + 76, B.bruges + 430, 'gita in Olanda', 'town be', 'Bruges']];
+const HOTS = k => GG.filter(g => g[0] === k).flatMap(g => [g[1], g[2]]).map(h => [1, h - 14, h + 14, 40]);
+const HOTD = [LV1, LV3, ST1, ST3, ...GG.flatMap(g => [g[1], g[2]])], LEGR = [[LV1, BXD, LV3], [ST1, STOPD, ST3]]; // hotel; gite in treno: partenza, meta, ritorno
 const RAILB = [[B.leuven - 60, Q.leuven2.e], [B.bruges2 - 100, END - 200]], nearSt = d => max(...LEGR.flat().map(s => 1 - ss(74, 96, abs(d - s)))), railK = d => max(...RAILB.map(([a, b]) => ss(a - 100, a, d) * (1 - ss(b, b + 100, d))));
 const inCut = (u, d) => CUTS.some(c => d >= c[0] - .01 && d <= c[1] + .01 && u >= c[2] - .01 && u <= c[3] + .01);
 const rollA = d => d < 10300 ? lerp(12, 34, ss(4900, 5300, d) * (1 - ss(7000, 9000, d))) : lerp(lerp(12, 62, ss(10300, 10700, d)), 2.6, ss(Q.dinant.e - 100, Q.dinant.e + 500, d));
@@ -155,6 +158,9 @@ const pmrem = new THREE.PMREMGenerator(renderer); let envRT = null, envAt = -1e9
 // luce del viaggio: mattina a Torino, mezzogiorno sulle Alpi, tramonto a Nancy
 const C = h => new THREE.Color(h);
 const N0 = 1e6; // da qui in poi le righe della notte in hotel: notte, alba, mattina
+const giornata = (i, az) => { const [, a, z] = GG[i], L = z - a; return [ // arrivo di mattina, visita fino al tramonto, notte in hotel, di nuovo mattina
+  [a + 1, 32, i ? -36 : 30, 0x2d6cbf, 0xc9dbe8, 0xffeccc, .46, .00062, 3.6, 0, 0], [a + 1.01, 48, az, 0x2866bd, 0xc4d8ea, 0xfff2dc, .46, .00060, 3.7, 0, 0], [a + L * .42, 42, az, 0x2b69be, 0xc8dae8, 0xffeed4, .46, .00060, 3.7, 0, 0],
+  [a + L * .68, 22, az - 10, 0x3270bb, 0xe0d6c4, 0xffd8a2, .48, .00064, 3.3, 0, 0], [a + L * .86, 11, -56, 0x31568f, 0xf0b88c, 0xffac68, .50, .00074, 2.5, .4, 0], [z + 1, 5, -66, 0x24396e, 0xe08e6c, 0xff8a50, .52, .00080, 1.1, .85, .05], [z + 1.01, 14, -40, 0x3570b8, 0xd8dcd8, 0xffe2b4, .46, .00062, 3.2, 0, 0]]; };
 const DAY = [   // d, altezza sole, azimut (0 = dietro l'auto, + = da destra), cielo alto, orizzonte, luce, copertura nuvole, foschia, forza, sera, notte
   // si parte da Torino di notte, sole di mezzogiorno in Borgogna, pioggia a Leuven, tramonto sul mare, notte sui canali; a Leuven e Bruges si dorme e la mattina dopo si va in treno
   [0, 34, -52, 0x070f26, 0x1e2846, 0xa9bfe8, .36, .00070, .6, 1, 1],
@@ -164,14 +170,10 @@ const DAY = [   // d, altezza sole, azimut (0 = dietro l'auto, + = da destra), c
   [1400, 4, -50, 0x2c447c, 0xe8a088, 0xff8c5a, .42, .00066, 1.3, .25, .1],
   [1950, 13, -46, 0x35609c, 0xf2c8a4, 0xffbe84, .42, .00055, 3.0, 0, 0],                    // primo sole sul Forte di Bard
   [2700, 28, -42, 0x1f5fb8, 0xb8d2ea, 0xfff0da, .36, .00040, 3.7, 0, 0],
-  [TUN[1], 38, 38, 0x1c5cb8, 0xb2d0ec, 0xfff6e8, .30, .00036, 3.8, 0, 0],
-  [4400, 48, 42, 0x2263bd, 0xb8d3ea, 0xfff5e4, .42, .00042, 3.8, 0, 0],
-  [5400, 56, 46, 0x2766bf, 0xc0d8ea, 0xfff4e2, .46, .00058, 3.8, 0, 0],
-  [7300, 55, 30, 0x2c69bd, 0xc6dbe8, 0xfff2dc, .46, .00066, 3.7, 0, 0],
-  [9300, 50, 22, 0x2d6cbf, 0xc9dbe8, 0xffeed4, .48, .00066, 3.6, 0, 0],
-  [10900, 47, -20, 0x2c69bd, 0xc4d8ea, 0xffecd0, .46, .00062, 3.5, 0, 0],
-  [B.dinant + 300, 42, -38, 0x2f6cbc, 0xcbdbe8, 0xffe8c6, .46, .00060, 3.6, 0, 0],
-  [B.ieper + 200, 32, -34, 0x3270bb, 0xd6dcda, 0xffe4b8, .54, .00066, 3.5, 0, 0],
+  [TUN[1], 27, 38, 0x1c5cb8, 0xb2d0ec, 0xfff0d8, .30, .00036, 3.7, 0, 0],                    // si arriva a Digione in mattinata
+  [4400, 31, 42, 0x2263bd, 0xb8d3ea, 0xfff0d8, .42, .00042, 3.7, 0, 0],
+  [5400, 34, 46, 0x2766bf, 0xc0d8ea, 0xfff0d8, .46, .00058, 3.7, 0, 0],
+  ...giornata(0, 26), ...giornata(1, 20), ...giornata(2, -38), ...giornata(3, -34),
   [Q.leuven.a - 320, 19, -20, 0x35649f, 0xe2d2ba, 0xffd49c, .58, .00066, 3.2, 0, 0],
   [Q.leuven.a + 120, 14, -20, 0x42526a, 0x7f8a98, 0xc8d0dc, .97, .00130, .7, .7, 0],         // pioggia la sera a Leuven
   [LV1 + 1, 8, -20, 0x26324a, 0x56607a, 0x9aa6bc, .97, .00130, .4, 1, .35],
@@ -186,14 +188,11 @@ const DAY = [   // d, altezza sole, azimut (0 = dietro l'auto, + = da destra), c
   [LV3 + 1, 34, -52, 0x0b1636, 0x2e3458, 0xa9bfe8, .42, .00080, .5, 1, .9],
   [LV3 + 1.01, 14, -40, 0x3570b8, 0xd8dcd8, 0xffe2b4, .46, .00062, 3.2, 0, 0],               // mattina, si riprende la cabrio
   [Q.leuven2.e, 34, -14, 0x2d6cbf, 0xc9dbe8, 0xffeccc, .46, .00062, 3.6, 0, 0],
-  [Q.bruges.a - 520, 18, 20, 0x35609c, 0xf0c49a, 0xffb876, .48, .00070, 3.1, 0, 0],
-  [Q.bruges.a - 100, 14, -20, 0x31568f, 0xf0b88c, 0xffac68, .50, .00074, 2.6, 0, 0],
-  [B.bruges - 40, 10, -62, 0x2c4884, 0xf0a878, 0xff9c5c, .52, .00080, 1.7, .85, 0],         // sera a Bruges
-  [Q.bruges.c + 20, 7, -66, 0x24396e, 0xe08e6c, 0xff8a50, .52, .00085, 1.0, .85, 0],
-  [Q.bruges.e + 420, 7, 10, 0x2f4c86, 0xf0a676, 0xff9656, .52, .00070, 1.9, .35, 0],
-  [B.sluis + 160, 6, 40, 0x2c4682, 0xf4a26e, 0xff8c4c, .52, .00068, 1.9, .6, 0],             // il mulino contro il tramonto
-  [B.cadzand - 60, 5.4, 78, 0x2b437f, 0xf49a62, 0xff8444, .50, .00056, 1.9, .5, 0],          // sole basso sul mare di Cadzand
-  [Q.cadzand.c, 4.6, 88, 0x2b437f, 0xf49a62, 0xff8444, .50, .00056, 1.9, .5, 0],
+  ...giornata(4, -44),
+  [Q.bruges.e, 32, 16, 0x2d6cbf, 0xc9dbe8, 0xffeccc, .46, .00062, 3.6, 0, 0],                // gita in Olanda: mattina, mezzogiorno a Sluis, pomeriggio al mare
+  [B.sluis + 160, 48, 30, 0x2866bd, 0xc4d8ea, 0xfff2dc, .46, .00060, 3.7, 0, 0],
+  [B.cadzand - 60, 22, 72, 0x2f69b4, 0xdcd4c4, 0xffd8a0, .48, .00056, 3.3, 0, 0],
+  [Q.cadzand.c, 14, 84, 0x33609f, 0xf0c49a, 0xffb876, .50, .00056, 2.8, .1, 0],
   [B.breskens + 200, 3.6, 96, 0x2a4078, 0xf6985e, 0xff7c3c, .55, .00050, 1.7, .7, 0],       // il sole tocca il mare
   [Q.breskens.e + 60, .5, 104, 0x18285a, 0x8c6480, 0x0a0a0c, .50, .00070, 0, .9, .4],
   [Q.breskens.e + 61, 34, -52, 0x18285a, 0x8c6480, 0x0a0a0c, .50, .00070, 0, .9, .4],
