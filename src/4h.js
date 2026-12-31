@@ -56,10 +56,10 @@ const SOS = [
   { k: 'gent', d: STOPD, end: GT.end, tick: gtTick, rail: T => T < GT.st, shot: T => T < GT.st ? 'stz3' : T < GT.gr ? 'gcast' : T < GT.bo ? 'gchi' : T < GT.out ? RSH(T - GT.bo) : T < GT.dawn ? 'passeggio' : 'alba' }
 ].map(s => Object.assign(s, { done: false }));
 const nextSos = () => SOS.find(s => !s.done && S.d < s.d), sosK = () => S.so >= 0 ? SOS[S.sk].k : '';
-function sosTick(dt) { if (!(S.so >= 0)) return; const s = SOS[S.sk], o = S.so; S.so += dt; if (S.so >= s.end) return sosStop(true); s.tick(S.so, o); }
+function sosTick(dt) { if (!(S.so >= 0)) return; const s = SOS[S.sk], o = S.so; S.so = montaggio(s, o, dt); if (S.so >= s.end) return sosStop(true); s.tick(S.so, o); }
 function sosStop(done) {
   if (S.so >= 0) { seatG.visible = true; for (const p of [duo.m, duo.w]) { p.G.visible = false; p.G.rotation.set(0, 0, 0); still(p); } cones.forEach(c => { c.visible = false; }); fryG.forEach(f => { f.visible = false; }); propsOff(); VAL.visible = VAL2.visible = false; envAt = -1e9; if (done) { const q = SOS[S.sk]; q.done = true; if (q.g >= 0) S.d = q.d + .6; } }
-  S.day = S.cap = null; HTL.v = 0; if (umbr) umbr.visible = false; S.so = -1; $('pola').classList.remove('on'); document.body.classList.remove('foto'); if (!done) return SOS.forEach(s => { s.done = S.d > s.d - .5; });
+  S.day = S.cap = null; HTL.v = 0; if (umbr) umbr.visible = false; S.so = -1; S.sz = 0; $('pola').classList.remove('on'); document.body.classList.remove('foto'); if (!done) return SOS.forEach(s => { s.done = S.d > s.d - .5; });
   const q = SOS[S.sk], n = SOS[S.sk + 1]; if (q.ch && n) { S.sk++; S.so = n.t0 || 0; S.d = n.d; n.tick(S.so, S.so); } // si prosegue a piedi, senza risalire in auto
 }
 function click() { if (!ac || !A.nb || !S.snd) return; const t = ac.currentTime; for (const q of [0, .07]) { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = A.nb; f.type = 'bandpass'; f.frequency.value = q ? 2600 : 3800; g.gain.setValueAtTime(.35, t + q); g.gain.exponentialRampToValueAtTime(.0005, t + q + .04); s.connect(f).connect(g).connect(A.mast); s.start(t + q, .3); s.stop(t + q + .05); } }

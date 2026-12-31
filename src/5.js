@@ -1,6 +1,6 @@
 
 // ===================== stato del viaggio =====================
-const S = { film: -1, fin: -1, so: -1, sk: 0, pre: -1, hy: -1, hop: -1, home: false, d: START, hold: false, v: 0, lane: 0, laneV: 0, on: false, pause: false, rate: 6, eff: 1, view: 0, end: false, t: 0, brake: 0, roll: 0, pitch: 0, inT: 0, snd: true, low: false, yaw: .6, tilt: .22, dist: 7 };
+const S = { film: -1, fin: -1, so: -1, sz: 0, sk: 0, pre: -1, hy: -1, hop: -1, home: false, d: START, hold: false, v: 0, lane: 0, laneV: 0, on: false, pause: false, rate: 6, eff: 1, view: 0, end: false, t: 0, brake: 0, roll: 0, pitch: 0, inT: 0, snd: true, low: false, yaw: .6, tilt: .22, dist: 7 };
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const envMats = [];                                              // materiali dell'auto: riflessi regolabili a parte in galleria
 
@@ -19,7 +19,7 @@ const PLAN = [ // [metro, inquadratura] della regia automatica
   [3190, 'side'], [3290, 'low'], [3400, 'front'], [3480, 'chase'], [3535, 'blanc'], [4000, 'hero'], [4030, 'via'], [4290, 'chase'], [4560, 'side'], [4720, 'chase'], [4990, 'vines'], [5335, 'vinesR'], [5490, 'chase'], [5900, 'drone'], [6360, 'chase'], [6500, 'low'], [6562, 'front'], [6610, 'chase'], [6745, 'front'], [6775, 'chase'], [6985, 'low'], [7060, 'chase'], [7160, 'front'], [7215, 'chase'], [7290, 'drone'], [7600, 'chase'],
   [7800, 'hero'], [7960, 'chase'], [8160, 'side'], [8330, 'low'], [8520, 'chase'], [8800, 'drone'], [9260, 'chase'], [9420, 'low'], [9490, 'front'], [9530, 'chase'], [9640, 'low'], [9688, 'chase'], [9724, 'orbit'], [9808, 'chase'], [9996, 'drone'], [10200, 'chase'], [10440, 'hero'], [10600, 'chase'], [LXD - 150, 'chase'], [LXD + 8, 'chase'], [LXD + 60, 'front'], [LXD + 150, 'chase'], [11300, 'side'], [11480, 'chase']
 ];
-for (const q of DET.slice(3)) { PLAN.push([q.a - 100, 'drone'], [q.b - 90, 'chase']); if (q.c < END) { const nx = DET[DET.indexOf(q) + 1]?.a ?? HY0, L = nx - q.e; PLAN.push([q.c + 40, 'drone'], [q.e - 110, 'chase'], [q.e + L * .16, DET.indexOf(q) % 2 ? 'front' : 'hero'], [q.e + L * .34, 'chase'], [q.e + L * .52, 'side'], [q.e + L * .72, 'chase']); } }
+for (const q of DET.slice(3)) { PLAN.push([q.a - 100, 'drone'], [q.b - 90, 'chase']); if (q.c < END) { const nx = DET[DET.indexOf(q) + 1]?.a ?? HY0, L = nx - q.e; PLAN.push([q.c + 40, 'chase'], [q.e + L * .16, DET.indexOf(q) % 2 ? 'front' : 'hero'], [q.e + L * .34, 'chase'], [q.e + L * .52, 'side'], [q.e + L * .72, 'chase']); } }
 for (const s of SIGHTS) if (s.gate && s.d > 9900) PLAN.push([s.d - 48, 'low'], [s.d + 22, 'front'], [s.d + 58, 'chase']);
 PLAN.push([B.dinant - 180, 'chase'], [B.breskens + 60, 'sea'], [B.breskens + 200, 'chase'], [B.breskens + 300, 'sea'], [B.breskens + 380, 'chase'], [STOPD - 90, 'chase'], [STOPD - 34, 'fin'], [STOPD + 10, 'chase'], [DJD - 14, 'dij'], [DJD + 9, 'chase'], [NAD - 12, 'nan'], [NAD + 8, 'orbit'], [BSD - 14, 'self'], [BSD + 9, 'chase'], [FRD - 13, 'sosta'], [FRD + 8, 'chase'], [CZD - 15, 'mare'], [CZD + 9, 'chase']); for (const [k, a, z] of VOLO) { const d0 = B[k] + a, d1 = B[k] + z; for (let i = PLAN.length - 1; i >= 0; i--) if (PLAN[i][0] >= d0 && PLAN[i][0] < d1) PLAN.splice(i, 1); PLAN.push([d0, 'volo:' + k], [d1, 'chase']); }
 PLAN.push([B.leuven + 196, 'front'], [B.leuven + 286, 'chase']); PLAN.sort((a, b) => a[0] - b[0]);
@@ -29,7 +29,7 @@ function shotName(d) {
   for (const s of SIGHTS) if (s.side && !s.road && d > s.d - 34 && d < s.d + 20) return 'sight:' + SIGHTS.indexOf(s);
   let r = 'chase'; for (const p of PLAN) if (d >= p[0]) r = p[1]; return r;
 }
-let roofMv = 0, roofSnap = false; const FILM = 8.6; let filmA = 2.55; const _w = new THREE.Vector3(), camP = new THREE.Vector3(), camT = new THREE.Vector3(), wantP = new THREE.Vector3(), wantT = new THREE.Vector3(); const FILL = ['chase', 'front', 'side', 'hero']; let shotV = 0, shot = '', shotT = 0, wantF = 50;
+let roofMv = 0, roofSnap = false; const FILM = 8.6; let filmA = 2.55; const _w = new THREE.Vector3(), camP = new THREE.Vector3(), camT = new THREE.Vector3(), wantP = new THREE.Vector3(), wantT = new THREE.Vector3(); let shot = '', shotT = 0, wantF = 50;
 const V3 = (o, p, f, r, u) => o.set(p.x + p.fx * f + p.rx * r, p.y + u, p.z + p.fz * f + p.rz * r);
 const along = (o, d, r, u) => { const p = way(d); return V3(o, p, 0, S.lane + r, u); };
 function frame(name, p, t) { // p = posizione dell'auto; riempie wantP / wantT / wantF
@@ -74,10 +74,10 @@ function frame(name, p, t) { // p = posizione dell'auto; riempie wantP / wantT /
   }
 }
 function moveCamera(p, dt) {
-  let n = shotName(S.d); if (n !== shot && !S.view && !shotV && (S.eff > 1.2 && shotT < 2.6 || shotName(S.d + S.v * S.eff * 1.5) !== n) && FILL.includes(shot) && (FILL.includes(n) || n === 'drone' || n === 'via')) n = shot; shotV = S.view; // a 4× niente stacchi troppo fitti
+  const n = regia(shotName(S.d), dt);
   const cut = n !== shot; if (cut) { shot = n; shotT = 0; } shotT += dt;
   frame(n, p, shotT); const gy = S.d > TUN[0] - 40 && S.d < TUN[1] + 40 ? p.y : terrain(wantP.x - roadX(-wantP.z), -wantP.z); if (wantP.y < gy + .5) wantP.y = gy + .5;
-  const k = cut ? 1 : 1 - exp(-dt * (n === 'chase' || n === 'low' ? 14 : 9));
+  const k = cut ? 1 : 1 - exp(-dt * (['chase', 'low', 'ruota', 'muso', 'sorvolo'].includes(n) ? 14 : 9));
   // la posizione segue l'auto rigidamente, si ammorbidisce solo lo scarto
   if (cut) { camP.copy(wantP).sub(car.position); camT.copy(wantT).sub(car.position); } else { camP.lerp(_p.copy(wantP).sub(car.position), k); camT.lerp(_p.copy(wantT).sub(car.position), k); }
   camera.position.copy(camP).add(car.position); const sh = reduced ? 0 : S.v / 36 * .006; camera.position.y += sin(S.t * 31) * sh * .5; camera.position.x += sin(S.t * 23) * sh * .5;
@@ -210,7 +210,7 @@ function sound() {
   if (S.d < TUN[1] - 700) A.big = 0; else if (!A.big && tune === 'nt' && live && S.d > TUN[1] - S.v * S.eff * 1.5) { A.big = 1; A.next = max(A.next, t + .05); A.next += rullata(A.next); A.step = 0; }
   while (A.next < t + .35) { // si cambia tema solo a fine battuta, con un respiro in mezzo
     const z = S.hy >= 0 || S.home ? 'it' : zone(S.d); if (z !== tune && (!tune || A.step % TUNES[tune].n === 0)) { A.next += tune ? .7 : 0; tune = z; A.step = 0; }
-    if (live || S.end) A.next += beat(tune, A.step, A.next, S.d > Q.bruges2.a && S.d < ST1 + 1); else A.next += .2; if (live || S.end) A.step++;
+    if (live || S.end) battere(tune, A.step, A.next); if (live || S.end) A.next += beat(tune, A.step, A.next, S.d > Q.bruges2.a && S.d < ST1 + 1); else A.next += .2; if (live || S.end) A.step++;
   }
 }
 
@@ -255,7 +255,7 @@ function hud() {
 }
 function jump(d, name) { // si cambia zona a schermo scuro, mentre il paesaggio nuovo si prepara
   if (S.hold) return; S.hold = true; const F = $('fade'), say = p => { F.textContent = 'Preparo ' + (name || 'la strada') + '… ' + Math.round(p * 100) + '%'; }; F.textContent = ''; F.style.opacity = 1;
-  setTimeout(async () => { const H = d === HE; await ensure(H ? START : d, say); if (H) d = START - 34; S.d = d; S.v = vMax(d) * .9; S.lane = S.laneV = 0; S.end = false; S.pause = false; roofSnap = true; finStop(); sosStop(); if (H) { if (S.film >= 0) endFilm(); homeStart(); } else if (d === START) startFilm(); else if (S.film >= 0) endFilm(); labels(); for (const t of traffic) { t.on = false; t.g.visible = false; } shot = ''; envAt = -1e9; S.hold = false; setTimeout(() => { F.style.opacity = 0; }, 120); }, 380);
+  setTimeout(async () => { const H = d === HE; await ensure(H ? START : d, say); if (H) d = START - 34; S.d = d; S.v = vMax(d) * .9; S.lane = S.laneV = 0; S.end = false; S.pause = false; roofSnap = true; finStop(); sosStop(); if (!H) S.v = vArr(S.v); if (H) { if (S.film >= 0) endFilm(); homeStart(); } else if (d === START) startFilm(); else if (S.film >= 0) endFilm(); labels(); for (const t of traffic) { t.on = false; t.g.visible = false; } shot = ''; envAt = -1e9; S.hold = false; setTimeout(() => { F.style.opacity = 0; }, 120); }, 380);
 }
 function labels() { $('pause').textContent = S.end ? 'Rivedi il viaggio' : S.pause ? 'Riprendi' : 'Pausa'; $('rate').textContent = 'Velocità ' + S.rate + '×'; $('cam').textContent = 'Vista: ' + VIEWS[S.view]; $('snd').textContent = 'Audio: ' + (S.snd ? 'sì' : 'no'); $('qual').textContent = 'Grafica: ' + (S.low ? 'leggera' : 'alta'); }
 { const L = $('line'); STOPS.forEach(([n, d, to, k], i) => { const b = document.createElement('button'); b.id = 'stop-' + k; b.textContent = n; b.style.left = LP[i][1] + '%'; b.setAttribute('aria-label', 'Vai a ' + n + ({ leuven2: ', ritorno', bruges2: ', secondo passaggio', bruges3: ', terzo passaggio', torino2: ', ritorno a casa' }[k] || '')); b.onclick = () => jump(to, n); L.append(b); const u = document.createElement('u'); u.style.left = LP[i][1] + '%'; L.append(u); });
@@ -298,7 +298,7 @@ function step(dt, rt = dt) { // dt = tempo del viaggio, rt = tempo vero (vento, 
   S.t += rt; const run = S.on && !S.pause && !S.hold && S.film < 0 && S.hy < 0 && !S.home; if (run) {
     let t = min(vMax(S.d), vMax(S.d + S.v * 1.1), vMax(S.d + S.v * 2)); const sn = nextSos(); if (sn) { const l2 = sn.d - S.d; t = min(t, sqrt(max(0, 2 * 1.6 * (l2 - .1)))); if (l2 < .4) { t = 0; if (S.so < 0) { S.so = 0; S.sk = SOS.indexOf(sn); } } } if (S.d >= HY0) { hyStart(); return step(0, 0); }
     const a = clamp((t - S.v) * 1.4, -4.5, 3.2); S.v = max(0, S.v + a * dt); if (S.end || S.so >= 0) S.v = 0; S.brake = a < -.6 || S.end || S.so >= 0 ? 1 : 0; S.pitch = lerp(S.pitch, clamp(a * .006, -.022, .016), 1 - exp(-dt * 4));
-    S.d += S.v * dt / pathAt(S.d).L; moveTraffic(dt);
+    S.d += S.v * dt / pathAt(S.d).L; if (S.so < 0) salti(); moveTraffic(dt);
   }
   car.visible = !carOut(); const p = way(S.d), q = way(S.d + 3); if (S.lane) { p.x += p.rx * S.lane; p.z += p.rz * S.lane; }
   car.position.set(p.x, p.y + .012, p.z); const latH = S.v > 1 ? Math.atan(S.laneV / max(S.v, 6)) : 0, yaw = Math.atan2(-p.fx, -p.fz) - latH; car.rotation.order = 'YXZ'; car.rotation.set(p.pitch, yaw, 0);
@@ -310,7 +310,7 @@ function step(dt, rt = dt) { // dt = tempo del viaggio, rt = tempo vero (vento, 
 }
 // ===================== partenza da film =====================
 function startFilm() { ALB.forEach(e => { e.hit = false; e.cv = null; }); S.film = 0; S.pre = 0; S.v = 0; filmA = 2.55 + sin(S.t * .12) * .42; setRoof(0); CM.led.emissiveIntensity = .25; A.crank = 0; panels(false); }
-function endFilm() { preStop(); S.film = -1; setRoof(1); CM.led.emissiveIntensity = 1.9; panels(true); labels(); }
+function endFilm() { preStop(); S.film = -1; setRoof(1); CM.led.emissiveIntensity = 1.9; panels(true); labels(); if (!ceF && S.on) { ceF = true; cenno('Un tocco sullo schermo per andare avanti'); } }
 const roofTo = () => RAIN.value > .3 || S.d > Q.leuven.a && S.d < LV3 + 9 ? 0 : 1; // resta chiusa finché l'auto è parcheggiata a Leuven
 function roofTick(dt) { // quando comincia a piovere la capote si chiude, quando smette si riapre
   if (roofSnap) { roofSnap = false; setDay(S.d); roofMv = 0; return setRoof(roofTo()); }
@@ -333,7 +333,7 @@ function keepAwake() {
 setInterval(keepAwake, 1000); document.addEventListener('visibilitychange', keepAwake);
 let last = 0, slow = 0, seen = 0, shF = 0, wk = 0;
 function loop(ts) {
-  requestAnimationFrame(loop); const raw = (ts - last) / 1000; last = ts; if (S.hold) { sound(); return; } const dt = clamp(raw, .001, .15), w0 = wk; { const u = nextReg(S.d, .42, 0); wk = 0; if (!work(S.d, u ? 26 : S.on ? 2 + S.rate * 2.5 : 10) || workMs > 1) wk = workMs; else preload(S.so >= 0 || S.hy >= 0 ? 20 : 11); } if (shF % 90 === 0) release(S.d); for (const q of SPIN) q.o.rotation.z += dt * q.v; if (!S.pause) { if (S.film >= 0) film(dt); else if (S.on) roofTick(dt); hyTick(dt); finTick(dt); sosTick(dt); wipeTick(dt); swanTick(); ferryTick(); bikesTick(); } const p = advance(dt);
+  requestAnimationFrame(loop); const raw = (ts - last) / 1000; last = ts; if (S.hold) { sound(); return; } const dt = clamp(raw, .001, .15), w0 = wk; { const u = nextReg(S.d, .42, 0); wk = 0; if (!work(S.d, u ? 26 : S.on ? 2 + S.rate * 2.5 : 10) || workMs > 1) wk = workMs; else if (!preSalto(S.so >= 0 ? 20 : 11)) preload(S.so >= 0 || S.hy >= 0 ? 20 : 11); } if (shF % 90 === 0) release(S.d); for (const q of SPIN) q.o.rotation.z += dt * q.v; if (!S.pause) { if (S.film >= 0) film(dt); else if (S.on) roofTick(dt); beatTick(dt); hyTick(dt); finTick(dt); sosTick(dt); wipeTick(dt); swanTick(); ferryTick(); bikesTick(); } const p = advance(dt);
   railTick(); extraTick(); battTick(); boatTick(); tgvTick(); gullTick(); showTick(); moveCamera(p, dt); cull(S.d); light(dt); shF++; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = shF % (S.low ? 3 : 2) === 0 || shotT < .1; hud(); sound(); if (hyPass) { hyPass.enabled = HYF.k.value > .01; hyPass.uniforms.k.value = HYF.k.value; hyPass.uniforms.t.value = HYF.t.value; hyPass.uniforms.asp.value = camera.aspect; } composer ? composer.render(dt) : renderer.render(scene, camera); if (snapQ) polaroid(); albSnap();
   // la grafica resta quella scelta; se il computer fatica davvero la risoluzione cala una volta sola, di poco
   if (raw < .4 && !document.hidden && w0 < 1.5 && wk < 1.5) { seen++; slow = lerp(slow, raw, .03); if (seen > 160 && slow > .048 && prK > .95) { seen = 60; prK *= .88; size(); } }
@@ -355,6 +355,6 @@ const noSun = m => { // materiali dentro la galleria: niente sole né cielo, sol
 })();
 goBtn.onclick = () => { window.__partito = true; initAudio(); S.on = true; $('start').style.opacity = 0; setTimeout(() => { $('start').hidden = true; }, 700); startFilm(); labels(); };
 $('skip').onclick = () => { if (S.film >= 0) { shot = ''; endFilm(); } else if (S.fin >= 0 && S.fin < FT.end) { S.fin = max(S.fin < FT.pose ? FT.pose - .01 : FT.end, S.fin); shot = ''; } };
-$('again').onclick = () => jump(START, 'Torino');
-if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') window.__v = { LPO, LPD, LX, LXD, CHD, BT, PR, bagT: () => bagT, squillo, TOUR, TBOAT, RB, BD, ride, horn, ALB, CND, CN, SN, albOpen, placeSnd, footfall, toll, dring, moo, puff, rullata, BIKES, NLS, DBR, WK, LA, BA, SLD, GG, LV1, BXD, LV3, STOPD, ST1, ST3, railOn, TR, GT, HOPS, KEEP, HY0, HE, END, DJD, NAD, BSD, BATT, FT2: FT, ready, homeStart, hyStart, finTick, hyTick, vd, KM, VALS: () => [VAL, VAL2], HUG, PT, SM, SOS, CZD, BWD, duoG: () => duo, hood: setHood, FRD, SO, sosTick, GULL, FERRY, SHOW, showK, seaNear, TG, SWANS, tgvNose, tgvNear, awake: () => [!!wl, wlBusy, !!navigator.wakeLock], FT, FW, duo: () => duo, RAIN, setWipe, tune: () => [tune, A.step, ac && ac.state], TUNES, beat, initAudio, setAC: x => { const o = ac; ac = x; return o; }, A, film: () => S.film, setRoof: t => setRoof(t), startFilm, endFilm, nextReg, sg: () => [sgI, cdI], B, Q, REG, renderInfo: () => renderer.info, go: async (d, v = 0, t = 0) => { if (S.film >= 0) endFilm(); finStop(); preStop(); S.end = false; S.d = d; sosStop(); setDay(d); roofMv = 0; setRoof(RAIN.value > .3 ? 0 : 1); S.hold = true; await ensure(d); S.hold = false; S.on = true; S.pause = true; S.view = v; S.d = d; S.v = vMax(d); shot = ''; envAt = -1e9; cull(d); $('start').hidden = true; $('bar').hidden = $('top').hidden = $('mini').hidden = false; release(d); }, S, STOPD, camera_: camera, jump, scene, renderer, camera, SIGHTS, CART, step, advance, traffic, shot: () => shot };
+tocchi(); $('again').onclick = () => jump(START, 'Torino');
+if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') window.__v = { loop, SALTI, BEAT, TAGLI, stacco, avanti, pronto, regia, nextSos, sosStop, moveCamera, light, hud, SHOTS, VICINO, gy: () => gy, LPO, LPD, LX, LXD, CHD, BT, PR, bagT: () => bagT, squillo, TOUR, TBOAT, RB, BD, ride, horn, ALB, CND, CN, SN, albOpen, placeSnd, footfall, toll, dring, moo, puff, rullata, BIKES, NLS, DBR, WK, LA, BA, SLD, GG, LV1, BXD, LV3, STOPD, ST1, ST3, railOn, TR, GT, HOPS, KEEP, HY0, HE, END, DJD, NAD, BSD, BATT, FT2: FT, ready, homeStart, hyStart, finTick, hyTick, vd, KM, VALS: () => [VAL, VAL2], HUG, PT, SM, SOS, CZD, BWD, duoG: () => duo, hood: setHood, FRD, SO, sosTick, GULL, FERRY, SHOW, showK, seaNear, TG, SWANS, tgvNose, tgvNear, awake: () => [!!wl, wlBusy, !!navigator.wakeLock], FT, FW, duo: () => duo, RAIN, setWipe, tune: () => [tune, A.step, ac && ac.state], TUNES, beat, initAudio, setAC: x => { const o = ac; ac = x; return o; }, A, film: () => S.film, setRoof: t => setRoof(t), startFilm, endFilm, nextReg, sg: () => [sgI, cdI], B, Q, REG, renderInfo: () => renderer.info, go: async (d, v = 0, t = 0) => { if (S.film >= 0) endFilm(); finStop(); preStop(); S.end = false; S.d = d; sosStop(); setDay(d); roofMv = 0; setRoof(RAIN.value > .3 ? 0 : 1); S.hold = true; await ensure(d); S.hold = false; S.on = true; S.pause = true; S.view = v; S.d = d; S.v = vMax(d); shot = ''; envAt = -1e9; cull(d); $('start').hidden = true; $('bar').hidden = $('top').hidden = $('mini').hidden = false; release(d); }, S, STOPD, camera_: camera, jump, scene, renderer, camera, SIGHTS, CART, step, advance, traffic, shot: () => shot };
 </script></body></html>

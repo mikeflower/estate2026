@@ -14,7 +14,7 @@ Dinant → Ieper → Leuven → Bruxelles e ritorno a Leuven (in treno) → Brug
 
 Apri `index.html` con un browser recente e premi **Parti**. Serve la connessione a internet,
 perché la libreria 3D e il carattere delle scritte si caricano dalla rete.
-Il viaggio parte a 6× con la grafica alta e tiene sempre la velocità scelta: dura circa 10 minuti
+Il viaggio parte a 6× con la grafica alta e tiene sempre la velocità scelta: dura circa 8 minuti
 (di più a velocità più basse). Si parte da Torino di notte, dopo aver caricato le valigie nel cofano, e si arriva a Digione al mattino.
 Ogni tappa ha la sua giornata: a Digione, Nancy, Dinant, Ieper e Bruges si arriva, si lascia l'auto, si visita la città a piedi fino al tramonto e il mattino dopo si riparte. L'entrata in hotel con le valigie si vede solo a Digione; nelle altre città la notte passa in pochi secondi, dal buio all'alba, sopra un monumento. Lui ha il berretto blu, lei rosa.
 A Digione si consulta la cartina davanti alla Porte Guillaume e ci si ferma per un brindisi con il Borgogna, a Nancy per due passi in Place Stanislas; a Dinant si passeggia tra i sassofoni del ponte e il lungofiume, si fa una gita in battello sulla Mosa sotto la Collegiata e la Cittadella, e la sera si cena all'aperto sulla Mosa, a lume di candela con una birra d'abbazia; a Ieper lui la fotografa davanti alla Lakenhalle e, al tramonto, si ascolta il Last Post sotto la Porta di Menin.
@@ -27,6 +27,8 @@ Il mattino seguente si riprende l'auto, si passa tra i mulini, e via: rientro la
 Alla fine si apre l'album: 12 polaroid scattate durante il viaggio si dispongono intorno alla cartina, e toccandole si ingrandiscono. Sul telefono lo schermo resta acceso finché il viaggio va.
 
 Il link resta sempre lo stesso: all'apertura la pagina legge `versione.txt` e, se ne esiste una più nuova, si ricarica da sola. `build.py` scrive insieme `index.html` e `versione.txt`: vanno caricati tutti e due.
+Un tocco sullo schermo (o la freccia destra) porta alla scena successiva; trascinando si gira la vista.
+Le inquadrature cambiano a tempo di musica, con riprese rasoterra, dal drone e durante i sorpassi; nei tratti di strada senza niente da vedere uno stacco porta più avanti.
 I cartelli stradali compaiono anche in grande sullo schermo, così si leggono a ogni velocità. I nomi in basso portano direttamente alle tappe.
 Il bottone con i tre puntini apre le opzioni; la cartina mostra il percorso reale e i chilometri (circa 2.715 tra andata e ritorno, stimati).
 

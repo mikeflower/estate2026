@@ -5,7 +5,7 @@
 // Il link resta sempre lo stesso: se sul sito c'è una versione più nuova di quella in memoria, la pagina si ricarica da sola.
 (function () {
   if (!/(\.github\.io|^localhost)$/.test(location.hostname)) return;
-  var mia = '65b35f42993e', u = new URL(location.href), provata = u.searchParams.get('agg');
+  var mia = '6a2f82d5d4db', u = new URL(location.href), provata = u.searchParams.get('agg');
   if (provata) { u.searchParams.delete('agg'); history.replaceState(null, '', u); }
   function guarda() {
     if (window.__partito || !window.fetch) return;
@@ -71,6 +71,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #fade{position:fixed;inset:0;background:#0a1018;opacity:0;pointer-events:none;transition:opacity .35s;display:grid;place-items:center;font-weight:600;font-size:18px}
 #flash{position:fixed;inset:0;background:#fffdf6;opacity:0;pointer-events:none}
 #skip{position:fixed;right:16px;bottom:16px}
+#tocco{position:fixed;left:50%;bottom:126px;translate:-50% 0;max-width:calc(100vw - 32px);width:max-content;text-align:center;background:rgba(16,24,34,.82);border-radius:10px;padding:9px 16px 8px;font-size:17px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s}#tocco.on{opacity:1}
 #cred{position:fixed;left:0;top:0;bottom:0;width:min(620px,100vw);padding:44px 24px 24px max(24px,4vw);display:flex;flex-direction:column;align-items:flex-start;background:linear-gradient(90deg,rgba(8,14,22,.78),rgba(8,14,22,.62) 38%,rgba(8,14,22,.22) 72%,transparent);pointer-events:none}
 #cred h2{margin:0;font-size:clamp(34px,5vw,46px);line-height:1;font-weight:800}#cred>p{margin:8px 0 18px;font-size:19px;font-weight:600}
 #credW{flex:1;width:100%;max-width:300px;overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
@@ -144,6 +145,7 @@ svg text{font-family:Overpass,Arial,sans-serif}.nat{font-size:17px;font-weight:6
 <div id="albS"></div><div id="albC"><svg id="albB" role="img" aria-label="Le tappe in Belgio e Olanda"></svg><svg id="albA" role="img" aria-label="Il percorso da Torino a Gent e ritorno"></svg></div><div id="albD"></div>
 <button id="albZ" hidden aria-label="Chiudi la foto"><canvas></canvas><span></span></button></div>
 <button id="skip" hidden>Salta</button>
+<div id="tocco" aria-live="polite"></div>
 <div id="flash"></div>
 <div id="pola" aria-hidden="true"><canvas width="640" height="640"></canvas><p>Al faro di Breskens, estate 2026</p></div>
 <div id="fade"></div>
@@ -1990,10 +1992,10 @@ const SOS = [
   { k: 'gent', d: STOPD, end: GT.end, tick: gtTick, rail: T => T < GT.st, shot: T => T < GT.st ? 'stz3' : T < GT.gr ? 'gcast' : T < GT.bo ? 'gchi' : T < GT.out ? RSH(T - GT.bo) : T < GT.dawn ? 'passeggio' : 'alba' }
 ].map(s => Object.assign(s, { done: false }));
 const nextSos = () => SOS.find(s => !s.done && S.d < s.d), sosK = () => S.so >= 0 ? SOS[S.sk].k : '';
-function sosTick(dt) { if (!(S.so >= 0)) return; const s = SOS[S.sk], o = S.so; S.so += dt; if (S.so >= s.end) return sosStop(true); s.tick(S.so, o); }
+function sosTick(dt) { if (!(S.so >= 0)) return; const s = SOS[S.sk], o = S.so; S.so = montaggio(s, o, dt); if (S.so >= s.end) return sosStop(true); s.tick(S.so, o); }
 function sosStop(done) {
   if (S.so >= 0) { seatG.visible = true; for (const p of [duo.m, duo.w]) { p.G.visible = false; p.G.rotation.set(0, 0, 0); still(p); } cones.forEach(c => { c.visible = false; }); fryG.forEach(f => { f.visible = false; }); propsOff(); VAL.visible = VAL2.visible = false; envAt = -1e9; if (done) { const q = SOS[S.sk]; q.done = true; if (q.g >= 0) S.d = q.d + .6; } }
-  S.day = S.cap = null; HTL.v = 0; if (umbr) umbr.visible = false; S.so = -1; $('pola').classList.remove('on'); document.body.classList.remove('foto'); if (!done) return SOS.forEach(s => { s.done = S.d > s.d - .5; });
+  S.day = S.cap = null; HTL.v = 0; if (umbr) umbr.visible = false; S.so = -1; S.sz = 0; $('pola').classList.remove('on'); document.body.classList.remove('foto'); if (!done) return SOS.forEach(s => { s.done = S.d > s.d - .5; });
   const q = SOS[S.sk], n = SOS[S.sk + 1]; if (q.ch && n) { S.sk++; S.so = n.t0 || 0; S.d = n.d; n.tick(S.so, S.so); } // si prosegue a piedi, senza risalire in auto
 }
 function click() { if (!ac || !A.nb || !S.snd) return; const t = ac.currentTime; for (const q of [0, .07]) { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = A.nb; f.type = 'bandpass'; f.frequency.value = q ? 2600 : 3800; g.gain.setValueAtTime(.35, t + q); g.gain.exponentialRampToValueAtTime(.0005, t + q + .04); s.connect(f).connect(g).connect(A.mast); s.start(t + q, .3); s.stop(t + q + .05); } }
@@ -2235,7 +2237,7 @@ const WK = (() => { const D = B.dinant, I = B.ieper, V = B.bruges, L = B.leuven,
     ['wf', V2 + 150, V2 + 131, 8.4, 0, [V2 + 200, 44, 14], [5.4, -1.6, 1.6], .45, 58, { cp: bs }], ['wg', V2 + 168, V2 + 166, 10.3, -PI / 2 - .35, [V2 + 176, 34, 7], [3.7, .2, 1.75], .35, 60, { cp: bs, hug: 1, T: 5.4 }], ['wh', V2 + 336, V2 + 330, 1.8, PI, [V2 + 340, 0, 8], [-6.4, 1.6, 1.5], .42, 58, { cp: bs, fr: 1 }]
   ].map(([k, d, D0, u, ry, lk, cm, mix, f, o]) => Object.assign({ k, d, D: D0, u, ry, lk, cm, mix, f, end: o.T || 4.6 }, o)); })();
 const wkPos = (w, T) => { const q = w.hug || w.act ? 0 : T * 1.38; return [w.D + cos(w.ry) * q, w.u - sin(w.ry) * q]; };
-function wkTick(T, o = T) { const w = SOS[S.sk].w, [d, u] = wkPos(w, T), x = sX(w.D) + u, y = w.y ?? .02 + .13 * ss(6.2, 6.6, abs(u)); S.cap = w.cp; S.day = w.day ?? null; S.d = w.at ?? (w.sn ? w.d + T * 1.4 : w.d); showDuo(true);
+function wkTick(T, o = T) { const w = SOS[S.sk].w, [d, u] = wkPos(w, T), x = sX(w.D) + u, y = w.y ?? .02 + .13 * ss(6.2, 6.6, abs(u)); S.cap = w.cp; S.day = w.day ?? null; S.d = w.at ?? (w.sn ? w.d + T * 1.4 : w.d); showDuo(true); wkVicino(T);
   if (w.act) { w.o = o; return ACT[w.act](w, T, x, y, d); }
   if (w.hug) hug(x, y, d, w.ry, T + .6); else (w.um ? umbWalk : stroll)(x, y, d, w.ry, T); const dx = sX(w.lk[0]) + w.lk[1] - x, dz = -w.lk[0] + d, a = Math.atan2(-dx, -dz) - w.ry, yw = clamp(Math.atan2(sin(a), cos(a)), -.85, .85), pt = clamp(Math.atan2(w.lk[2] - 1.6, hypot(dx, dz)), -.1, .38), e = ss(.5, 1.6, T); if (w.fr) { const q = ss(1.2, 1.9, T) * (1 - ss(3.2, 3.8, T)); duo.m.H.rotation.set(0, -.55 * q, 0); duo.w.H.rotation.set(.02, .60 * q, 0); } else if (!w.hug) { duo.m.H.rotation.set(pt * e, yw * e, 0); duo.w.H.rotation.set(pt * .9 * e, yw * .9 * e, 0); } }
 function wkShot() { const w = SOS[S.sk].w, T = S.so, P = camera.aspect < 1, [d, u] = wkPos(w, T * .82), fx = -sin(w.ry), fz = -cos(w.ry), x0 = sX(w.D), [b, s, h] = w.cm, B1 = b * (P ? 1.12 : 1), s1 = s * (P ? .6 : 1); wantP.set(x0 + u - fx * B1 - fz * s1, h, -d - fz * B1 + fx * s1);
@@ -2507,8 +2509,8 @@ function boatSnd(t, live) { const bat = sosK() === 'bd', on = live && (ride.k ||
 const lookBack = (H, x, y) => H.rotation.set(x, y, 0), sit = p => p.legs.forEach(([h, k]) => { h.rotation.x = 1.46; k.rotation.x = -1.42; });
 const upHand = (o, p, i, e = 0) => { const [h, k] = p.arms[i]; o.rotation.set(-(h.rotation.x + k.rotation.x) + e, 0, 0); }; // tazze e borse restano diritte
 // ---- Ieper: ogni sera alle 20 il Last Post sotto la Porta di Menin
-const LPD = B.ieper + 57, LPO = { near: 3.6, face: 8.0, end: 13.0, g: null, arms: [], pet: null, cap: null, hair: null }, LPC = CAP('Ieper', 'ore 20, il Last Post');
-const LPN = [[1.9, 58, .22], [2.14, 65, 1.7], [4.1, 58, .22], [4.34, 65, 1.7], [6.3, 65, .28], [6.6, 70, .28], [6.9, 74, 1.5], [8.6, 70, .3], [8.9, 65, .3], [9.2, 70, 3.2]]; // quando, nota, durata
+const LPD = B.ieper + 57, LPO = { near: 2.4, face: 5.2, end: 9.2, g: null, arms: [], pet: null, cap: null, hair: null }, LPC = CAP('Ieper', 'ore 20, il Last Post');
+const LPN = [[.9, 58, .22], [1.14, 65, 1.7], [3.1, 65, .28], [3.4, 70, .28], [3.7, 74, 1.5], [5.4, 70, .3], [5.7, 65, .3], [6.0, 70, 2.8]]; // quando, nota, durata
 function squillo(m, dur) { // tre trombe insieme: note naturali, attacco morbido e un po' di eco sotto la volta
   if (!ac || !S.snd) return; const t = ac.currentTime + .01, g = ac.createGain(), f = ac.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = .8; f.frequency.setValueAtTime(500, t); f.frequency.linearRampToValueAtTime(2300, t + .09); f.frequency.linearRampToValueAtTime(1500, t + dur);
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.075, t + .05); g.gain.setValueAtTime(.068, t + max(.08, dur - .12)); g.gain.exponentialRampToValueAtTime(.0004, t + dur + .16); f.connect(g); g.connect(A.mast); if (A.rev) g.connect(A.rev);
@@ -2532,9 +2534,9 @@ function makeLastPost() {
 }
 function lastTick(T, o) {
   for (const c of [LPO.near, LPO.face]) if (o < c && T >= c) envAt = -1e9; S.cap = LPC; S.d = LPD - 8; S.day = B.ieper + 418; showDuo(true); for (const [t, m, l] of LPN) if (o < t && T >= t) squillo(m, l);
-  const up = ss(1.0, 1.75, T) * (1 - ss(12.5, 13, T)); LPO.arms.forEach((a, i) => { a.rotation.x = lerp(1.15, 0, ss(0, 1, clamp(up * 1.25 - i * .08, 0, 1))) + sin(T * 1.4 + i) * .006; });
-  hug(roadX(LPD - 8) + OFF + 1.9, .02, LPD - 8, .16, T + .3); const m = duo.m, w = duo.w; LPO.back.visible = T >= LPO.face; m.arms[0][0].rotation.set(.30, 0, .02); m.arms[0][1].rotation.set(1.42, 0, .70); m.arms[1][0].rotation.set(-.30, 0, .34); m.arms[1][1].rotation.set(.05, 0, .10); w.arms[0][0].rotation.set(.05, 0, -.02); w.arms[1][0].rotation.set(.25, 0, .10); w.arms[1][1].rotation.set(1.35, 0, -.75); m.H.rotation.x = .05 + .07 * ss(6.5, 8.5, T); w.H.rotation.x = .02;
-  const im = LPO.pet; for (let i = 0; i < 130; i++) { const h = q => { const v = sin(i * 12.99 + q * 78.23) * 43758.5; return v - floor(v); }, t = T - 5.4 - h(1) * 5.5, on = t > 0 ? 1 : 0, fy = max(.03, 9.5 - t * (1.5 + h(2) * .5)), fl = fy > .04 ? 1 : 0; _e.set(fl * (t * (1.2 + h(3)) + i) - (1 - fl) * PI / 2, i, fl * sin(t * 2 + i) * .8); im.setMatrixAt(i, _m.compose(_p.set(roadX(LPD - 5) + OFF + (h(4) - .5) * 7.4 + sin(t * 1.3 + i) * .30 * fl, fy, -(LPD - 9.5 + h(5) * 8.6) + cos(t * 1.1 + i * 2) * .25 * fl), _q.setFromEuler(_e), _s.setScalar(on))); } im.instanceMatrix.needsUpdate = true;
+  const up = ss(.5, 1.2, T) * (1 - ss(8.8, 9.2, T)); LPO.arms.forEach((a, i) => { a.rotation.x = lerp(1.15, 0, ss(0, 1, clamp(up * 1.25 - i * .08, 0, 1))) + sin(T * 1.4 + i) * .006; });
+  hug(roadX(LPD - 8) + OFF + 1.9, .02, LPD - 8, .16, T + .3); const m = duo.m, w = duo.w; LPO.back.visible = T >= LPO.face; m.arms[0][0].rotation.set(.30, 0, .02); m.arms[0][1].rotation.set(1.42, 0, .70); m.arms[1][0].rotation.set(-.30, 0, .34); m.arms[1][1].rotation.set(.05, 0, .10); w.arms[0][0].rotation.set(.05, 0, -.02); w.arms[1][0].rotation.set(.25, 0, .10); w.arms[1][1].rotation.set(1.35, 0, -.75); m.H.rotation.x = .05 + .07 * ss(4, 5.6, T); w.H.rotation.x = .02;
+  const im = LPO.pet; for (let i = 0; i < 130; i++) { const h = q => { const v = sin(i * 12.99 + q * 78.23) * 43758.5; return v - floor(v); }, t = T - 1.6 - h(1) * 5.5, on = t > 0 ? 1 : 0, fy = max(.03, 9.5 - t * (1.5 + h(2) * .5)), fl = fy > .04 ? 1 : 0; _e.set(fl * (t * (1.2 + h(3)) + i) - (1 - fl) * PI / 2, i, fl * sin(t * 2 + i) * .8); im.setMatrixAt(i, _m.compose(_p.set(roadX(LPD - 5) + OFF + (h(4) - .5) * 7.4 + sin(t * 1.3 + i) * .30 * fl, fy, -(LPD - 9.5 + h(5) * 8.6) + cos(t * 1.1 + i * 2) * .25 * fl), _q.setFromEuler(_e), _s.setScalar(on))); } im.instanceMatrix.needsUpdate = true;
 }
 SOS.push({ k: 'wa', d: B.ieper + 400, ft: 1, ch: 1, end: LPO.end, tick: lastTick, shot: T => T < LPO.near ? 'lp1' : T < LPO.face ? 'lp2' : 'lp3', done: false });
 
@@ -2631,9 +2633,82 @@ Object.assign(SHOTS, {
   bcio2() { const X = sX(CHD), P = camera.aspect < 1, q = S.so - BT.ch - CHO.gift; wantP.set(X + CHU - 4.35, 1.52, -(CHD - (P ? 2.9 : 3.2) + q * .06)); wantT.set(X + CHU - 1.6, P ? 1.32 : 1.38, -(CHD - 2.55)); wantF = P ? 46 : 42; }
 });
 SOS.sort((a, b) => a.d - b.d);
+// ===================== ritmo: tagli a tempo di musica, strade vuote saltate con uno stacco, un tocco per andare avanti =====================
+const BEAT = { q: [], hit: false, t: 0, seen: 0 }; // gli accenti del tema, segnati da sound() quando li mette in coda
+const battere = (tn, s, t) => { const n = TUNES[tn].n; if (n === 6 && tn === 'it' ? s % 3 === 0 : s % 2 === 0) BEAT.q.push(t); };
+function beatTick(dt) { // vero nel fotogramma in cui cade l'accento; senza audio batte un metronomo
+  let h = false; BEAT.t += dt; BEAT.seen += dt; if (ac && ac.state === 'running') while (BEAT.q.length && BEAT.q[0] <= ac.currentTime) { h = ac.currentTime - BEAT.q.shift() < .12 || h; } else BEAT.q.length = 0;
+  if (h) BEAT.seen = 0; else if (BEAT.seen > 1.1 && BEAT.t > .55) h = true; if (h) BEAT.t = 0; BEAT.hit = h;
+}
+
+// ---- le scene più lunghe: [da quando si può tagliare, dove si riprende]. Il taglio cade sul primo accento della musica
+const TAGLI = {
+  ha0: [[4.2, HAE]], dij: [[5.5, 7.6]], nan: [[3.0, 3.9]], hn0: [[6.5, 8.1]], lux: [[2.0, 3.0], [8.9, LX.end]], bd: [[3.3, BD.go], [6.7, BD.far], [10.6, BD.near], [13.4, BD.end]], cena: [[2.5, CN.near], [6.5, CN.end]],
+  lv1: [[4.0, 5.6]], tr1: [[2.8, 4.3]], lv3: [[2.0, HB.cut]], tr3: [[2.0, HB.cut]], bru: [[2.0, BT.st], [5.7, BT.at], [8.7, BT.ch], [14.2, BT.mp], [19.4, BT.gp]], waf: [[3.7, SO.eat], [7.6, SO.end - .9]], slu: [[5.4, 7.4]],
+  mare: [[4.3, SM.shore], [7.9, SM.back], [11.9, SM.end]], self: [[3.2, BK.cam], [7.5, BK.end]], bb: [[2.4, RB.a], [5.7, RB.b], [9.2, RB.end]],
+  gent: [[2.0, GT.st], [5.4, GT.gr], [8.4, GT.bo], [GT.bo + 2.3, GT.bo + RB.a], [GT.bo + 5.6, GT.bo + RB.b], [GT.bo + 9.1, GT.out], [GT.out + 2.4, GT.dawn], [GT.dawn + 3.3, GT.end]]
+}, PASSI = { bru: [BT.st, BT.at, BT.ch, BT.mp], gent: [GT.st, GT.gr, GT.bo, GT.out], lv1: [NT.lv1.end], tr1: [NT.tr1.end], lv3: [HB.cut], tr3: [HB.cut] }; // le scene dentro la stessa sosta, per il tocco
+for (const s of SOS) { s.tr = TAGLI[s.k] || (s.k[0] === 'w' && s.w ? [[{ w9: 4.1, wg: 4.3 }[s.k] || 3.7, s.end]] : null); s.st = PASSI[s.k] || []; }
+function montaggio(s, o, dt) { // l'istante della scena, con i tagli
+  if (S.sz) { const t = S.sz; S.sz = 0; return t; } const T = o + dt; if (s.k === 'wa') return T; // il Last Post non si taglia
+  const c = s.tr && s.tr.find(q => T >= q[0] && T < q[1]); if (c) return BEAT.hit || T >= c[0] + .62 ? c[1] : T; if (!BEAT.hit) return T;
+  const n = s.shot(T); for (let t = T; t < T + .3; t += .02) if (t >= s.end || s.shot(t) !== n) return t; return T; // un cambio d'inquadratura vicino si anticipa sull'accento
+}
+// nelle passeggiate la seconda metà si guarda da vicino: il monumento, o i loro visi se vengono verso di noi
+const VICINO = ['w2', 'w3', 'w4', 'w5', 'w8', 'wd', 'wf'];
+for (const s of SOS) if (VICINO.includes(s.k)) { const w = s.w; w.pt = 1; w.p = 0; SHOTS[w.k + 'b'] = () => { const x = w.mix, y = w.f; w.mix = w.fr ? .10 : lerp(x, 1, .72); w.f = y * (w.fr ? .52 : .64); wkShot(); w.mix = x; w.f = y; }; s.shot = () => w.p ? w.k + 'b' : w.k; }
+function wkVicino(T) { const w = SOS[S.sk].w; if (!w.pt) return; if (T < .6) w.p = 0; else if (!w.p && T > 1.7 && T < 3.1 && BEAT.hit) w.p = 1; }
+
+// ---- strade vuote: arrivati a un punto si stacca e si riprende più avanti. Velocità e strada restano le stesse
+const SALTI = [[1022, 1540], [2440, 2660], [4310, 4640], [5580, 5870], [7520, 8390], [10060, 10320], [11300, 11720], [12062, 12190], [Q.dinant.c + 250, Q.ieper.a - 230], [Q.ieper.c + 250, Q.leuven.a - 230], [LV1 + 240, BXD - 800], [BXD + 400, LV3 - 800], [Q.leuven2.c + 250, Q.bruges.a - 230],
+  [Q.bruges.c + 70, DBR - 210], [DBR + 110, B.sluis - 290], [Q.sluis.c + 70, Q.cadzand.a - 260], [Q.cadzand.c + 70, Q.breskens.a - 260], [Q.breskens.c + 70, Q.bruges2.a - 260], [ST1 + 240, B.gent - 430], [STOPD + 290, ST3 - 370], [Q.bruges3.c + 90, HY0 - 150]];
+const pronto = d => !nextReg(d, .6, 0) && !(job && job.r.d1 > d - 460 && job.r.d0 < d + 2600), saltoAt = d => SALTI.find(q => d < q[0] + 40 && q[1] - d < 1500);
+const preSalto = ms => { const q = S.on && !S.home && S.hy < 0 && saltoAt(S.d); return !!q && !work(q[1], ms, .6, 0); }; // prepara il paesaggio oltre il taglio; vero = ha ancora da fare
+let staccoG = false;
+function stacco(d) { // ci si ritrova più avanti, con un'altra inquadratura
+  const o = S.d; S.d = d; envAt = -1e9; shot = ''; staccoG = true; sgQ = []; sgD = d - 1; for (const t of traffic) if (t.on && t.d < d + 90) { t.on = false; t.g.visible = false; t.nl = null; } if (!railOn()) for (const s of SOS) if (!s.done && s.d > o && s.d < d) s.done = true; S.v = vArr(max(S.v, vMax(d) * .9));
+}
+function vArr(v) { const n = nextSos(); return n ? min(v, sqrt(3 * max(.05, n.d - S.d - .3))) : v; } // mai così forte da mancare la prossima sosta
+function salti() { const q = SALTI.find(c => S.d >= c[0] && S.d < c[1] - 110); if (q && (BEAT.hit || S.d > q[0] + S.v * S.eff * .62) && pronto(q[1])) stacco(q[1]); }
+
+// ---- un tocco: la scena dopo, come nelle storie
+const METE = [1640, 2960, 3500, 4940, LXD - 170];
+function avanti() {
+  if (!S.on || S.pause || S.hold || mapOn) return; if (S.film >= 0 || S.fin >= 0 && S.fin < FT.end) { $('skip').onclick(); return cenno(); } if (S.fin >= 0 || S.home) return;
+  cenno(); if (S.hy >= 0) { S.hy = max(S.hy, HT); return; } if (S.so >= 0) { const s = SOS[S.sk]; S.sz = s.st.find(t => t > S.so + .15) || s.end; return; }
+  const n = nextSos(), lim = n ? n.d : HY0; let t = lim - (railOn() ? 60 : 15); if (!railOn()) for (const m of [...METE, ...VOLO.map(([k, a]) => B[k] + a)]) if (m > S.d + 60 && m < t) t = m; else continue;
+  if (t < S.d + 10) { if (lim - S.d < 1.6) return; t = lim - .9; } pronto(t) ? stacco(t) : jump(t, 'la prossima tappa');
+}
+let ceT = 0, ceF = false;
+function cenno(txt) { const e = $('tocco'); e.textContent = txt || 'Avanti'; e.classList.toggle('sug', !!txt); e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); clearTimeout(ceT); ceT = setTimeout(() => e.classList.remove('on'), txt ? 5200 : 650); }
+function tocchi() {
+  const v = $('view'); let p = null; v.addEventListener('pointerdown', e => { p = e.isPrimary && e.button === 0 && $('ctl').hidden ? [e.clientX, e.clientY, performance.now()] : null; });
+  v.addEventListener('pointerup', e => { if (p && e.isPrimary && hypot(e.clientX - p[0], e.clientY - p[1]) < 8 && performance.now() - p[2] < 450) avanti(); p = null; }); v.addEventListener('pointercancel', () => { p = null; });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' && !$('mapD').open && $('alb').hidden) avanti(); });
+}
+
+// ---- la regia in strada: sull'accento si cambia, e nessuna inquadratura si ferma a lungo
+const LIBERE = ['chase', 'front', 'side', 'hero'], STRADA = new Set([...LIBERE, 'ruota', 'muso', 'sorvolo', 'sorpasso', 'drone', 'via', 'vines', 'vinesR', 'bard', 'blanc', 'low']);
+const GIRO = ['ruota', 'sorvolo', 'chase', 'muso', 'side', 'front', 'chase', 'hero'], GIROC = ['chase', 'muso', 'ruota', 'front']; let gi = 0, gy = '', attesa = 0;
+const sfila = () => { const k = (S.v - 26) * S.eff; return S.lane < -1.6 && k > 4 && traffic.some(t => { const s = (t.d - S.d) / k; return t.on && t.dir > 0 && !t.nl && s > .5 && s < 1.15; }); }; // stiamo per affiancare qualcuno
+function regia(n, dt) {
+  if (S.view || S.so >= 0 || S.film >= 0 || S.fin >= 0 || S.hy >= 0 || !S.on || railOn() || n === 'capote') { gy = ''; attesa = 0; staccoG = false; return n; }
+  const min = S.eff > 2.5 ? 2.3 : S.eff > 1.5 ? 3.4 : 6, vicinoS = SALTI.some(q => q[0] > S.d && q[0] < S.d + S.v * S.eff * 1.1), chiuso = !!inCity(S.d) || S.d > TUN[0] - 80 && S.d < TUN[1] + 20, L = chiuso ? GIROC : GIRO, altro = () => { let q; do q = L[gi++ % L.length]; while (q === gy || q === shot); return q; };
+  if (LIBERE.includes(n)) {
+    if (staccoG) gy = altro(); else if (!gy) gy = shot && STRADA.has(shot) && !LIBERE.includes(shot) ? altro() : n; else if (chiuso && !GIROC.includes(gy) && !LIBERE.includes(gy)) gy = altro(); else if (gy !== 'sorpasso' && shotT > .9 && !chiuso && !vicinoS && sfila()) { gy = 'sorpasso'; attesa = 9; }
+    else if (BEAT.hit && shotT > (gy === 'sorpasso' ? 1.2 : min) && LIBERE.includes(shotName(S.d + S.v * S.eff * 1.1)) && !vicinoS) gy = altro(); n = gy;
+  } else gy = '';
+  staccoG = false; if (n === shot) attesa = 0; else if (STRADA.has(n) && STRADA.has(shot) && !(BEAT.hit && shotT > .9) && (attesa += dt) < .7) return shot; return n;
+}
+Object.assign(SHOTS, {
+  ruota(p) { V3(wantP, p, -4.1, 1.72, .66); V3(wantT, p, 5.2, -.25, .76); wantF = 60; }, // rasoterra, accanto alla ruota posteriore
+  muso(p, t) { V3(wantP, p, 4.3, 1.75 - t * .06, .58); V3(wantT, p, -.6, -.15, .72); wantF = camera.aspect < 1 ? 50 : 46; },
+  sorvolo(p, t) { const k = clamp(t / 2.3, 0, 1), e = k * k * (3 - 2 * k); V3(wantP, p, lerp(-21, 7.2, e), lerp(-5.5, -2.5, e) - 2.4 * sin(PI * e), lerp(9.5, 1.55, ss(.08, 1, k))); V3(wantT, p, lerp(5, 0, e), 0, .85); wantF = lerp(56, 46, e); }, // il drone scende, sorpassa la cabrio e si gira a guardarla
+  sorpasso(p, t) { const P = camera.aspect < 1; V3(wantP, p, -6.8 + t * .5, P ? 1.0 : 1.35, 1.75); V3(wantT, p, 9, P ? 1.5 : 1.9, .6); wantF = 60; } // l'altra auto si avvicina e sfila sulla destra
+});
 
 // ===================== stato del viaggio =====================
-const S = { film: -1, fin: -1, so: -1, sk: 0, pre: -1, hy: -1, hop: -1, home: false, d: START, hold: false, v: 0, lane: 0, laneV: 0, on: false, pause: false, rate: 6, eff: 1, view: 0, end: false, t: 0, brake: 0, roll: 0, pitch: 0, inT: 0, snd: true, low: false, yaw: .6, tilt: .22, dist: 7 };
+const S = { film: -1, fin: -1, so: -1, sz: 0, sk: 0, pre: -1, hy: -1, hop: -1, home: false, d: START, hold: false, v: 0, lane: 0, laneV: 0, on: false, pause: false, rate: 6, eff: 1, view: 0, end: false, t: 0, brake: 0, roll: 0, pitch: 0, inT: 0, snd: true, low: false, yaw: .6, tilt: .22, dist: 7 };
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const envMats = [];                                              // materiali dell'auto: riflessi regolabili a parte in galleria
 
@@ -2652,7 +2727,7 @@ const PLAN = [ // [metro, inquadratura] della regia automatica
   [3190, 'side'], [3290, 'low'], [3400, 'front'], [3480, 'chase'], [3535, 'blanc'], [4000, 'hero'], [4030, 'via'], [4290, 'chase'], [4560, 'side'], [4720, 'chase'], [4990, 'vines'], [5335, 'vinesR'], [5490, 'chase'], [5900, 'drone'], [6360, 'chase'], [6500, 'low'], [6562, 'front'], [6610, 'chase'], [6745, 'front'], [6775, 'chase'], [6985, 'low'], [7060, 'chase'], [7160, 'front'], [7215, 'chase'], [7290, 'drone'], [7600, 'chase'],
   [7800, 'hero'], [7960, 'chase'], [8160, 'side'], [8330, 'low'], [8520, 'chase'], [8800, 'drone'], [9260, 'chase'], [9420, 'low'], [9490, 'front'], [9530, 'chase'], [9640, 'low'], [9688, 'chase'], [9724, 'orbit'], [9808, 'chase'], [9996, 'drone'], [10200, 'chase'], [10440, 'hero'], [10600, 'chase'], [LXD - 150, 'chase'], [LXD + 8, 'chase'], [LXD + 60, 'front'], [LXD + 150, 'chase'], [11300, 'side'], [11480, 'chase']
 ];
-for (const q of DET.slice(3)) { PLAN.push([q.a - 100, 'drone'], [q.b - 90, 'chase']); if (q.c < END) { const nx = DET[DET.indexOf(q) + 1]?.a ?? HY0, L = nx - q.e; PLAN.push([q.c + 40, 'drone'], [q.e - 110, 'chase'], [q.e + L * .16, DET.indexOf(q) % 2 ? 'front' : 'hero'], [q.e + L * .34, 'chase'], [q.e + L * .52, 'side'], [q.e + L * .72, 'chase']); } }
+for (const q of DET.slice(3)) { PLAN.push([q.a - 100, 'drone'], [q.b - 90, 'chase']); if (q.c < END) { const nx = DET[DET.indexOf(q) + 1]?.a ?? HY0, L = nx - q.e; PLAN.push([q.c + 40, 'chase'], [q.e + L * .16, DET.indexOf(q) % 2 ? 'front' : 'hero'], [q.e + L * .34, 'chase'], [q.e + L * .52, 'side'], [q.e + L * .72, 'chase']); } }
 for (const s of SIGHTS) if (s.gate && s.d > 9900) PLAN.push([s.d - 48, 'low'], [s.d + 22, 'front'], [s.d + 58, 'chase']);
 PLAN.push([B.dinant - 180, 'chase'], [B.breskens + 60, 'sea'], [B.breskens + 200, 'chase'], [B.breskens + 300, 'sea'], [B.breskens + 380, 'chase'], [STOPD - 90, 'chase'], [STOPD - 34, 'fin'], [STOPD + 10, 'chase'], [DJD - 14, 'dij'], [DJD + 9, 'chase'], [NAD - 12, 'nan'], [NAD + 8, 'orbit'], [BSD - 14, 'self'], [BSD + 9, 'chase'], [FRD - 13, 'sosta'], [FRD + 8, 'chase'], [CZD - 15, 'mare'], [CZD + 9, 'chase']); for (const [k, a, z] of VOLO) { const d0 = B[k] + a, d1 = B[k] + z; for (let i = PLAN.length - 1; i >= 0; i--) if (PLAN[i][0] >= d0 && PLAN[i][0] < d1) PLAN.splice(i, 1); PLAN.push([d0, 'volo:' + k], [d1, 'chase']); }
 PLAN.push([B.leuven + 196, 'front'], [B.leuven + 286, 'chase']); PLAN.sort((a, b) => a[0] - b[0]);
@@ -2662,7 +2737,7 @@ function shotName(d) {
   for (const s of SIGHTS) if (s.side && !s.road && d > s.d - 34 && d < s.d + 20) return 'sight:' + SIGHTS.indexOf(s);
   let r = 'chase'; for (const p of PLAN) if (d >= p[0]) r = p[1]; return r;
 }
-let roofMv = 0, roofSnap = false; const FILM = 8.6; let filmA = 2.55; const _w = new THREE.Vector3(), camP = new THREE.Vector3(), camT = new THREE.Vector3(), wantP = new THREE.Vector3(), wantT = new THREE.Vector3(); const FILL = ['chase', 'front', 'side', 'hero']; let shotV = 0, shot = '', shotT = 0, wantF = 50;
+let roofMv = 0, roofSnap = false; const FILM = 8.6; let filmA = 2.55; const _w = new THREE.Vector3(), camP = new THREE.Vector3(), camT = new THREE.Vector3(), wantP = new THREE.Vector3(), wantT = new THREE.Vector3(); let shot = '', shotT = 0, wantF = 50;
 const V3 = (o, p, f, r, u) => o.set(p.x + p.fx * f + p.rx * r, p.y + u, p.z + p.fz * f + p.rz * r);
 const along = (o, d, r, u) => { const p = way(d); return V3(o, p, 0, S.lane + r, u); };
 function frame(name, p, t) { // p = posizione dell'auto; riempie wantP / wantT / wantF
@@ -2707,10 +2782,10 @@ function frame(name, p, t) { // p = posizione dell'auto; riempie wantP / wantT /
   }
 }
 function moveCamera(p, dt) {
-  let n = shotName(S.d); if (n !== shot && !S.view && !shotV && (S.eff > 1.2 && shotT < 2.6 || shotName(S.d + S.v * S.eff * 1.5) !== n) && FILL.includes(shot) && (FILL.includes(n) || n === 'drone' || n === 'via')) n = shot; shotV = S.view; // a 4× niente stacchi troppo fitti
+  const n = regia(shotName(S.d), dt);
   const cut = n !== shot; if (cut) { shot = n; shotT = 0; } shotT += dt;
   frame(n, p, shotT); const gy = S.d > TUN[0] - 40 && S.d < TUN[1] + 40 ? p.y : terrain(wantP.x - roadX(-wantP.z), -wantP.z); if (wantP.y < gy + .5) wantP.y = gy + .5;
-  const k = cut ? 1 : 1 - exp(-dt * (n === 'chase' || n === 'low' ? 14 : 9));
+  const k = cut ? 1 : 1 - exp(-dt * (['chase', 'low', 'ruota', 'muso', 'sorvolo'].includes(n) ? 14 : 9));
   // la posizione segue l'auto rigidamente, si ammorbidisce solo lo scarto
   if (cut) { camP.copy(wantP).sub(car.position); camT.copy(wantT).sub(car.position); } else { camP.lerp(_p.copy(wantP).sub(car.position), k); camT.lerp(_p.copy(wantT).sub(car.position), k); }
   camera.position.copy(camP).add(car.position); const sh = reduced ? 0 : S.v / 36 * .006; camera.position.y += sin(S.t * 31) * sh * .5; camera.position.x += sin(S.t * 23) * sh * .5;
@@ -2843,7 +2918,7 @@ function sound() {
   if (S.d < TUN[1] - 700) A.big = 0; else if (!A.big && tune === 'nt' && live && S.d > TUN[1] - S.v * S.eff * 1.5) { A.big = 1; A.next = max(A.next, t + .05); A.next += rullata(A.next); A.step = 0; }
   while (A.next < t + .35) { // si cambia tema solo a fine battuta, con un respiro in mezzo
     const z = S.hy >= 0 || S.home ? 'it' : zone(S.d); if (z !== tune && (!tune || A.step % TUNES[tune].n === 0)) { A.next += tune ? .7 : 0; tune = z; A.step = 0; }
-    if (live || S.end) A.next += beat(tune, A.step, A.next, S.d > Q.bruges2.a && S.d < ST1 + 1); else A.next += .2; if (live || S.end) A.step++;
+    if (live || S.end) battere(tune, A.step, A.next); if (live || S.end) A.next += beat(tune, A.step, A.next, S.d > Q.bruges2.a && S.d < ST1 + 1); else A.next += .2; if (live || S.end) A.step++;
   }
 }
 
@@ -2888,7 +2963,7 @@ function hud() {
 }
 function jump(d, name) { // si cambia zona a schermo scuro, mentre il paesaggio nuovo si prepara
   if (S.hold) return; S.hold = true; const F = $('fade'), say = p => { F.textContent = 'Preparo ' + (name || 'la strada') + '… ' + Math.round(p * 100) + '%'; }; F.textContent = ''; F.style.opacity = 1;
-  setTimeout(async () => { const H = d === HE; await ensure(H ? START : d, say); if (H) d = START - 34; S.d = d; S.v = vMax(d) * .9; S.lane = S.laneV = 0; S.end = false; S.pause = false; roofSnap = true; finStop(); sosStop(); if (H) { if (S.film >= 0) endFilm(); homeStart(); } else if (d === START) startFilm(); else if (S.film >= 0) endFilm(); labels(); for (const t of traffic) { t.on = false; t.g.visible = false; } shot = ''; envAt = -1e9; S.hold = false; setTimeout(() => { F.style.opacity = 0; }, 120); }, 380);
+  setTimeout(async () => { const H = d === HE; await ensure(H ? START : d, say); if (H) d = START - 34; S.d = d; S.v = vMax(d) * .9; S.lane = S.laneV = 0; S.end = false; S.pause = false; roofSnap = true; finStop(); sosStop(); if (!H) S.v = vArr(S.v); if (H) { if (S.film >= 0) endFilm(); homeStart(); } else if (d === START) startFilm(); else if (S.film >= 0) endFilm(); labels(); for (const t of traffic) { t.on = false; t.g.visible = false; } shot = ''; envAt = -1e9; S.hold = false; setTimeout(() => { F.style.opacity = 0; }, 120); }, 380);
 }
 function labels() { $('pause').textContent = S.end ? 'Rivedi il viaggio' : S.pause ? 'Riprendi' : 'Pausa'; $('rate').textContent = 'Velocità ' + S.rate + '×'; $('cam').textContent = 'Vista: ' + VIEWS[S.view]; $('snd').textContent = 'Audio: ' + (S.snd ? 'sì' : 'no'); $('qual').textContent = 'Grafica: ' + (S.low ? 'leggera' : 'alta'); }
 { const L = $('line'); STOPS.forEach(([n, d, to, k], i) => { const b = document.createElement('button'); b.id = 'stop-' + k; b.textContent = n; b.style.left = LP[i][1] + '%'; b.setAttribute('aria-label', 'Vai a ' + n + ({ leuven2: ', ritorno', bruges2: ', secondo passaggio', bruges3: ', terzo passaggio', torino2: ', ritorno a casa' }[k] || '')); b.onclick = () => jump(to, n); L.append(b); const u = document.createElement('u'); u.style.left = LP[i][1] + '%'; L.append(u); });
@@ -2931,7 +3006,7 @@ function step(dt, rt = dt) { // dt = tempo del viaggio, rt = tempo vero (vento, 
   S.t += rt; const run = S.on && !S.pause && !S.hold && S.film < 0 && S.hy < 0 && !S.home; if (run) {
     let t = min(vMax(S.d), vMax(S.d + S.v * 1.1), vMax(S.d + S.v * 2)); const sn = nextSos(); if (sn) { const l2 = sn.d - S.d; t = min(t, sqrt(max(0, 2 * 1.6 * (l2 - .1)))); if (l2 < .4) { t = 0; if (S.so < 0) { S.so = 0; S.sk = SOS.indexOf(sn); } } } if (S.d >= HY0) { hyStart(); return step(0, 0); }
     const a = clamp((t - S.v) * 1.4, -4.5, 3.2); S.v = max(0, S.v + a * dt); if (S.end || S.so >= 0) S.v = 0; S.brake = a < -.6 || S.end || S.so >= 0 ? 1 : 0; S.pitch = lerp(S.pitch, clamp(a * .006, -.022, .016), 1 - exp(-dt * 4));
-    S.d += S.v * dt / pathAt(S.d).L; moveTraffic(dt);
+    S.d += S.v * dt / pathAt(S.d).L; if (S.so < 0) salti(); moveTraffic(dt);
   }
   car.visible = !carOut(); const p = way(S.d), q = way(S.d + 3); if (S.lane) { p.x += p.rx * S.lane; p.z += p.rz * S.lane; }
   car.position.set(p.x, p.y + .012, p.z); const latH = S.v > 1 ? Math.atan(S.laneV / max(S.v, 6)) : 0, yaw = Math.atan2(-p.fx, -p.fz) - latH; car.rotation.order = 'YXZ'; car.rotation.set(p.pitch, yaw, 0);
@@ -2943,7 +3018,7 @@ function step(dt, rt = dt) { // dt = tempo del viaggio, rt = tempo vero (vento, 
 }
 // ===================== partenza da film =====================
 function startFilm() { ALB.forEach(e => { e.hit = false; e.cv = null; }); S.film = 0; S.pre = 0; S.v = 0; filmA = 2.55 + sin(S.t * .12) * .42; setRoof(0); CM.led.emissiveIntensity = .25; A.crank = 0; panels(false); }
-function endFilm() { preStop(); S.film = -1; setRoof(1); CM.led.emissiveIntensity = 1.9; panels(true); labels(); }
+function endFilm() { preStop(); S.film = -1; setRoof(1); CM.led.emissiveIntensity = 1.9; panels(true); labels(); if (!ceF && S.on) { ceF = true; cenno('Un tocco sullo schermo per andare avanti'); } }
 const roofTo = () => RAIN.value > .3 || S.d > Q.leuven.a && S.d < LV3 + 9 ? 0 : 1; // resta chiusa finché l'auto è parcheggiata a Leuven
 function roofTick(dt) { // quando comincia a piovere la capote si chiude, quando smette si riapre
   if (roofSnap) { roofSnap = false; setDay(S.d); roofMv = 0; return setRoof(roofTo()); }
@@ -2966,7 +3041,7 @@ function keepAwake() {
 setInterval(keepAwake, 1000); document.addEventListener('visibilitychange', keepAwake);
 let last = 0, slow = 0, seen = 0, shF = 0, wk = 0;
 function loop(ts) {
-  requestAnimationFrame(loop); const raw = (ts - last) / 1000; last = ts; if (S.hold) { sound(); return; } const dt = clamp(raw, .001, .15), w0 = wk; { const u = nextReg(S.d, .42, 0); wk = 0; if (!work(S.d, u ? 26 : S.on ? 2 + S.rate * 2.5 : 10) || workMs > 1) wk = workMs; else preload(S.so >= 0 || S.hy >= 0 ? 20 : 11); } if (shF % 90 === 0) release(S.d); for (const q of SPIN) q.o.rotation.z += dt * q.v; if (!S.pause) { if (S.film >= 0) film(dt); else if (S.on) roofTick(dt); hyTick(dt); finTick(dt); sosTick(dt); wipeTick(dt); swanTick(); ferryTick(); bikesTick(); } const p = advance(dt);
+  requestAnimationFrame(loop); const raw = (ts - last) / 1000; last = ts; if (S.hold) { sound(); return; } const dt = clamp(raw, .001, .15), w0 = wk; { const u = nextReg(S.d, .42, 0); wk = 0; if (!work(S.d, u ? 26 : S.on ? 2 + S.rate * 2.5 : 10) || workMs > 1) wk = workMs; else if (!preSalto(S.so >= 0 ? 20 : 11)) preload(S.so >= 0 || S.hy >= 0 ? 20 : 11); } if (shF % 90 === 0) release(S.d); for (const q of SPIN) q.o.rotation.z += dt * q.v; if (!S.pause) { if (S.film >= 0) film(dt); else if (S.on) roofTick(dt); beatTick(dt); hyTick(dt); finTick(dt); sosTick(dt); wipeTick(dt); swanTick(); ferryTick(); bikesTick(); } const p = advance(dt);
   railTick(); extraTick(); battTick(); boatTick(); tgvTick(); gullTick(); showTick(); moveCamera(p, dt); cull(S.d); light(dt); shF++; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = shF % (S.low ? 3 : 2) === 0 || shotT < .1; hud(); sound(); if (hyPass) { hyPass.enabled = HYF.k.value > .01; hyPass.uniforms.k.value = HYF.k.value; hyPass.uniforms.t.value = HYF.t.value; hyPass.uniforms.asp.value = camera.aspect; } composer ? composer.render(dt) : renderer.render(scene, camera); if (snapQ) polaroid(); albSnap();
   // la grafica resta quella scelta; se il computer fatica davvero la risoluzione cala una volta sola, di poco
   if (raw < .4 && !document.hidden && w0 < 1.5 && wk < 1.5) { seen++; slow = lerp(slow, raw, .03); if (seen > 160 && slow > .048 && prK > .95) { seen = 60; prK *= .88; size(); } }
@@ -2988,6 +3063,6 @@ const noSun = m => { // materiali dentro la galleria: niente sole né cielo, sol
 })();
 goBtn.onclick = () => { window.__partito = true; initAudio(); S.on = true; $('start').style.opacity = 0; setTimeout(() => { $('start').hidden = true; }, 700); startFilm(); labels(); };
 $('skip').onclick = () => { if (S.film >= 0) { shot = ''; endFilm(); } else if (S.fin >= 0 && S.fin < FT.end) { S.fin = max(S.fin < FT.pose ? FT.pose - .01 : FT.end, S.fin); shot = ''; } };
-$('again').onclick = () => jump(START, 'Torino');
-if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') window.__v = { LPO, LPD, LX, LXD, CHD, BT, PR, bagT: () => bagT, squillo, TOUR, TBOAT, RB, BD, ride, horn, ALB, CND, CN, SN, albOpen, placeSnd, footfall, toll, dring, moo, puff, rullata, BIKES, NLS, DBR, WK, LA, BA, SLD, GG, LV1, BXD, LV3, STOPD, ST1, ST3, railOn, TR, GT, HOPS, KEEP, HY0, HE, END, DJD, NAD, BSD, BATT, FT2: FT, ready, homeStart, hyStart, finTick, hyTick, vd, KM, VALS: () => [VAL, VAL2], HUG, PT, SM, SOS, CZD, BWD, duoG: () => duo, hood: setHood, FRD, SO, sosTick, GULL, FERRY, SHOW, showK, seaNear, TG, SWANS, tgvNose, tgvNear, awake: () => [!!wl, wlBusy, !!navigator.wakeLock], FT, FW, duo: () => duo, RAIN, setWipe, tune: () => [tune, A.step, ac && ac.state], TUNES, beat, initAudio, setAC: x => { const o = ac; ac = x; return o; }, A, film: () => S.film, setRoof: t => setRoof(t), startFilm, endFilm, nextReg, sg: () => [sgI, cdI], B, Q, REG, renderInfo: () => renderer.info, go: async (d, v = 0, t = 0) => { if (S.film >= 0) endFilm(); finStop(); preStop(); S.end = false; S.d = d; sosStop(); setDay(d); roofMv = 0; setRoof(RAIN.value > .3 ? 0 : 1); S.hold = true; await ensure(d); S.hold = false; S.on = true; S.pause = true; S.view = v; S.d = d; S.v = vMax(d); shot = ''; envAt = -1e9; cull(d); $('start').hidden = true; $('bar').hidden = $('top').hidden = $('mini').hidden = false; release(d); }, S, STOPD, camera_: camera, jump, scene, renderer, camera, SIGHTS, CART, step, advance, traffic, shot: () => shot };
+tocchi(); $('again').onclick = () => jump(START, 'Torino');
+if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') window.__v = { loop, SALTI, BEAT, TAGLI, stacco, avanti, pronto, regia, nextSos, sosStop, moveCamera, light, hud, SHOTS, VICINO, gy: () => gy, LPO, LPD, LX, LXD, CHD, BT, PR, bagT: () => bagT, squillo, TOUR, TBOAT, RB, BD, ride, horn, ALB, CND, CN, SN, albOpen, placeSnd, footfall, toll, dring, moo, puff, rullata, BIKES, NLS, DBR, WK, LA, BA, SLD, GG, LV1, BXD, LV3, STOPD, ST1, ST3, railOn, TR, GT, HOPS, KEEP, HY0, HE, END, DJD, NAD, BSD, BATT, FT2: FT, ready, homeStart, hyStart, finTick, hyTick, vd, KM, VALS: () => [VAL, VAL2], HUG, PT, SM, SOS, CZD, BWD, duoG: () => duo, hood: setHood, FRD, SO, sosTick, GULL, FERRY, SHOW, showK, seaNear, TG, SWANS, tgvNose, tgvNear, awake: () => [!!wl, wlBusy, !!navigator.wakeLock], FT, FW, duo: () => duo, RAIN, setWipe, tune: () => [tune, A.step, ac && ac.state], TUNES, beat, initAudio, setAC: x => { const o = ac; ac = x; return o; }, A, film: () => S.film, setRoof: t => setRoof(t), startFilm, endFilm, nextReg, sg: () => [sgI, cdI], B, Q, REG, renderInfo: () => renderer.info, go: async (d, v = 0, t = 0) => { if (S.film >= 0) endFilm(); finStop(); preStop(); S.end = false; S.d = d; sosStop(); setDay(d); roofMv = 0; setRoof(RAIN.value > .3 ? 0 : 1); S.hold = true; await ensure(d); S.hold = false; S.on = true; S.pause = true; S.view = v; S.d = d; S.v = vMax(d); shot = ''; envAt = -1e9; cull(d); $('start').hidden = true; $('bar').hidden = $('top').hidden = $('mini').hidden = false; release(d); }, S, STOPD, camera_: camera, jump, scene, renderer, camera, SIGHTS, CART, step, advance, traffic, shot: () => shot };
 </script></body></html>

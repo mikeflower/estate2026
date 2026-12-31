@@ -2,8 +2,8 @@
 const lookBack = (H, x, y) => H.rotation.set(x, y, 0), sit = p => p.legs.forEach(([h, k]) => { h.rotation.x = 1.46; k.rotation.x = -1.42; });
 const upHand = (o, p, i, e = 0) => { const [h, k] = p.arms[i]; o.rotation.set(-(h.rotation.x + k.rotation.x) + e, 0, 0); }; // tazze e borse restano diritte
 // ---- Ieper: ogni sera alle 20 il Last Post sotto la Porta di Menin
-const LPD = B.ieper + 57, LPO = { near: 3.6, face: 8.0, end: 13.0, g: null, arms: [], pet: null, cap: null, hair: null }, LPC = CAP('Ieper', 'ore 20, il Last Post');
-const LPN = [[1.9, 58, .22], [2.14, 65, 1.7], [4.1, 58, .22], [4.34, 65, 1.7], [6.3, 65, .28], [6.6, 70, .28], [6.9, 74, 1.5], [8.6, 70, .3], [8.9, 65, .3], [9.2, 70, 3.2]]; // quando, nota, durata
+const LPD = B.ieper + 57, LPO = { near: 2.4, face: 5.2, end: 9.2, g: null, arms: [], pet: null, cap: null, hair: null }, LPC = CAP('Ieper', 'ore 20, il Last Post');
+const LPN = [[.9, 58, .22], [1.14, 65, 1.7], [3.1, 65, .28], [3.4, 70, .28], [3.7, 74, 1.5], [5.4, 70, .3], [5.7, 65, .3], [6.0, 70, 2.8]]; // quando, nota, durata
 function squillo(m, dur) { // tre trombe insieme: note naturali, attacco morbido e un po' di eco sotto la volta
   if (!ac || !S.snd) return; const t = ac.currentTime + .01, g = ac.createGain(), f = ac.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = .8; f.frequency.setValueAtTime(500, t); f.frequency.linearRampToValueAtTime(2300, t + .09); f.frequency.linearRampToValueAtTime(1500, t + dur);
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.075, t + .05); g.gain.setValueAtTime(.068, t + max(.08, dur - .12)); g.gain.exponentialRampToValueAtTime(.0004, t + dur + .16); f.connect(g); g.connect(A.mast); if (A.rev) g.connect(A.rev);
@@ -27,9 +27,9 @@ function makeLastPost() {
 }
 function lastTick(T, o) {
   for (const c of [LPO.near, LPO.face]) if (o < c && T >= c) envAt = -1e9; S.cap = LPC; S.d = LPD - 8; S.day = B.ieper + 418; showDuo(true); for (const [t, m, l] of LPN) if (o < t && T >= t) squillo(m, l);
-  const up = ss(1.0, 1.75, T) * (1 - ss(12.5, 13, T)); LPO.arms.forEach((a, i) => { a.rotation.x = lerp(1.15, 0, ss(0, 1, clamp(up * 1.25 - i * .08, 0, 1))) + sin(T * 1.4 + i) * .006; });
-  hug(roadX(LPD - 8) + OFF + 1.9, .02, LPD - 8, .16, T + .3); const m = duo.m, w = duo.w; LPO.back.visible = T >= LPO.face; m.arms[0][0].rotation.set(.30, 0, .02); m.arms[0][1].rotation.set(1.42, 0, .70); m.arms[1][0].rotation.set(-.30, 0, .34); m.arms[1][1].rotation.set(.05, 0, .10); w.arms[0][0].rotation.set(.05, 0, -.02); w.arms[1][0].rotation.set(.25, 0, .10); w.arms[1][1].rotation.set(1.35, 0, -.75); m.H.rotation.x = .05 + .07 * ss(6.5, 8.5, T); w.H.rotation.x = .02;
-  const im = LPO.pet; for (let i = 0; i < 130; i++) { const h = q => { const v = sin(i * 12.99 + q * 78.23) * 43758.5; return v - floor(v); }, t = T - 5.4 - h(1) * 5.5, on = t > 0 ? 1 : 0, fy = max(.03, 9.5 - t * (1.5 + h(2) * .5)), fl = fy > .04 ? 1 : 0; _e.set(fl * (t * (1.2 + h(3)) + i) - (1 - fl) * PI / 2, i, fl * sin(t * 2 + i) * .8); im.setMatrixAt(i, _m.compose(_p.set(roadX(LPD - 5) + OFF + (h(4) - .5) * 7.4 + sin(t * 1.3 + i) * .30 * fl, fy, -(LPD - 9.5 + h(5) * 8.6) + cos(t * 1.1 + i * 2) * .25 * fl), _q.setFromEuler(_e), _s.setScalar(on))); } im.instanceMatrix.needsUpdate = true;
+  const up = ss(.5, 1.2, T) * (1 - ss(8.8, 9.2, T)); LPO.arms.forEach((a, i) => { a.rotation.x = lerp(1.15, 0, ss(0, 1, clamp(up * 1.25 - i * .08, 0, 1))) + sin(T * 1.4 + i) * .006; });
+  hug(roadX(LPD - 8) + OFF + 1.9, .02, LPD - 8, .16, T + .3); const m = duo.m, w = duo.w; LPO.back.visible = T >= LPO.face; m.arms[0][0].rotation.set(.30, 0, .02); m.arms[0][1].rotation.set(1.42, 0, .70); m.arms[1][0].rotation.set(-.30, 0, .34); m.arms[1][1].rotation.set(.05, 0, .10); w.arms[0][0].rotation.set(.05, 0, -.02); w.arms[1][0].rotation.set(.25, 0, .10); w.arms[1][1].rotation.set(1.35, 0, -.75); m.H.rotation.x = .05 + .07 * ss(4, 5.6, T); w.H.rotation.x = .02;
+  const im = LPO.pet; for (let i = 0; i < 130; i++) { const h = q => { const v = sin(i * 12.99 + q * 78.23) * 43758.5; return v - floor(v); }, t = T - 1.6 - h(1) * 5.5, on = t > 0 ? 1 : 0, fy = max(.03, 9.5 - t * (1.5 + h(2) * .5)), fl = fy > .04 ? 1 : 0; _e.set(fl * (t * (1.2 + h(3)) + i) - (1 - fl) * PI / 2, i, fl * sin(t * 2 + i) * .8); im.setMatrixAt(i, _m.compose(_p.set(roadX(LPD - 5) + OFF + (h(4) - .5) * 7.4 + sin(t * 1.3 + i) * .30 * fl, fy, -(LPD - 9.5 + h(5) * 8.6) + cos(t * 1.1 + i * 2) * .25 * fl), _q.setFromEuler(_e), _s.setScalar(on))); } im.instanceMatrix.needsUpdate = true;
 }
 SOS.push({ k: 'wa', d: B.ieper + 400, ft: 1, ch: 1, end: LPO.end, tick: lastTick, shot: T => T < LPO.near ? 'lp1' : T < LPO.face ? 'lp2' : 'lp3', done: false });
 

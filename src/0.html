@@ -71,6 +71,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #fade{position:fixed;inset:0;background:#0a1018;opacity:0;pointer-events:none;transition:opacity .35s;display:grid;place-items:center;font-weight:600;font-size:18px}
 #flash{position:fixed;inset:0;background:#fffdf6;opacity:0;pointer-events:none}
 #skip{position:fixed;right:16px;bottom:16px}
+#tocco{position:fixed;left:50%;bottom:126px;translate:-50% 0;max-width:calc(100vw - 32px);width:max-content;text-align:center;background:rgba(16,24,34,.82);border-radius:10px;padding:9px 16px 8px;font-size:17px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s}#tocco.on{opacity:1}
 #cred{position:fixed;left:0;top:0;bottom:0;width:min(620px,100vw);padding:44px 24px 24px max(24px,4vw);display:flex;flex-direction:column;align-items:flex-start;background:linear-gradient(90deg,rgba(8,14,22,.78),rgba(8,14,22,.62) 38%,rgba(8,14,22,.22) 72%,transparent);pointer-events:none}
 #cred h2{margin:0;font-size:clamp(34px,5vw,46px);line-height:1;font-weight:800}#cred>p{margin:8px 0 18px;font-size:19px;font-weight:600}
 #credW{flex:1;width:100%;max-width:300px;overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
@@ -144,6 +145,7 @@ svg text{font-family:Overpass,Arial,sans-serif}.nat{font-size:17px;font-weight:6
 <div id="albS"></div><div id="albC"><svg id="albB" role="img" aria-label="Le tappe in Belgio e Olanda"></svg><svg id="albA" role="img" aria-label="Il percorso da Torino a Gent e ritorno"></svg></div><div id="albD"></div>
 <button id="albZ" hidden aria-label="Chiudi la foto"><canvas></canvas><span></span></button></div>
 <button id="skip" hidden>Salta</button>
+<div id="tocco" aria-live="polite"></div>
 <div id="flash"></div>
 <div id="pola" aria-hidden="true"><canvas width="640" height="640"></canvas><p>Al faro di Breskens, estate 2026</p></div>
 <div id="fade"></div>
