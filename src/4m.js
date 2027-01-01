@@ -2,7 +2,7 @@
 const lookBack = (H, x, y) => H.rotation.set(x, y, 0), sit = p => p.legs.forEach(([h, k]) => { h.rotation.x = 1.46; k.rotation.x = -1.42; });
 const upHand = (o, p, i, e = 0) => { const [h, k] = p.arms[i]; o.rotation.set(-(h.rotation.x + k.rotation.x) + e, 0, 0); }; // tazze e borse restano diritte
 // ---- Ieper: ogni sera alle 20 il Last Post sotto la Porta di Menin
-const LPD = B.ieper + 57, LPO = { near: 2.4, face: 5.2, end: 9.2, g: null, arms: [], pet: null, cap: null, hair: null }, LPC = CAP('Ieper', 'ore 20, il Last Post');
+const LPD = B.ieper + 57, LPO = { near: 2.4, face: 5.2, end: 9.2, g: null, arms: [], pet: null }, LPC = CAP('Ieper', 'ore 20, il Last Post');
 const LPN = [[.9, 58, .22], [1.14, 65, 1.7], [3.1, 65, .28], [3.4, 70, .28], [3.7, 74, 1.5], [5.4, 70, .3], [5.7, 65, .3], [6.0, 70, 2.8]]; // quando, nota, durata
 function squillo(m, dur) { // tre trombe insieme: note naturali, attacco morbido e un po' di eco sotto la volta
   if (!ac || !S.snd) return; const t = ac.currentTime + .01, g = ac.createGain(), f = ac.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = .8; f.frequency.setValueAtTime(500, t); f.frequency.linearRampToValueAtTime(2300, t + .09); f.frequency.linearRampToValueAtTime(1500, t + dur);
@@ -22,13 +22,12 @@ function makeLastPost() {
   for (const [u, dd] of [[-1.15, 0], [0, .35], [1.15, 0]]) { const [G, a] = trombettiere(); G.position.set(X + u, y, -(LPD + dd)); LPO.g.add(G); LPO.arms.push(a); }
   const L = []; for (const s of [-1, 1]) for (let i = 0; i < 13; i++) { const r = i % 2, d = LPD - 9.4 + floor(i / 2) * 1.35 + r * .6 + rr(-.15, .15); L.push([d, OFF + s * (4.1 + r * .85 + rr(-.12, .12)), s < 0 ? PI / 2 + .55 : -PI / 2 - .55, .02, .15]); } const n0 = L.length; for (const [a, u] of [[2.2, 3.9], [2.6, .4], [3.4, 2.1], [3.6, -1.2], [4.4, 3.2], [4.7, .7], [5.2, -2.4], [5.6, 4.6], [6.3, 1.7], [3.0, 5.4], [6.6, -.6]]) L.push([LPD - 8 - a, OFF + u, PI + rr(-.2, .2), .02, .15]); seed = 4711; const folla = l => { const n = chunks.length, it = peopleG(l); while (!it.next().done); const G = new THREE.Group(); chunks.splice(n).forEach(q => { q.g.visible = true; G.add(q.g); }); LPO.g.add(G); return G; }; folla(L.slice(0, n0)); LPO.back = folla(L.slice(n0));
   const pg = new THREE.CircleGeometry(.045, 7).scale(1, .75, 1), im = LPO.pet = new THREE.InstancedMesh(pg, mm(0xd01420, .7, 0, { side: THREE.DoubleSide, emissive: 0x500408, emissiveIntensity: .5 }), 130); im.frustumCulled = false; im.castShadow = false; LPO.g.add(im); LAMPS.push([LPD + 5, OFF], [LPD - 5, OFF - 6.6]);
-  LPO.hair = add(duo.m.H, new THREE.SphereGeometry(1, 30, 18, 0, 2 * PI, 0, PI * .56), CM.hairM, 0, .012, .012, .30, 0, 0, .084, .118, .103); LPO.hair.visible = false; LPO.on = duo.m.H.children.filter(o => [CM.cap, CM.cap2, CM.white].includes(o.material)); // a capo scoperto
-  const c = LPO.cap = new THREE.Group(); cappello(c, CM.cap, CM.cap2, 1); bake(c); c.position.set(.02, -.33, -.05); c.rotation.set(-1.2, .2, .2); c.visible = false; duo.m.arms[0][1].add(c); seed = sd;
+  seed = sd;
 }
 function lastTick(T, o) {
   for (const c of [LPO.near, LPO.face]) if (o < c && T >= c) envAt = -1e9; S.cap = LPC; S.d = LPD - 8; S.day = B.ieper + 418; showDuo(true); for (const [t, m, l] of LPN) if (o < t && T >= t) squillo(m, l);
   const up = ss(.5, 1.2, T) * (1 - ss(8.8, 9.2, T)); LPO.arms.forEach((a, i) => { a.rotation.x = lerp(1.15, 0, ss(0, 1, clamp(up * 1.25 - i * .08, 0, 1))) + sin(T * 1.4 + i) * .006; });
-  hug(roadX(LPD - 8) + OFF + 1.9, .02, LPD - 8, .16, T + .3); const m = duo.m, w = duo.w; LPO.back.visible = T >= LPO.face; m.arms[0][0].rotation.set(.30, 0, .02); m.arms[0][1].rotation.set(1.42, 0, .70); m.arms[1][0].rotation.set(-.30, 0, .34); m.arms[1][1].rotation.set(.05, 0, .10); w.arms[0][0].rotation.set(.05, 0, -.02); w.arms[1][0].rotation.set(.25, 0, .10); w.arms[1][1].rotation.set(1.35, 0, -.75); m.H.rotation.x = .05 + .07 * ss(4, 5.6, T); w.H.rotation.x = .02;
+  hug(roadX(LPD - 8) + OFF + 1.9, .02, LPD - 8, .16, T + .3); const m = duo.m, w = duo.w; LPO.back.visible = T >= LPO.face; m.arms[0][0].rotation.set(.03, 0, -.05); m.arms[0][1].rotation.set(.16, 0, .05); m.arms[1][0].rotation.set(-.30, 0, .34); m.arms[1][1].rotation.set(.05, 0, .10); w.arms[0][0].rotation.set(.05, 0, -.02); w.arms[1][0].rotation.set(.25, 0, .10); w.arms[1][1].rotation.set(1.35, 0, -.75); m.H.rotation.x = .05 + .07 * ss(4, 5.6, T); w.H.rotation.x = .02;
   const im = LPO.pet; for (let i = 0; i < 130; i++) { const h = q => { const v = sin(i * 12.99 + q * 78.23) * 43758.5; return v - floor(v); }, t = T - 1.6 - h(1) * 5.5, on = t > 0 ? 1 : 0, fy = max(.03, 9.5 - t * (1.5 + h(2) * .5)), fl = fy > .04 ? 1 : 0; _e.set(fl * (t * (1.2 + h(3)) + i) - (1 - fl) * PI / 2, i, fl * sin(t * 2 + i) * .8); im.setMatrixAt(i, _m.compose(_p.set(roadX(LPD - 5) + OFF + (h(4) - .5) * 7.4 + sin(t * 1.3 + i) * .30 * fl, fy, -(LPD - 9.5 + h(5) * 8.6) + cos(t * 1.1 + i * 2) * .25 * fl), _q.setFromEuler(_e), _s.setScalar(on))); } im.instanceMatrix.needsUpdate = true;
 }
 SOS.push({ k: 'wa', d: B.ieper + 400, ft: 1, ch: 1, end: LPO.end, tick: lastTick, shot: T => T < LPO.near ? 'lp1' : T < LPO.face ? 'lp2' : 'lp3', done: false });
@@ -112,7 +111,7 @@ const ACT = {
 function extraTick() { // cosa hanno in mano, istante per istante
   const k = sosK(), T = S.so, a = k && SOS[S.sk].w ? SOS[S.sk].w.act : ''; bagW.visible = k === 'bru' && T >= BT.ch + CHO.gift || k === 'lv3' && T < HB.cut; if (bagW.visible) upHand(bagW, duo.w, 1); if (k !== 'bru' || T < BT.ch + CHO.gift || T >= BT.mp) pral[0].visible = false; PR.map.visible = a === 'mappa'; PR.tel.visible = a === 'foto';
   const back = railOn() && S.so < 0 && S.d > BXD && S.d < LV3; bagT.visible = back; if (back) { seatIn(bagT.position, -1.24, FLR + .755 + .20, ZW + .01); bagT.rotation.set(0, TR.cars[1][0].rotation.y + PI / 2, 0); }
-  const off = k === 'wa'; LPO.g.visible = off; LPO.cap.visible = LPO.hair.visible = off; for (const o of LPO.on) o.visible = !off;
+  const off = k === 'wa'; LPO.g.visible = off;
   LX.g.visible = abs(S.d - LXD) < 420 && !S.home && S.hy < 0; const fill = k === 'lux' && T > .7 && T < LX.cof; LX.fill.visible = LX.gun.visible = fill; LX.hung.visible = !fill; if (fill) upHand(LX.gun, duo.m, 1, -.25); cups[1].visible = fill; cups[2].visible = k === 'lux'; cups[0].visible = k === 'lux' && T >= LX.cof;
 }
 Object.assign(SHOTS, {

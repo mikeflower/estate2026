@@ -96,32 +96,6 @@ function cappello(H, c1q, c2q, z) { // berretto con visiera: blu per lui, rosa e
     const v = new THREE.Shape(); v.moveTo(-.074, 0); v.quadraticCurveTo(-.076, .095, 0, .1); v.quadraticCurveTo(.076, .095, .074, 0); v.quadraticCurveTo(0, .036, -.074, 0); const vg = new THREE.ExtrudeGeometry(v, { depth: .006, bevelEnabled: true, bevelSize: .002, bevelThickness: .002, curveSegments: 20 }); const vp = vg.attributes.position; for (let i = 0; i < vp.count; i++) vp.setZ(i, vp.getZ(i) - vp.getX(i) ** 2 * 3.2); vg.computeVertexNormals(); add(Q, vg, c2q, 0, .046, -.076, -PI / 2 - .13);
     add(Q, new THREE.SphereGeometry(.008, 10, 8), c2q, 0, .134, .008); for (let i = 0; i < 6; i++) add(Q, tube([0, 1, 2, 3, 4].map(k => { const a = i / 6 * 2 * PI, e = k / 4 * PI / 2; return [cos(a) * sin(e) * .0895, cos(e) * .089, sin(a) * sin(e) * .111]; }), .0012, 10, false, 4), c2q, 0, .044, .006, .06); add(Q, rbx(.036, .024, .006, .003), CM.white, 0, .088, -.0945, .52);
 }
-function person(p, x, z, f) {
-  const G = new THREE.Group(); G.position.set(x, 0, z); p.add(G);
-  const skin = f ? CM.skinF : CM.skinM, top = f ? CM.topF : CM.topM;
-  // busto
-  const prof = f ? [[0, 0], [.155, 0], [.15, .1], [.122, .2], [.135, .32], [.15, .40], [.13, .47], [.06, .505], [.045, .52]] : [[0, 0], [.165, 0], [.165, .12], [.17, .26], [.185, .38], [.18, .46], [.12, .505], [.06, .525]];
-  const t = add(G, new THREE.LatheGeometry(prof.map(q => new THREE.Vector2(...q)), 28), top, 0, .455, .04, .17, 0, 0, f ? 1.06 : 1.13, 1, .72);
-  if (f) add(G, new THREE.SphereGeometry(.1, 24, 16), top, 0, .80, .012, .15, 0, 0, 1.28, .82, .62);
-  const sy = .915, sz = .115; for (const s of [-1, 1]) { add(G, new THREE.SphereGeometry(f ? .05 : .066, 16, 12), f ? skin : top, s * (f ? .158 : .185), sy - .012, sz); limb(G, f ? CM.legF : CM.legM, [s * .09, .50, -.02], [s * .13, .60, -.44], .085, .065); limb(G, f ? CM.legF : CM.legM, [s * .13, .60, -.44], [s * .11, .30, -.74], .06, .045); }
-  add(G, new THREE.CylinderGeometry(f ? .042 : .055, f ? .05 : .064, .14, 16), skin, 0, .985, .105, .12);
-  if (!f) { for (const s of [-1, 1]) { const e = [s * .27, .72, -.07], w = [s * .165 , .815, -.33]; limb(G, top, [s * .195, sy - .02, sz], [s * .245, .80, .0], .062, .056); limb(G, skin, [s * .245, .80, .0], e, .046, .043); limb(G, skin, e, w, .042, .031); add(G, rbx(.07, .085, .085, .03), skin, w[0], w[1] + .012, w[2] - .03); } add(G, new THREE.TorusGeometry(.036, .009, 8, 20), CM.steel, -.180, .805, -.295, .3, .5, 0); }
-  else { limb(G, skin, [.165, sy - .015, sz], [.29, .90, -.10], .043, .037); limb(G, skin, [.29, .90, -.10], [.33, .955, -.32], .036, .026); add(G, rbx(.055, .035, .10, .017), skin, .333, .962, -.37); limb(G, skin, [-.165, sy - .015, sz], [-.215, .70, -.02], .043, .037); limb(G, skin, [-.215, .70, -.02], [-.10, .645, -.22], .035, .026); add(G, rbx(.06, .035, .09, .017), skin, -.08, .645, -.255); }
-  // testa
-  const H = new THREE.Group(); H.position.set(0, 1.135, .085); G.add(H); add(H, headGeo(f), CM.face); for (const s of [-1, 1]) add(H, new THREE.SphereGeometry(.02, 10, 8), skin, s * .077, -.005, .008, 0, 0, 0, .5, 1.3, .9);
-  // occhiali da sole
-  for (const s of [-1, 1]) { const w = f ? .034 : .030; add(H, new THREE.SphereGeometry(1, 20, 12, 0, 2 * PI, 0, PI / 2).rotateX(-PI / 2), CM.lens, s * .034, .016, -.084, 0, -s * .20, 0, w, w * (f ? .92 : .74), .012); add(H, new THREE.TorusGeometry(w, .0028, 6, 24), CM.black, s * .034, .016, -.085, 0, -s * .20, 0, 1, f ? .92 : .74, 1); add(H, tube([[s * .064, .02, -.078], [s * .080, .022, -.03], [s * .081, .012, .03]], .003, 8), CM.black); } add(H, tube([[-.008, .02, -.098], [.008, .02, -.098]], .003, 3), CM.black);
-  if (!f) { // cappellino con visiera e capelli corti
-    add(H, new THREE.SphereGeometry(1, 30, 18, PI * .10, PI * .80, PI * .30, PI * .34), CM.hairM, 0, -.012, .014, .25, 0, 0, .083, .115, .098);
-    cappello(H, CM.cap, CM.cap2, 1); manHead = H; }
-  else { // capelli lunghi castani, mossi dal vento
-    const sc = new THREE.SphereGeometry(1, 40, 28), q = sc.attributes.position; for (let i = 0; i < q.count; i++) { const X = q.getX(i), Y = q.getY(i), Z = q.getZ(i); const face = Z < -.15 && Y < .62 - abs(X) * .55 ? 1 : 0, n = 1 + .012 * sin(Math.atan2(Z, X) * 26); q.setXYZ(i, X * (face ? .066 : .0885 * n), Y * (face ? .1 : .131 * n), Z * (face ? .06 : .109 * n)); } sc.computeVertexNormals(); add(H, sc, CM.hairF, 0, .006, .008);
-    const pos = [], nor = [], col = [], hp = [], idx = [], N = 420, S = 12; const a0 = c1.set(0x3a2012).clone(), a1 = c2.set(0x7a4a28).clone();
-    for (let i = 0; i < N; i++) { const a = rr(-.42, PI + .42), up = rr(-.25, .95), rad = sqrt(max(.05, 1 - up * up)), ox = cos(a) * rad * .087, oz = sin(a) * rad * .106 + .008, oy = up * .125 + .008, L = rr(.34, .50), w = rr(.005, .011), ph = rr(0, 6.3), nx = cos(a), nz = sin(a), cc = a0.clone().lerp(a1, rnd() * .9), ex = rr(-.03, .03);
-      for (let k = 0; k <= S; k++) { const t = k / S, out = sin(min(t * 2.4, PI / 2)) * .022; const X = ox + nx * out + ex * t * t, Y = oy - L * t * (1 - .12 * t) + sin(min(t * 4, PI)) * .012 * (up > .3 ? 1 : 0), Z = oz + nz * out + .035 * t; const wd = w * (1 - .75 * t * t); for (const s of [-1, 1]) { pos.push(X - nz * wd * s, Y, Z + nx * wd * s); nor.push(nx, .25, nz); col.push(cc.r, cc.g, cc.b); hp.push(t, ph, L); } if (k < S) { const b = pos.length / 3 - 2; idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); } } }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('hp', new THREE.Float32BufferAttribute(hp, 3)); g.setIndex(idx); const h = add(H, g, CM.strand); h.frustumCulled = false; cappello(H, CM.capF, CM.capF2, 1.13); ladyHead = H; }
-  return G;
-}
 function carMaterials() {
   const tr = 'uT', wind = s => { s.uniforms.uT = hairU; s.uniforms.uW = hairW; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 hp;uniform float uT,uW;').replace('#include <begin_vertex>', `#include <begin_vertex>
     {float t=hp.x,q=t*t,l=hp.z;float g=.75+.25*sin(uT*2.3+hp.y);transformed.z+=uW*q*l*(.62*g);transformed.y+=uW*q*l*(.44*g+.07*sin(uT*11.+hp.y*3.+t*5.));transformed.x+=uW*q*l*.16*sin(uT*8.+hp.y*2.+t*4.)+(1.-uW)*q*.008*sin(uT*1.6+hp.y);}`); };
@@ -199,7 +173,7 @@ function makeCar() {
   for (const z of [ZF, ZR]) for (const s of [-1, 1]) { const h = new THREE.Group(), w = makeWheel(); h.position.set(s * (z < 0 ? .805 : .85), RWH, z); w.scale.x = s; h.add(w); car.add(h); wheels.push(w); if (z < 0) steerW.push(h); }
   chassis.add(seatG); person(seatG, -.36, .22, false); person(seatG, .36, .22, true);
   headSpot = new THREE.SpotLight(0xfff0d8, 0, 90, .5, .6, 1.2); headSpot.position.set(0, .62, -2.2); headSpot.target.position.set(0, -.6, -26); chassis.add(headSpot, headSpot.target);
-  bake(ladyHead, ladyHead.children.filter(o => o.material === CM.strand)); bake(manHead); bake(wheelRim); wheels.forEach(w => bake(w)); chassis.add(rollB); bake(seatG, [ladyHead, manHead]); bake(chassis, [wheelRim, rollB, seatG]);
+  bake(wheelRim); wheels.forEach(w => bake(w)); chassis.add(rollB); bake(seatG, [ladyHead, manHead]); bake(chassis, [wheelRim, rollB, seatG]);
   makeRoof(Y); makeHood(Y); makeWipers(); makeWetTail(); makeDuo(); VAL = makeVal(0x1f8a8c); VAL2 = makeVal(0xe0563c); VAL2.scale.setScalar(.84); makeProps(); makeStickers(); scene.add(car);
 }
 // ---------- traffico ----------

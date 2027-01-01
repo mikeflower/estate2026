@@ -165,7 +165,7 @@ function railLight() { // dentro il vagone e sotto la pensilina: le stesse tre l
 function railShot(d) {
   const v = VIEWS[S.view]; if (v === 'dietro') return 'rback'; if (v === 'davanti') return 'rfront'; if (v === 'fianco') return 'rside'; if (v === 'drone') return 'rdrone'; if (v === 'libera') return 'rfree';
   const l = d < Q.leuven2.e ? 0 : 1, [a, m, b] = LEGR[l], back = d > m + .5 ? 1 : 0, f = back ? (d - m) / (b - m) : (d - a) / (m - a);
-  return [[[.24, 'rback'], [.50, 'rin'], [.74, 'rside'], [9, 'rfront']], [[.20, 'rside'], [.44, 'rfront'], [.78, 'rin'], [9, 'rback']], [[.18, 'rside'], [.38, 'rfront'], [.70, 'rin'], [.85, 'rback'], [9, 'rfront']], [[.22, 'rdrone'], [.60, 'rin'], [.80, 'rside'], [9, 'rfront']]][l * 2 + back].find(q => f < q[0])[1];
+  return [[[.24, 'rback'], [.50, 'rin'], [.74, 'rside'], [9, 'rfront']], [[.20, 'rside'], [.44, 'rfront'], [.78, 'rin'], [9, 'rback']], [[.18, 'rside'], [.38, 'rfront'], [.70, 'rin'], [.85, 'rback'], [9, 'rfront']], [[.06, 'rside'], [.26, 'rdrone'], [.60, 'rin'], [.80, 'rside'], [9, 'rfront']]][l * 2 + back].find(q => f < q[0])[1];
 }
 for (const w of [...WK, SLW]) SHOTS[w.sn || w.k] = wkShot; Object.assign(SHOTS, {
   hot1() { const d = SOS[S.sk].d, X = sX(d), P = camera.aspect < 1, q = S.so; wantP.set(X - (P ? 7.4 : 4.6), P ? 3.5 : 1.75, -(d - (P ? 3.4 : 5.4) + q * .08)); wantT.set(X + 10.6, P ? 3.9 : 3.5, -(d + (P ? .9 : 1.0))); wantF = 54; },
