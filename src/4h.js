@@ -102,7 +102,7 @@ const KEEP = [...HOPS.map(h => [h[2], 560]), [START, 0]], early = () => S.on && 
 const ready = ([d, m]) => !nextReg(d, .6, m) && !(job && job.r.d1 > d - 460 && job.r.d0 < d + 2600);
 const kept = r => early() && KEEP.some(([k]) => r.d1 > k - 500 && r.d0 < k + 600 + r.near) || S.home && r.d1 > START - 500 && r.d0 < START + r.near + 600;
 function preload(ms) { if (!early()) return; const t0 = performance.now(); for (const [d, m] of KEEP) { const left = ms - (performance.now() - t0); if (left < 1 || !work(d, left, .6, m)) return; } }
-const vd = () => S.home ? HE : S.hy >= 0 ? HY0 + (HE - HY0 - 1) * clamp(S.hy / HT, 0, 1) : S.d; // dove siamo sulla linea del viaggio e sulla cartina
+const vd = () => S.home ? HE : S.hy >= 0 ? HY0 + (HE - HY0 - 1) * clamp(S.hy / HT, 0, 1) : vlB() ? lerp(VL.a, VL.q[1], vlE(vlQ())) : S.d; // dove siamo sulla linea del viaggio e sulla cartina
 function hyStart() { S.hy = 0; S.hop = -1; S.lane = S.laneV = 0; for (const t of traffic) { t.on = false; t.g.visible = false; } whoosh(2.4); }
 function hyTick(dt) {
   HYF.f = max(0, HYF.f - dt * 2.6); if (flT >= 2) $('flash').style.opacity = HYF.f * (reduced ? .3 : 1); HYF.t.value += dt; const kw = S.hy >= 0 ? ss(.2, 2.2, S.hy) : S.fin >= 0 ? 1 - ss(0, .5, S.fin) : 0; HYF.k.value = reduced ? 0 : kw * .95; if (!(S.hy >= 0)) return;

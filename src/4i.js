@@ -79,7 +79,7 @@ function bagWalk(x, y, d, ry, t, um) { // a piedi con le valigie al seguito, sot
 const hotY = u => .02 + .13 * ss(HALF - .1, HALF + .2, u), win = (T, H) => ss(H.on, H.on + .25, T) * (1 - ss(H.off, H.off + .15, T)), dawnD = (T, H) => N0 + 90 + 710 * clamp((T - H.dawn) / (H.day - H.dawn), 0, 1);
 // la notte che passa: tramonto, stelle e alba sulla città. w = da dove si guarda, e = quanto dura la sera, r = piove, car = resta la cabrio parcheggiata
 const NT = { hn1: { w: 'w4', e: 1.2 }, hn2: { w: 'mosa', e: 0 }, hn3: { w: 'w9', e: 1.2 }, hn4: { w: 'wb', e: 1.2 }, lv1: { w: 'wd', e: 1.3, r: 1, lx: -9, a: 'Leuven', m: 'in treno a Bruxelles' }, tr1: { w: 'wf', e: 0, b: -5, a: 'Bruges', m: 'in treno a Gent' }, lv3: { car: 1, e: 0, t: HB.cut, a: 'Leuven', m: 'si riparte in cabrio' }, tr3: { car: 1, e: 0, t: HB.cut, a: 'Bruges', m: 'si riparte in cabrio' } };
-for (const k in NT) { const n = NT[k], g = GG[k.slice(2)]; if (k[0] === 'h') { n.a = g[5]; n.m = g[3]; } n.t = n.t || 0; n.c1 = CAP('Buonanotte', n.a); n.c2 = CAP('Il mattino dopo', n.m); n.dawn = n.t + n.e + .9; n.end = n.dawn + 2.5; }
+for (const k in NT) { const n = NT[k], g = GG[k.slice(2)]; if (k[0] === 'h') { n.a = g[5]; n.m = g[3]; } n.t = n.t || 0; n.c1 = CAP('Buonanotte', n.a); n.c2 = CAP('Il mattino dopo', n.m); n.dawn = n.t + n.e + .9; n.end = n.dawn + 2.1; }
 const ntOn = () => { const n = NT[sosK()]; return !!n && !n.car && S.so < n.end; };
 function notte(n, T) {
   gone(); const q = T - n.t; NRAIN.v = n.r ? 1 - ss(.3, n.e, q) : 0; S.cap = T < n.dawn + .5 ? n.c1 : n.c2; S.day = q < n.e ? (n.r ? N0 + 1000 : N0 - 200) + 200 * q / n.e : T < n.dawn ? N0 + 50 : N0 + 90 + 710 * clamp((T - n.dawn) / 1.9, 0, 1);

@@ -70,6 +70,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #go:hover{background:#ea1f2d}#go:disabled{background:#4a5563;cursor:default}
 #fade{position:fixed;inset:0;background:#0a1018;opacity:0;pointer-events:none;transition:opacity .35s;display:grid;place-items:center;font-weight:600;font-size:18px}
 #flash{position:fixed;inset:0;background:#fffdf6;opacity:0;pointer-events:none}
+#nube{position:fixed;inset:0;opacity:0;pointer-events:none}
 #skip{position:fixed;right:16px;bottom:16px}
 #tocco{position:fixed;left:50%;bottom:126px;translate:-50% 0;max-width:calc(100vw - 32px);width:max-content;text-align:center;background:rgba(16,24,34,.82);border-radius:10px;padding:9px 16px 8px;font-size:17px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s}#tocco.on{opacity:1}
 #cred{position:fixed;left:0;top:0;bottom:0;width:min(620px,100vw);padding:44px 24px 24px max(24px,4vw);display:flex;flex-direction:column;align-items:flex-start;background:linear-gradient(90deg,rgba(8,14,22,.78),rgba(8,14,22,.62) 38%,rgba(8,14,22,.22) 72%,transparent);pointer-events:none}
@@ -117,6 +118,7 @@ svg text{font-family:Overpass,Arial,sans-serif}.nat{font-size:17px;font-weight:6
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head><body>
 <canvas id="view" aria-label="Viaggio in 3D su una cabrio rossa da Torino a Gent e ritorno"></canvas>
+<div id="nube"></div>
 <div id="top" hidden><div id="sign">Torino</div><div id="speed">0 <small>km/h</small></div></div>
 <button id="mini" hidden aria-label="Apri la cartina del viaggio"><svg id="mapC" aria-hidden="true"></svg><span><b class="kmNow">0</b> km</span></button>
 <dialog id="mapD" aria-label="Cartina del viaggio"><div id="mapG">

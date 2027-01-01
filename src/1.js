@@ -139,7 +139,8 @@ const setShadow = (N, R) => { const c = sun.shadow.camera; c.left = c.bottom = -
 
 // cielo: sfumatura, sole e nuvole calcolate
 const EVE = { value: 0 }, RAIN = { value: 0 }, NIGHT = { value: 0 }; // quanto è sera, quanto piove e quanto è notte, da 0 a 1
-const skyU = { cl: { value: new THREE.Color(1.12, 1.12, 1.12) }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, glow: { value: new THREE.Color() }, cover: { value: .5 }, t: { value: 0 }, disc: { value: 1 }, nz: { value: null }, night: NIGHT, bow: { value: 0 } };
+const BOLT = { k: { value: 0 }, st: { value: 0 }, dir: { value: new THREE.Vector3(0, .2, -1) } }; // temporale: lampo, quanto è nero il fronte, da dove viene il lampo
+const skyU = { bk: BOLT.k, storm: BOLT.st, bd: BOLT.dir, cl: { value: new THREE.Color(1.12, 1.12, 1.12) }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, glow: { value: new THREE.Color() }, cover: { value: .5 }, t: { value: 0 }, disc: { value: 1 }, nz: { value: null }, night: NIGHT, bow: { value: 0 } };
 { // rumore delle nuvole precalcolato, molto più leggero che calcolarlo a ogni fotogramma
   const N = 512, a = new Uint16Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) a[y * N + x] = THREE.DataUtils.toHalfFloat(fbm(x / N * 8, y / N * 8, 8, 6, 101));
   const t = new THREE.DataTexture(a, N, N, THREE.RedFormat, THREE.HalfFloatType); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true; skyU.nz.value = t;
@@ -147,7 +148,7 @@ const skyU = { cl: { value: new THREE.Color(1.12, 1.12, 1.12) }, sunDir: { value
 const skyMat = new THREE.ShaderMaterial({
   uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
   vertexShader: 'varying vec3 vD;void main(){vD=normalize(position);vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;}',
-  fragmentShader: `varying vec3 vD;uniform vec3 sunDir,top,hor,glow,cl;uniform float cover,t,disc,night,bow;uniform sampler2D nz;
+  fragmentShader: `varying vec3 vD;uniform vec3 sunDir,top,hor,glow,cl,bd;uniform float cover,t,disc,night,bow,storm,bk;uniform sampler2D nz;
   float fb(vec2 p){return texture2D(nz,p/8.).r*.82+texture2D(nz,p/1.7+.37).r*.18;}
   void main(){vec3 d=normalize(vD);float y=max(d.y,0.);float s=max(dot(d,sunDir),0.);
   vec3 c=mix(hor,top,pow(smoothstep(0.,.75,y),.62));c+=glow*(pow(s,6.)*.16+pow(s,48.)*.35);
@@ -156,7 +157,10 @@ const skyMat = new THREE.ShaderMaterial({
     float m=smoothstep(1.-cover,1.-cover+.28,f)*smoothstep(.015,.16,d.y);float lit=clamp(.62+(f-f2)*3.2,.25,1.15);
     vec3 cc=mix(mix(top,hor,.6)*.82,cl*(1.+glow*.31),lit);c=mix(c,cc,m*.92);}
   if(bow>.004){float a=degrees(acos(clamp(-dot(d,sunDir),-1.,1.))),q=(a-39.6)/3.4,q2=(54.5-a)/4.6;vec3 r=vec3(0.);if(q>-.3&&q<1.3)r+=clamp(vec3(1.5-abs(q-1.)*3.6,1.35-abs(q-.52)*3.6,1.4-abs(q-.12)*3.8),0.,1.)*smoothstep(-.3,.1,q)*smoothstep(1.3,.95,q);if(q2>0.&&q2<1.)r+=clamp(vec3(1.4-abs(q2-1.)*3.6,1.2-abs(q2-.5)*3.6,1.3-abs(q2-.05)*3.6),0.,1.)*.22*smoothstep(0.,.1,q2)*smoothstep(1.,.9,q2);c=mix(c,c*.86,bow*step(41.,a));c+=r*bow*.8*smoothstep(-.02,.06,d.y);c+=vec3(.07)*bow*smoothstep(39.8,37.,a);}
-  c+=glow*disc*smoothstep(.99955,.9998,s)*24.;
+  if(storm>.01){float w=storm*smoothstep(.75,-.45,d.z),e=max(d.y,0.);vec2 p=d.xz/(e+.16)*.9+vec2(t*.010,t*.014);float f=fb(p+fb(p*.8+3.)*.9),f2=fb(p*2.3+7.);float orlo=smoothstep(.015,.085+f*.06,d.y);
+    vec3 dk=mix(vec3(.16,.19,.23),vec3(.030,.040,.058),smoothstep(.30,.72,f*.8+f2*.3));dk=mix(vec3(.13,.16,.20),dk,smoothstep(0.,.25,e));c=mix(c,mix(vec3(.50,.50,.46),dk,orlo),w*.95);
+    c+=bk*w*vec3(.62,.74,1.15)*(pow(max(dot(d,bd),0.),30.)*.85*(.1+f*1.3)+pow(max(dot(d,bd),0.),5.)*.20*f*f+.035*f);}
+  c+=glow*disc*(1.-storm)*smoothstep(.99955,.9998,s)*24.;
   gl_FragColor=vec4(c,1.);}`
 });
 const sky = new THREE.Mesh(new THREE.SphereGeometry(4000, 48, 32), skyMat); sky.frustumCulled = false; sky.renderOrder = -1; scene.add(sky);
@@ -182,7 +186,8 @@ const DAY = [   // d, altezza sole, azimut (0 = dietro l'auto, + = da destra), c
   [4400, 31, 42, 0x2263bd, 0xb8d3ea, 0xfff0d8, .42, .00042, 3.7, 0, 0],
   [5400, 34, 46, 0x2766bf, 0xc0d8ea, 0xfff0d8, .46, .00058, 3.7, 0, 0],
   ...giornata(0, 26), ...giornata(1, 20), ...giornata(2, -38), ...giornata(3, -34),
-  [Q.leuven.a - 320, 19, -20, 0x35649f, 0xe2d2ba, 0xffd49c, .58, .00066, 3.2, 0, 0],
+  [Q.leuven.a - 860, 21, -20, 0x35649f, 0xe2d2ba, 0xffd49c, .62, .00066, 3.2, 0, 0],
+  [Q.leuven.a - 520, 18, -20, 0x3a4c66, 0xa09c94, 0xd8cdb4, .88, .00085, 1.7, .25, 0],         // il fronte nero che arriva
   [Q.leuven.a + 120, 14, -20, 0x42526a, 0x7f8a98, 0xc8d0dc, .97, .00130, .7, .7, 0],         // pioggia la sera a Leuven
   [LV1 + 1, 8, -20, 0x26324a, 0x56607a, 0x9aa6bc, .97, .00130, .4, 1, .35],
   [LV1 + 1.01, 11, -8, 0x3a6aa8, 0xe6d6c0, 0xffdcae, .55, .00060, 2.9, 0, 0],                // la mattina dopo: sole basso alle spalle e arcobaleno davanti al treno

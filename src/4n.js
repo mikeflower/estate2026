@@ -10,10 +10,10 @@ function beatTick(dt) { // vero nel fotogramma in cui cade l'accento; senza audi
 const TAGLI = {
   ha0: [[4.2, HAE]], dij: [[5.5, 7.6]], nan: [[3.0, 3.9]], hn0: [[6.5, 8.1]], lux: [[2.0, 3.0], [8.9, LX.end]], bd: [[3.3, BD.go], [6.7, BD.far], [10.6, BD.near], [13.4, BD.end]], cena: [[2.5, CN.near], [6.5, CN.end]],
   lv1: [[4.0, 5.6]], tr1: [[2.8, 4.3]], lv3: [[2.0, HB.cut]], tr3: [[2.0, HB.cut]], bru: [[2.0, BT.st], [5.7, BT.at], [8.7, BT.ch], [14.2, BT.mp], [19.4, BT.gp]], waf: [[3.7, SO.eat], [7.6, SO.end - .9]], slu: [[5.4, 7.4]],
-  mare: [[4.3, SM.shore], [7.9, SM.back], [11.9, SM.end]], self: [[3.2, BK.cam], [7.5, BK.end]], bb: [[2.4, RB.a], [5.7, RB.b], [9.2, RB.end]],
+  mare: [[4.3, SM.shore], [7.9, SM.back], [11.9, SM.end]], self: [[3.2, BK.cam], [6.9, BK.end]], bb: [[2.4, RB.a], [5.7, RB.b], [8.8, RB.end]],
   gent: [[2.0, GT.st], [5.4, GT.gr], [8.4, GT.bo], [GT.bo + 2.3, GT.bo + RB.a], [GT.bo + 5.6, GT.bo + RB.b], [GT.bo + 9.1, GT.out], [GT.out + 2.4, GT.dawn], [GT.dawn + 3.3, GT.end]]
 }, PASSI = { bru: [BT.st, BT.at, BT.ch, BT.mp], gent: [GT.st, GT.gr, GT.bo, GT.out], lv1: [NT.lv1.end], tr1: [NT.tr1.end], lv3: [HB.cut], tr3: [HB.cut] }; // le scene dentro la stessa sosta, per il tocco
-for (const s of SOS) { s.tr = TAGLI[s.k] || (s.k[0] === 'w' && s.w ? [[{ w9: 4.1, wg: 4.3 }[s.k] || 3.7, s.end]] : null); s.st = PASSI[s.k] || []; }
+for (const s of SOS) { s.tr = TAGLI[s.k] || (s.k[0] === 'w' && s.w ? [[{ w9: 3.9, wg: 4.1 }[s.k] || 3.45, s.end]] : null); s.st = PASSI[s.k] || []; }
 function montaggio(s, o, dt) { // l'istante della scena, con i tagli
   if (S.sz) { const t = S.sz; S.sz = 0; return t; } const T = o + dt; if (s.k === 'wa') return T; // il Last Post non si taglia
   const c = s.tr && s.tr.find(q => T >= q[0] && T < q[1]); if (c) return BEAT.hit || T >= c[0] + .62 ? c[1] : T; if (!BEAT.hit) return T;
@@ -43,8 +43,8 @@ function posa(p) {
 }
 
 // ---- strade vuote: arrivati a un punto si stacca e si riprende più avanti. Velocità e strada restano le stesse
-const SALTI = [[1022, 1540], [2440, 2660], [4310, 4640], [5580, 5870], [7520, 8390], [10060, 10320], [11300, 11720], [12062, 12190], [Q.dinant.c + 250, Q.ieper.a - 230], [Q.ieper.c + 250, Q.leuven.a - 230], [LV1 + 240, BXD - 800], [BXD + 400, LV3 - 800], [Q.leuven2.c + 250, Q.bruges.a - 230],
-  [Q.bruges.c + 70, DBR - 210], [DBR + 110, B.sluis - 290], [Q.sluis.c + 70, Q.cadzand.a - 260], [Q.cadzand.c + 70, Q.breskens.a - 260], [Q.breskens.c + 70, Q.bruges2.a - 260], [ST1 + 240, B.gent - 430], [STOPD + 290, ST3 - 370], [Q.bruges3.c + 90, HY0 - 150]];
+const SALTI = [[900, 1540], [2440, 2660], [4310, 4640], [5580, 5960], [7520, 8390], [10060, 10320], [11300, 11720], [12062, 12190], [Q.dinant.c + 250, Q.ieper.a - 230], [Q.ieper.c + 250, Q.leuven.a - 230], [LV1 + 240, BXD - 620], [BXD + 400, LV3 - 620], [Q.leuven2.c + 250, Q.bruges.a - 230],
+  [Q.bruges.c + 70, DBR - 210], [DBR + 110, B.sluis - 290], [Q.sluis.c + 70, Q.cadzand.a - 70], [Q.cadzand.c + 70, Q.breskens.a - 70], [Q.breskens.c + 70, Q.bruges2.a - 70], [ST1 + 240, B.gent - 430], [STOPD + 290, ST3 - 370], [Q.bruges3.c + 90, HY0 - 70]];
 const pronto = d => !nextReg(d, .6, 0) && !(job && job.r.d1 > d - 460 && job.r.d0 < d + 2600), saltoAt = d => SALTI.find(q => d < q[0] + 40 && q[1] - d < 1500);
 const preSalto = ms => { const q = S.on && !S.home && S.hy < 0 && saltoAt(S.d); return !!q && !work(q[1], ms, .6, 0); }; // prepara il paesaggio oltre il taglio; vero = ha ancora da fare
 let staccoG = false;
@@ -52,13 +52,13 @@ function stacco(d) { // ci si ritrova più avanti, con un'altra inquadratura
   const o = S.d; S.d = d; envAt = -1e9; shot = ''; staccoG = true; sgQ = []; sgD = d - 1; for (const t of traffic) if (t.on && t.d < d + 90) { t.on = false; t.g.visible = false; t.nl = null; } if (!railOn()) for (const s of SOS) if (!s.done && s.d > o && s.d < d) s.done = true; S.v = vArr(max(S.v, vMax(d) * .9));
 }
 function vArr(v) { const n = nextSos(); return n ? min(v, sqrt(3 * max(.05, n.d - S.d - .3))) : v; } // mai così forte da mancare la prossima sosta
-function salti() { const q = SALTI.find(c => S.d >= c[0] && S.d < c[1] - 110); if (q && (BEAT.hit || S.d > q[0] + S.v * S.eff * .62) && pronto(q[1])) stacco(q[1]); }
+function salti() { if (VL.t >= 0) return; const q = SALTI.find(c => S.d >= c[0] && S.d < c[1] - 110); if (q && !(q.volo && S.d > q[0] + 700) && (BEAT.hit || S.d > q[0] + S.v * S.eff * .62) && pronto(q[1])) q.volo && !S.view && !reduced ? vlStart(q) : stacco(q[1]); }
 
 // ---- un tocco: la scena dopo, come nelle storie
 const METE = [1640, 2960, 3500, 4940, LXD - 170];
 function avanti() {
   if (!S.on || S.pause || S.hold || mapOn) return; if (S.film >= 0 || S.fin >= 0 && S.fin < FT.end) { $('skip').onclick(); return cenno(); } if (S.fin >= 0 || S.home) return;
-  cenno(); if (S.hy >= 0) { S.hy = max(S.hy, HT); return; } if (S.so >= 0) { const s = SOS[S.sk]; S.sz = s.st.find(t => t > S.so + .15) || s.end; return; }
+  cenno(); if (VL.t >= 0) { const f = VL.A + VL.B - .34; VL.t = VL.t < VL.A ? VL.A - .001 : VL.t < f ? f : VL.t; return; } if (S.hy >= 0) { S.hy = max(S.hy, HT); return; } if (S.so >= 0) { const s = SOS[S.sk]; S.sz = s.st.find(t => t > S.so + .15) || s.end; return; }
   const n = nextSos(), lim = n ? n.d : HY0; let t = lim - (railOn() ? 60 : 15); if (!railOn()) for (const m of [...METE, ...VOLO.map(([k, a]) => B[k] + a)]) if (m > S.d + 60 && m < t) t = m; else continue;
   if (t < S.d + 10) { if (lim - S.d < 1.6) return; t = lim - .9; } pronto(t) ? stacco(t) : jump(t, 'la prossima tappa');
 }

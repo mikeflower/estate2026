@@ -29,6 +29,9 @@ Alla fine si apre l'album: 12 polaroid scattate durante il viaggio si dispongono
 Il link resta sempre lo stesso: all'apertura la pagina legge `versione.txt` e, se ne esiste una più nuova, si ricarica da sola. `build.py` scrive insieme `index.html` e `versione.txt`: vanno caricati tutti e due.
 Un tocco sullo schermo (o la freccia destra) porta alla scena successiva; trascinando si gira la vista.
 Sulla carrozzeria si riflette il paesaggio, a Leuven l'asfalto bagnato fa da specchio alle luci e di notte i fari illuminano la strada.
+Tra Digione e Nancy, Dinant e Ieper, Ieper e Leuven, Leuven e Bruges si vola sopra una cartina in rilievo: la cabrio ci corre sopra, la strada si accende dietro di lei e si scende in picchiata verso la tappa dopo.
+Prima di Leuven arriva un temporale, con saette e tuoni, e a Dinant si riparte all'alba nella nebbia sulla Mosa.
+In quattro momenti il tempo si ferma per due secondi e la camera gira intorno alla scena: con il TGV in Borgogna, sotto l'ombrello a Leuven, al faro di Breskens e in barca a Bruges con i fuochi.
 Le inquadrature cambiano a tempo di musica, con riprese basse accanto all'auto, dal drone e durante i sorpassi; nei tratti di strada senza niente da vedere uno stacco porta più avanti.
 I cartelli stradali compaiono anche in grande sullo schermo, così si leggono a ogni velocità. I nomi in basso portano direttamente alle tappe.
 Il bottone con i tre puntini apre le opzioni; la cartina mostra il percorso reale e i chilometri (circa 2.715 tra andata e ritorno, stimati).
